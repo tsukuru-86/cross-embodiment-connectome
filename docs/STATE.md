@@ -23,13 +23,21 @@ DONE
   CameraFPV is Three.js geometry/FOV preview ONLY,notcameraBraininput.
 - Optional actualMuJoCo moving sphere .45m,mouseXY/height,target speedlimit1.5m/s.
   CEC2 appends exactspherepose/8rawrays; oldCEC1 replay retained.
+- Separate privileged-map NavigationController: five3Dwaypoints/customorders,
+  A* staticpath + moving-sphere avoidance, shared ActionIntent; NOT MaleCNS.
+  Explicit modes malecns/waypoint/hold; baseline stops brain/learn and reports0
+  rates/inactive label. No hidden engineering fallback in neural mode.
+- CEC3 driver/target/progress/avoidance replay, CEC1/2compatibility, commandaudit.
+- Numberedwaypoints/target,progress,preset/customroute UI; FPV excludesmarkers.
+- docs/objective_evaluation.md and /learn chapters14/15 clarify scientificclaims.
 - SensorLab offline realray assay:3profiles×5scenarios,explicitFOV/range/latency,
   seed42syntheticnoise/dropout; noechoToFnull + perrayvalid masks.
 - Real API smoke passed:speed ACK,DNsilence exactzero,restore,byte-identical replay,
   simulation progresses after client disconnect. See experiments/viewer-api-smoke.json.
 
 CURRENT
-- Automated147tests passed,CEC1/CEC2decoder+glossaryJS passed;user owns browservisual QA.
+- Automated165tests passed; CEC1/2/3decoder+navigationstatic+glossaryJS passed.
+  User owns browservisual QA; assistant did not operate a browser.
 - User requested NO assistant browser操作. User performs visible UI checks;
   automated protocol/API/static/physics tests remain permitted.
 - Viewer server127.0.0.1:8765; /learn educational page.
@@ -48,12 +56,23 @@ RESULTS / AUTHORITATIVE ARTIFACTS
   visualsilence response difference0. Freeflight2/3approach trials touched sphere.
   Reactive input path confirmed,successful moving-object avoidanceNOTachieved.
 - experiments/viewer-api-smoke-cec2.json:liveCEC2 obstacleACK/motion/rays/replay passed.
+- experiments/navigation-api-smoke.json:actualCEC3 waypoint/hold inactivebrain,
+  returnMaleCNS active,baseline-silence rejected,byte-identical replay forboth
+  drivers,physics advancedafterWSdisconnect (90.5→92.1s).
+- experiments/navigation/summary.json:privilegedbaseline3seeds×3orders9/9
+  completed,0collision/crash,27.25–39s; ascent2.23–4.36m/descent1.80–2.82m.
+  Sphereapproachesfront/left/above3/3avoidedvsunprotected3/3contact;
+  clear-room fixedtarget approaches only,notadversarialpursuit/crowdedguarantee.
+  Live-equivalentseed11routewithsphere enabled40.90s complete0collision.
 
 KNOWN LIMITS / NEXT
 - Dimensionless rate model,not spikes/membrane potential/actual firing Hz.
 - Artificial sensory/DN mappings,transmitter sign assumptions;not full CNS.
 - Learned dock acquisition/charging cycle and cross-body transfer not achieved.
 - Eight rays have blind spots;collisions remain in heldout environments.
+- Waypoint/hold baseline uses privileged map/pose/sphere,not camera/ray-only
+  perception. Its successes are NOT neural learning or information-matched
+  comparison. MaleCNS target-relative goal input is still unimplemented.
 - Up/down filter and gain changed together;separate ablation is future work.
 - Latest UI visual correctness/clicks require user's manual check by request.
 - Currentbody1kg/.23marm,NOTmicrodronevalidation. HardwareforecastnotBOM.

@@ -1,6 +1,6 @@
 import * as THREE from "/viewer/vendor/three.module.js";
 import { OrbitControls } from "/viewer/vendor/OrbitControls.js";
-import { decodeTelemetryFrame } from "./modules/protocol.js";
+import { buildNavigationCommand, decodeTelemetryFrame } from "./modules/protocol.js";
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -31,6 +31,11 @@ const state = {
   obstacleEditPending: false,
   obstacleCommandTimer: null,
   obstacleLastSent: null,
+  waypoints: [],
+  navigationRoute: [],
+  navigationMode: "malecns",
+  navigationDriver: 0,
+  navigationRequestedMode: "malecns",
 };
 
 const fmt = (value, digits = 3) => Number.isFinite(value) ? Number(value).toFixed(digits) : "—";
@@ -112,6 +117,15 @@ class WorldView {
     this.scene.add(this.axis);
     this.staticGroup = new THREE.Group();
     this.scene.add(this.staticGroup);
+    this.waypointGroup = new THREE.Group();
+    this.scene.add(this.waypointGroup);
+    this.waypointMarkers = new Map();
+    this.waypointTarget = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 12), new THREE.MeshBasicMaterial({ color: 0xffd45c, transparent: true, opacity: 0.92 }));
+    this.waypointTarget.visible = false;
+    this.scene.add(this.waypointTarget);
+    this.waypointRoute = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd45c, transparent: true, opacity: 0.78 }));
+    this.waypointRoute.visible = false;
+    this.scene.add(this.waypointRoute);
     this.telemetryGroup = new THREE.Group();
     this.scene.add(this.telemetryGroup);
     this.interactiveRadius = 0.45;
@@ -237,7 +251,38 @@ class WorldView {
     }
     if (Array.isArray(interactive?.target) && interactive.target.length >= 3) this.setDesiredTarget(interactive.target, "desired");
     else this.setDesiredTarget(null);
+    this.setWaypoints(sceneData?.waypoints || []);
     updateInteractiveAvailability();
+  }
+
+  makeWaypointLabel(id) {
+    const canvas = document.createElement("canvas"); canvas.width = 96; canvas.height = 96;
+    const context = canvas.getContext("2d"); context.clearRect(0, 0, 96, 96); context.fillStyle = "#0a111c"; context.beginPath(); context.arc(48, 48, 31, 0, Math.PI * 2); context.fill(); context.strokeStyle = "#f6c969"; context.lineWidth = 5; context.stroke(); context.fillStyle = "#fff1bd"; context.font = "bold 38px sans-serif"; context.textAlign = "center"; context.textBaseline = "middle"; context.fillText(String(id), 48, 50);
+    const texture = new THREE.CanvasTexture(canvas); const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }); const sprite = new THREE.Sprite(material); sprite.scale.set(0.48, 0.48, 0.48); return sprite;
+  }
+
+  setWaypoints(waypoints) {
+    while (this.waypointGroup.children.length) {
+      const object = this.waypointGroup.children.pop(); object.traverse((child) => { child.geometry?.dispose(); if (child.material?.map) child.material.map.dispose(); child.material?.dispose(); });
+    }
+    this.waypointMarkers.clear();
+    state.waypoints = (waypoints || []).filter((waypoint) => Number.isInteger(Number(waypoint.id)) && Array.isArray(waypoint.position) && waypoint.position.length >= 3).map((waypoint) => ({ id: Number(waypoint.id), position: waypoint.position.slice(0, 3).map(Number) }));
+    for (const waypoint of state.waypoints) {
+      const group = new THREE.Group(); const marker = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10), new THREE.MeshStandardMaterial({ color: 0xf6c969, emissive: 0x493c18, emissiveIntensity: 0.45 })); marker.position.fromArray(waypoint.position); group.add(marker);
+      const label = this.makeWaypointLabel(waypoint.id); label.position.set(waypoint.position[0], waypoint.position[1], waypoint.position[2] + 0.28); group.add(label); this.waypointGroup.add(group); this.waypointMarkers.set(waypoint.id, { group, marker, label });
+    }
+    this.setWaypointRoute(state.navigationRoute);
+  }
+
+  setWaypointRoute(route) {
+    state.navigationRoute = Array.isArray(route) ? route.map(Number).filter(Number.isInteger) : [];
+    const points = state.navigationRoute.map((id) => state.waypoints.find((waypoint) => waypoint.id === id)?.position).filter(Boolean);
+    if (points.length < 2) { this.waypointRoute.visible = false; return; }
+    const positions = new Float32Array(points.flat()); this.waypointRoute.geometry.dispose(); this.waypointRoute.geometry = new THREE.BufferGeometry(); this.waypointRoute.geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3)); this.waypointRoute.visible = true;
+  }
+
+  highlightWaypoint(targetId) {
+    for (const [id, item] of this.waypointMarkers) { const active = Number(id) === Number(targetId) && Number(targetId) > 0; item.marker.material.color.setHex(active ? 0xff7e82 : 0xf6c969); item.marker.scale.setScalar(active ? 1.55 : 1); }
   }
 
   setFrame(frame) {
@@ -254,12 +299,12 @@ class WorldView {
     this.altitudeLine.visible = true;
     this.groundMarker.position.set(frame.position[0], frame.position[1], 0.006);
     this.groundMarker.visible = true;
-    const hasInteractive = frame.protocolVersion === 2 && frame.interactiveEnabled && frame.obstaclePosition && frame.obstaclePosition.length >= 3;
+    const hasInteractive = frame.protocolVersion >= 2 && frame.interactiveEnabled && frame.obstaclePosition && frame.obstaclePosition.length >= 3;
     this.interactiveObstacle.visible = hasInteractive;
     if (hasInteractive) this.interactiveObstacle.position.fromArray(frame.obstaclePosition);
-    if (frame.protocolVersion !== 2) this.obstacleGhost.visible = false;
+    if (frame.protocolVersion < 2) this.obstacleGhost.visible = false;
     else if (!this.editing && !state.obstacleEditPending && state.desiredObstacleTarget) this.obstacleGhost.visible = true;
-    const hasRays = frame.protocolVersion === 2 && frame.interactiveEnabled && frame.rayDistances;
+    const hasRays = frame.protocolVersion >= 2 && frame.interactiveEnabled && frame.rayDistances;
     for (let index = 0; index < this.rayLines.length; index += 1) {
       const line = this.rayLines[index];
       line.visible = Boolean(hasRays && this.showRays);
@@ -271,6 +316,10 @@ class WorldView {
       positions.setXYZ(1, frame.position[0] + direction.x * distance, frame.position[1] + direction.y * distance, frame.position[2] + direction.z * distance);
       positions.needsUpdate = true;
     }
+    const hasNavigationTarget = frame.protocolVersion === 3 && frame.targetPosition && frame.targetPosition.length >= 3 && (frame.targetId > 0 || frame.driver === 2);
+    this.waypointTarget.visible = Boolean(hasNavigationTarget);
+    if (hasNavigationTarget) this.waypointTarget.position.fromArray(frame.targetPosition);
+    this.highlightWaypoint(hasNavigationTarget ? frame.targetId : 0);
   }
 
   setRaysVisible(visible) {
@@ -383,7 +432,7 @@ class FpvView {
     this.latestFrame = null;
     this.lastRenderedAt = 0;
     this.rendering = false;
-    this.hiddenObjects = [world.grid, world.axis, world.altitudeLine, world.groundMarker, world.rayGroup, world.obstacleGhost, world.drone];
+    this.hiddenObjects = [world.grid, world.axis, world.altitudeLine, world.groundMarker, world.rayGroup, world.obstacleGhost, world.drone, world.waypointGroup, world.waypointTarget, world.waypointRoute];
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
     this.resize();
@@ -683,7 +732,7 @@ function populateSensorRows() {
 }
 
 function updateInteractiveAvailability() {
-  const frameAvailable = state.currentFrame?.protocolVersion === 2 && state.currentFrame.interactiveEnabled;
+  const frameAvailable = state.currentFrame?.protocolVersion >= 2 && state.currentFrame.interactiveEnabled;
   const available = frameAvailable || (state.mode === "live" && state.interactiveAvailable);
   const protocol = $("obstacle-protocol");
   if (protocol) protocol.textContent = available
@@ -700,7 +749,7 @@ function updateInteractiveAvailability() {
 }
 
 function updateSensorReadout(frame) {
-  const hasRays = frame?.protocolVersion === 2 && frame.rayDistances && frame.rayDistances.length >= 8;
+  const hasRays = frame?.protocolVersion >= 2 && frame.rayDistances && frame.rayDistances.length >= 8;
   const loomingOffset = 8;
   for (let index = 0; index < 8; index += 1) {
     const distance = hasRays ? Number(frame.rayDistances[index]) : NaN;
@@ -710,7 +759,7 @@ function updateSensorReadout(frame) {
   }
   state.interactiveEnabled = Boolean(hasRays && frame.interactiveEnabled);
   updateInteractiveAvailability();
-  const interactiveInfo = frame?.protocolVersion === 2 || (state.mode === "live" && state.interactiveAvailable);
+  const interactiveInfo = frame?.protocolVersion >= 2 || (state.mode === "live" && state.interactiveAvailable);
   const actual = interactiveInfo && frame?.obstaclePosition?.length >= 3 ? `${fmt(frame.obstaclePosition[0], 2)}, ${fmt(frame.obstaclePosition[1], 2)}, ${fmt(frame.obstaclePosition[2], 2)} m` : "—";
   const desired = interactiveInfo && state.desiredObstacleTarget ? `${state.desiredObstacleTarget.map((value) => fmt(value, 2)).join(", ")} m` : "—";
   const suffix = state.obstacleEditPending ? bi(" · Pending / 送信待ち", " · Pending / 送信待ち") : "";
@@ -770,6 +819,59 @@ function updateInspector() {
 function updateAction(frame) {
   const names = [bi("forward", "前進"), bi("lateral", "左右"), bi("vertical", "上下"), bi("yaw", "旋回"), bi("urgency", "緊急度")];
   $("action-values").innerHTML = `<span>${bi("ActionIntent", "行動意図")}</span>${names.map((name, i) => `<span class="action-value">${name} ${fmt(frame.action[i], 3)}</span>`).join("")}`;
+}
+
+function navigationDriverLabel(driver) {
+  if (driver === 1) return bi("waypoint baseline", "地点巡回baseline");
+  if (driver === 2) return bi("avoid-and-hold baseline", "回避待機baseline");
+  return bi("MaleCNS", "MaleCNS");
+}
+
+function updateNavigation(frame) {
+  const isNavigationFrame = frame?.protocolVersion === 3;
+  const driver = isNavigationFrame ? Number(frame.driver) : 0;
+  state.navigationDriver = driver;
+  const baseline = driver === 1 || driver === 2 || (state.navigationRequestedMode !== "malecns" && state.mode === "live" && !isNavigationFrame);
+  const status = $("controller-status");
+  const targetText = isNavigationFrame && (driver === 1 || driver === 2) ? (frame.targetId > 0 ? `target #${frame.targetId}` : bi("target none", "targetなし")) : "";
+  const navFlags = isNavigationFrame && (driver === 1 || driver === 2) ? ` · ${frame.navFlags & 1 ? bi("complete", "完了") : bi("in progress", "進行中")} · ${frame.navFlags & 2 ? bi("avoidance active", "回避 active") : bi("avoidance idle", "回避 idle")}` : "";
+  const targetPosition = isNavigationFrame && (driver === 1 || driver === 2) && frame.targetPosition ? ` · pos ${Array.from(frame.targetPosition).map((value) => fmt(value, 2)).join(",")} m` : "";
+  if (driver === 1 || driver === 2) {
+    const progress = frame.routeLength ? ` · reached ${Math.min(frame.routeIndex, frame.routeLength)}/${frame.routeLength}` : "";
+    status.textContent = `${bi("Controller", "制御器")}: ${navigationDriverLabel(driver)}${progress} · ${targetText}${navFlags}${targetPosition} · ${bi("MaleCNS inactive; rate 0 is not silence", "MaleCNS非実行・rate 0は抑制ではありません")}`;
+  } else if (isNavigationFrame || state.navigationRequestedMode === "malecns") {
+    status.textContent = `${bi("Controller", "制御器")}: ${navigationDriverLabel(0)} · ${targetText}${navFlags}${targetPosition} · ${bi("neural control active", "神経制御中")}`;
+  } else {
+    status.textContent = `${bi("Controller", "制御器")}: ${bi("waiting for navigation telemetry", "ナビテレメトリ待機中")}`;
+  }
+  const silenceButtons = [$("silence-on"), $("silence-off")];
+  for (const button of silenceButtons) if (button) button.disabled = state.mode !== "live" || baseline;
+  const navStatus = $("navigation-status");
+  if (navStatus && isNavigationFrame && (driver === 1 || driver === 2)) navStatus.textContent = `${bi("Recorded frame", "記録フレーム")} · ${targetText}${navFlags}${targetPosition}`;
+  else if (navStatus && state.mode === "live" && state.navigationRequestedMode !== "malecns") navStatus.textContent = bi(`Requested ${state.navigationRequestedMode}; awaiting CEC3 controller telemetry`, `${state.navigationRequestedMode}を要求・CEC3制御テレメトリ待機中`);
+  else if (navStatus) navStatus.textContent = bi("No baseline navigation active", "baselineナビ非実行");
+}
+
+function parseNavigationRoute() {
+  const raw = $("navigation-custom").value.trim() || $("navigation-preset").value;
+  const route = raw.split(",").map((value) => Number(value.trim()));
+  if (!route.length || route.length > 20 || route.some((id) => !Number.isInteger(id) || id < 1 || id > 5)) {
+    notify(bi("Route must contain waypoint IDs 1–5, max 20", "routeはwaypoint ID 1〜5、最大20件です")); return null;
+  }
+  return route;
+}
+
+function sendNavigation(mode, route = []) {
+  if (state.mode !== "live") { sendCommand(buildNavigationCommand(mode)); return; }
+  if (mode === "waypoint") route = parseNavigationRoute();
+  if (!route && mode === "waypoint") return;
+  const command = buildNavigationCommand(mode, route);
+  const sent = sendCommand(command);
+  if (sent === false) return;
+  state.navigationRequestedMode = mode === "waypoint" || mode === "hold" ? mode : "malecns";
+  state.navigationRoute = mode === "waypoint" ? route.slice() : [];
+  worldView.setWaypointRoute(state.navigationRoute);
+  updateNavigation(state.currentFrame);
 }
 
 function updatePopulation(frame) {
@@ -871,7 +973,7 @@ function applyFrame(frame, source = "live") {
   $("metric-neural").textContent = fmtPercent(frame.neuralMean);
   $("world-altitude").textContent = `${fmt(frame.position[2], 2)} m`;
   $("world-vertical-speed").textContent = `${fmt(frame.velocity[2], 2)} m/s`;
-  updateAction(frame); updatePopulation(frame); updateInspector(); drawRaster();
+  updateAction(frame); updateNavigation(frame); updatePopulation(frame); updateInspector(); drawRaster();
 }
 
 function selectNeuron(contextIndex) {
@@ -959,14 +1061,15 @@ async function pollBackendStatus() {
 }
 
 function sendCommand(command) {
-  if (state.mode !== "live") { $("command-status").textContent = bi("Replay mode disables live controls", "リプレイ中はライブ操作を無効化"); return; }
-  if (!state.socket || state.socket.readyState !== WebSocket.OPEN) { $("command-status").textContent = bi("Command unavailable while disconnected", "未接続のため操作不可"); return; }
+  if (state.mode !== "live") { $("command-status").textContent = bi("Replay mode disables live controls", "リプレイ中はライブ操作を無効化"); return false; }
+  if (!state.socket || state.socket.readyState !== WebSocket.OPEN) { $("command-status").textContent = bi("Command unavailable while disconnected", "未接続のため操作不可"); return false; }
   state.socket.send(JSON.stringify(command));
   $("command-status").textContent = bi(`Sent ${command.type}; waiting for ACK…`, `${command.type}送信・ACK待機中…`);
+  return true;
 }
 
 function queueObstacleTarget(target) {
-  const available = state.interactiveAvailable || (state.currentFrame?.protocolVersion === 2 && state.currentFrame.interactiveEnabled);
+  const available = state.interactiveAvailable || (state.currentFrame?.protocolVersion >= 2 && state.currentFrame.interactiveEnabled);
   if (state.mode !== "live" || !available) return;
   state.desiredObstacleTarget = target.slice(0, 3);
   state.obstacleEditPending = true;
@@ -984,6 +1087,9 @@ function queueObstacleTarget(target) {
 }
 
 function selectedSilence(disabled) {
+  if (state.navigationDriver === 1 || state.navigationDriver === 2 || (state.navigationRequestedMode !== "malecns" && state.mode === "live")) {
+    $("command-status").textContent = bi("Silence disabled: MaleCNS is inactive under baseline control", "抑制不可：baseline制御中はMaleCNS非実行"); return;
+  }
   if (!state.mappingValid) { $("command-status").textContent = state.mappingError; return; }
   const target = $("silence-target").value;
   if (target === "selected") {
@@ -1001,7 +1107,12 @@ function handleHello(message) {
   state.liveN = nextN;
   state.liveHello = message;
   state.liveEpisodeKey = nextKey;
-  if (episodeChanged) state.lastLiveFrame = null;
+  if (episodeChanged) { state.lastLiveFrame = null; state.navigationRoute = []; state.navigationRequestedMode = "malecns"; }
+  if (state.mode === "live" && ["waypoint", "hold", "malecns"].includes(message.config?.driver)) {
+    state.navigationRequestedMode = message.config.driver;
+    if (message.config.driver === "waypoint" && Array.isArray(message.config.route)) state.navigationRoute = message.config.route.slice(0, 20).map(Number);
+    if (message.config.driver !== "waypoint") state.navigationRoute = [];
+  }
   if (state.mode === "live") validateActiveMapping(message);
   if (state.metadata && metadataActiveIds().length !== state.liveN) notify(bi(`Telemetry N=${state.liveN}; metadata active count=${metadataActiveIds().length}`, `テレメトリN=${state.liveN}・メタデータactive数=${metadataActiveIds().length}`));
   state.liveScene = JSON.parse(JSON.stringify(message.scene || {}));
@@ -1039,6 +1150,7 @@ function connectLive() {
         else if (message.type === "ack" && state.mode === "live") {
           const commandType = message.command?.type || message.command || "command";
           if (commandType === "obstacle_target") state.obstacleEditPending = false;
+          if (commandType === "navigation") $("navigation-status").textContent = bi("Navigation command acknowledged", "ナビコマンドACK済み");
           $("command-status").textContent = bi(`ACK ${commandType}`, `ACK ${commandType}`);
           updateSensorReadout(state.currentFrame);
         }
@@ -1068,6 +1180,8 @@ function connectLive() {
 
 function setLiveControls(enabled, modeLabel = enabled ? bi("LIVE", "ライブ") : bi("REPLAY", "リプレイ")) {
   document.querySelectorAll(".live-only").forEach((row) => row.querySelectorAll("button, input, select").forEach((element) => { element.disabled = !enabled; }));
+  const baselineNavigation = state.navigationDriver === 1 || state.navigationDriver === 2 || (state.navigationRequestedMode !== "malecns" && state.mode === "live");
+  for (const button of [$("silence-on"), $("silence-off")]) if (button) button.disabled = !enabled || baselineNavigation;
   $("mode-label").textContent = modeLabel;
   $("mode-label").className = enabled ? "mode-live" : "badge";
   $("exit-replay").disabled = enabled || !state.replay;
@@ -1139,6 +1253,8 @@ async function loadReplay() {
     const index = await response.json();
     state.statusSerial += 1;
     state.mode = "replay";
+    state.navigationRoute = [];
+    state.navigationRequestedMode = "malecns";
     state.n = Number(index.hello?.n || state.n);
     state.replay = { id, frames: Number(index.frames), timestamps: index.timestamps || [], index: 0, playing: false, requestId: 0, cache: new Map(), hello: index.hello || null };
     validateActiveMapping(state.replay.hello);
@@ -1147,6 +1263,7 @@ async function loadReplay() {
     $("replay-slider").max = Math.max(0, state.replay.frames - 1);
     setLiveControls(false);
     if (index.hello?.scene) worldView.setScene(index.hello.scene);
+    worldView.setWaypointRoute([]);
     await showReplayFrame(0);
     setConnection(false, "Replay");
   } catch (error) { notify(bi(`Replay unavailable: ${error.message}`, `リプレイ利用不可: ${error.message}`)); state.mode = "live"; state.replay = null; state.n = state.liveN || state.n; validateActiveMapping(state.liveHello); setLiveControls(true); }
@@ -1156,9 +1273,14 @@ function exitReplay() {
   if (state.replay) { state.replay.playing = false; state.replay.requestId += 1; }
   state.statusSerial += 1;
   state.mode = "live"; state.replay = null; state.history = []; state.currentFrame = null;
+  state.navigationRoute = []; state.navigationRequestedMode = "malecns";
+  if (state.liveHello?.config?.driver === "waypoint" && Array.isArray(state.liveHello.config.route)) {
+    state.navigationRequestedMode = "waypoint"; state.navigationRoute = state.liveHello.config.route.slice(0, 20).map(Number);
+  } else if (state.liveHello?.config?.driver === "hold") state.navigationRequestedMode = "hold";
   validateActiveMapping(state.liveHello);
   state.n = state.liveN || state.n;
   if (state.liveScene) worldView.setScene(state.liveScene);
+  worldView.setWaypointRoute(state.navigationRoute);
   $("world-state").textContent = bi("Awaiting live telemetry", "ライブテレメトリ待機中");
   $("telemetry-sequence").textContent = "—";
   for (const id of ["metric-time", "metric-speed", "metric-battery", "metric-reward", "metric-collisions", "metric-neural"]) $(id).textContent = "—";
@@ -1167,7 +1289,7 @@ function exitReplay() {
   $("action-values").innerHTML = `<span>${bi("ActionIntent", "行動意図")}</span><em>${bi("awaiting live frame", "ライブフレーム待機中")}</em>`;
   $("population-panel").innerHTML = `<span class="muted">${bi("Population activity awaits telemetry", "集団活動待機中")}</span>`;
   if (state.lastLiveFrame && state.mappingValid && state.lastLiveFrame.rates.length === state.n) applyFrame(state.lastLiveFrame, "live");
-  else { state.runningMean = new Float32Array(state.n); drawRaster(); updateInspector(); }
+  else { state.runningMean = new Float32Array(state.n); state.navigationDriver = 0; drawRaster(); updateInspector(); }
   setLiveControls(true); $("replay-position").textContent = "—"; $("command-status").textContent = bi("Returned to live telemetry", "ライブテレメトリへ復帰");
   connectLive();
 }
@@ -1186,6 +1308,9 @@ function wireControls() {
   $("speed-slider").addEventListener("change", (event) => sendCommand({ type: "speed", value: Number(event.target.value) }));
   $("silence-on").addEventListener("click", () => selectedSilence(true));
   $("silence-off").addEventListener("click", () => selectedSilence(false));
+  $("navigation-start").addEventListener("click", () => sendNavigation("waypoint"));
+  $("navigation-hold").addEventListener("click", () => sendNavigation("hold"));
+  $("navigation-malecns").addEventListener("click", () => sendNavigation("malecns"));
   $("load-replay").addEventListener("click", loadReplay);
   $("exit-replay").addEventListener("click", exitReplay);
   $("replay-step").addEventListener("click", () => showReplayFrame((state.replay?.index || 0) + 1));
@@ -1199,7 +1324,7 @@ function wireControls() {
     if ($("obstacle-edit-toggle").checked) $("obstacle-edit-status").textContent = bi("Drag on XY plane; height follows slider", "XY平面をドラッグ・高さはスライダーに追従");
   });
   $("obstacle-edit-toggle").addEventListener("change", (event) => {
-    const available = state.interactiveAvailable || (state.currentFrame?.protocolVersion === 2 && state.currentFrame.interactiveEnabled);
+    const available = state.interactiveAvailable || (state.currentFrame?.protocolVersion >= 2 && state.currentFrame.interactiveEnabled);
     const enabled = event.target.checked && state.mode === "live" && available;
     if (!enabled) {
       event.target.checked = false;

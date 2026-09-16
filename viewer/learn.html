@@ -54,6 +54,8 @@
             <a href="#lesson"><b>11</b> 問いと用語集</a>
             <a href="#sensing"><b>12</b> センサーと動く物体</a>
             <a href="#hardware"><b>13</b> 実機センサー構成</a>
+            <a href="#navigation"><b>14</b> 地点巡回と回避の比較基準</a>
+            <a href="#evaluation"><b>15</b> この実験は有用か？</a>
           </nav>
         </aside>
 
@@ -431,6 +433,39 @@
                   <li><a href="https://www.bitcraze.io/products/ai-deck/" rel="noreferrer">Bitcraze AI-deck specification</a> / <a href="https://store.bitcraze.io/products/ai-deck-1-1" rel="noreferrer">official store warning</a></li>
                 </ol>
               </div>
+            </div>
+          </section>
+          <section id="navigation" class="chapter">
+            <div class="section-number">14</div>
+            <div>
+              <p class="eyebrow">WAYPOINT NAVIGATION · ENGINEERING BASELINE</p>
+              <h2>番号の付いた地点を、上下に移動しながら巡る</h2>
+              <p><strong>Waypoint / 経由地点</strong>は「ここを通る」という3次元の目標です。画面の1〜5には異なる高さがあり、例えば1→2→3→4→5、1→5→3→4という順序で巡回できます。配置は障害物と重ならないよう調整されるため、各episodeの実際の座標を記録します。</p>
+              <div class="callout caution"><strong>これはMaleCNSの学習成果ではありません</strong><p>巡回と回避保持は別の工学的baselineです。正確な自己位置、障害物地図、動く球の位置をシミュレーターから使います。このモードではMaleCNSの更新を停止し、神経活動を0として「未使用」と表示します。MaleCNS探索へ戻すと神経制御を再開します。</p></div>
+              <details><summary>A* / エースター：道順を探すとは？</summary><p>空間を小さな格子に分け、障害物のある場所を避けて、通れる格子をつなぎます。既に進んだ距離と目標までの見積もりを足し、有望な道から調べる探索法です。これは神経回路の学習とは異なる、設計者が与えた計算手順です。機体の大きさの分だけ障害物を広げて計画しても、慣性や急な物体移動まで無条件に安全にできるわけではありません。</p></details>
+              <details><summary>Privileged information / 特権情報とは？</summary><p>現実の機体が直接は知れない、シミュレーターだけが正確に知る情報です。今回は地図・自己位置・球の位置が該当します。8本の距離センサーしか使わないMaleCNSより情報が多いので、単純な勝敗は公平な能力比較になりません。このbaselineは「機体が課題を実行できるか」の確認に使います。</p></details>
+              <details><summary>Hold / 回避保持：なぜその場から動くの？</summary><p>通常は選んだ位置を保ちますが、球が近づくと回避を優先して移動します。危険が去ると保持位置へ戻ります。外から物体を重ねて瞬間移動させるのではなく、球は速度上限付きで実際のMuJoCo内を移動します。ただし、機体を壁に追い詰める、極端に機体を遅くする、といった条件で回避保証はありません。</p></details>
+              <ol class="compact-list"><li>Dashboardの巡回順序を選び、<strong>Start / 巡回開始</strong>を押す。</li><li>現在の制御が工学制御であることと、目標番号・到達数・高度変化を確認する。</li><li><strong>Hold / 回避保持</strong>にして、Move object / 物体操作で球を少しずつ近づける。高さスライダーも試す。</li><li>MaleCNS探索に切り替え、神経活動と行動の違いを観察する。Replay中は生きた実験を操作しない。</li></ol>
+              <p>移動の成功は、順序通りに目標へ到達したか、衝突したか、所要時間、累積上昇・下降距離、近接物体との最小距離で評価します。「接触して押された」のを「自分で避けた」と数えないことが重要です。</p>
+              <div class="callout"><strong>今回の工学baselineの実測 / Measured baseline results</strong><p>24障害物の3配置seed×3巡回順で9/9完了、衝突0、所要27.25〜39.00秒。累積上昇2.23〜4.36m、下降1.80〜2.82mでした。障害物なしの専用接近試験では、前・左・上の3条件で回避ありは接触0、回避なしは全条件で接触しました。球は最大1.5m/sで固定した保持位置へ向かいます。追い続ける球や密な障害物中の任意操作まで保証する結果ではありません。</p></div>
+            </div>
+          </section>
+          <section id="evaluation" class="chapter">
+            <div class="section-number">15</div>
+            <div>
+              <p class="eyebrow">EVIDENCE &amp; LIMITATIONS</p>
+              <h2>有用な研究基盤。ただし、研究仮説の実証はまだ</h2>
+              <p>以下は実装側の自己評価であり、独立した第三者評価ではありません。判断の根拠は見栄えではなく、保存した複数seedの実験結果です。</p>
+              <div class="table-wrap"><table class="hardware-table"><thead><tr><th>問い / Question</th><th>現時点の判断 / Assessment</th></tr></thead><tbody>
+                <tr><td>神経活動が行動へ寄与しているか</td><td>MaleCNSモードでは実活動→ActionIntent→物理機体の経路があり、silencingで介入できる。単なる装飾ではない。</td></tr>
+                <tr><td>学習で障害物回避が改善したか</td><td>未確認。3seed×3評価episodeの平均衝突数は固定0.667、学習後0.778。改善とは言えない。</td></tr>
+                <tr><td>生物由来の接続構造が有利か</td><td>未確認。同規模のランダム化接続や小型RNNとの条件をそろえた比較が必要。</td></tr>
+                <tr><td>動く物体を確実に避けるか</td><td>既存のMaleCNS接近試験では3試行中2試行で接触。入力への神経反応と、回避成功は別問題。</td></tr>
+                <tr><td>別の身体や実機へ移せるか</td><td>構造は分離済みだが、転移の実験はまだ。1kgの理想モデルは小型実機の証明にならない。</td></tr>
+              </tbody></table></div>
+              <details><summary>Baseline / 比較基準と Ablation / 要素除去実験</summary><p>比較基準は、提案する方法に本当に利点があるか判断するための別の方法です。要素除去実験は、例えば視覚入力群を止めて結果がどう変わるかを調べます。元のMaleCNS接続を入れ替えた回路とも比べることで、「何か動的な回路なら同じ」なのか「生物由来の構造が重要」なのかを分けられます。</p></details>
+              <details><summary>Independent seed / 独立seedと情報条件をそろえる理由</summary><p>同じ学習済み回路で3回飛んでも、独立した学習は3回ではありません。現評価は3学習seedそれぞれで3評価episodeです。今後は独立seedを増やし、同じセンサー、同じ身体、同じ時間・学習予算で比較します。正確な地図を使う巡回制御と8本の距離センサーしか使わない神経制御の差を、そのまま知能の差とは解釈しません。</p></details>
+              <p><strong>次の検証：</strong>身体基準の目標方向・距離を共通入力へ追加し、同じ巡回課題をMaleCNS、接続シャッフル、小型RNN、工学baselineで評価する。その後、同じインターフェースを別身体へ移す。今のシステムは、その反証可能な比較を行うための土台として有用です。</p>
             </div>
           </section>
         </article>

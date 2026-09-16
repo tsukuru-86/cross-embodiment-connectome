@@ -89,8 +89,7 @@ No Python evaluation/file path from clients. Replays disable all live controls.
 
 ## CEC2 moving-object extension (backward compatible)
 
-Current dashboard emits magic `CEC2`, hello.telemetry_version=2. Old CEC1
-recordings remain readable. CEC2 keeps all offsets above and appends48bytes
+CEC2 recordings remain readable. CEC2 keeps all offsets above and appends48bytes
 at base=96+2*N+4*25: obstacle_position float32[3] atbase; actual ray_distances
 float32[8] atbase+12; interactive_enabled uint32(0|1) atbase+44.
 For6033neurons frame size12310bytes. Ray/pose timestamp is post-transition t;
@@ -104,6 +103,31 @@ dashboard opts in. `interactive_obstacle_state` returns enabled,position,target,
 radius. `set_obstacle_target(position)` validates and sets target; MuJoCo physics
 moves the mocap sphere at at most1.5m/s. Brain never receives target or sphere
 coordinates. Actual raycasting/contact use the same collidable sphere.
+
+## CEC3 navigation extension
+
+Current dashboard emits CEC3, hello.telemetry_version=3; CEC1/2 replay is retained.
+Append32bytes to CEC2 (base=96+2*N+4*25+48): uint32 driver at+0
+(0=MaleCNS,1=waypoint baseline,2=hold baseline), uint32 target_id at+4
+(0=none), uint32 route_index at+8, uint32 route_length at+12, uint32 flags
+at+16 (bit0=completed,bit1=avoidance active), float32[3] target_position at+20
+(world meters). N6033 →12342bytes. All describe the same recorded transition;
+replay must not substitute current live navigation state.
+
+hello.scene.waypoints=[{id:1..5,position:[x,y,z]}] records actual per-episode
+targets. WS {type:"navigation",mode:"waypoint",route:[1,5,3,4]} starts a route
+(1..20 integer IDs, duplicates permitted); mode:"hold" or "malecns" takes no route.
+Applied commands are ACKed and audited at decision boundaries.
+
+`NavigationController(env)` is an explicitly privileged engineering baseline,
+NOT a Brain Core. It reads exact world pose, static geometry and moving sphere;
+start(route), hold(), step(SensorFrame,dt)→ActionIntent, status()→mode/route/
+route_index/target_id/completed/avoidance_active/reached/position_error.
+position_error is Euclidean meters; reached contains ordered IDs.
+It never writes MuJoCo qpos or motor thrust. In baseline modes, brain step/learn
+are inactive, transmitted/recorded neural rates are zero, and silence commands
+are rejected. Return to MaleCNS resets neural state and sensor temporal state.
+The viewer must explicitly label this information advantage and inactive brain.
 
 ## Sensor hardware design preview
 

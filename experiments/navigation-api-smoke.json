@@ -1,0 +1,171 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "baseline_lesion_rejected": "neural silence is unavailable while a baseline driver is active",
+  "disconnect_independence": {
+    "advanced": true,
+    "after_simulation_time": 92.09999999999691,
+    "alive": true,
+    "before_simulation_time": 90.499999999997
+  },
+  "final_status": {
+    "alive": true,
+    "battery": 0.9083002052848259,
+    "clients": 1,
+    "collisions": 0,
+    "driver": "malecns",
+    "dropped": 18,
+    "episode_index": 1,
+    "navigation": {
+      "avoidance_active": false,
+      "completed": false,
+      "mode": "malecns",
+      "position_error": 0.0,
+      "reached": [],
+      "route": [],
+      "route_index": 0,
+      "target_id": null,
+      "timestamp": 92.09999999999691
+    },
+    "recording": "20260916T043404Z_seed12_567000",
+    "sequence": 920,
+    "server_pid": 93367,
+    "simulation_time": 92.09999999999691,
+    "websocket_dropped": 0,
+    "worker_pid": 93395
+  },
+  "finished_utc": "2026-09-16T04:35:36.806617+00:00",
+  "hello": {
+    "initial_driver": "waypoint",
+    "n": 6033,
+    "recording": "20260916T043404Z_seed12_567000",
+    "waypoints": [
+      {
+        "id": 1,
+        "position": [
+          -5.5,
+          -4.5,
+          1.0
+        ]
+      },
+      {
+        "id": 2,
+        "position": [
+          -5.0,
+          5.0,
+          2.2
+        ]
+      },
+      {
+        "id": 3,
+        "position": [
+          5.0,
+          5.0,
+          3.4
+        ]
+      },
+      {
+        "id": 4,
+        "position": [
+          5.0,
+          -5.0,
+          1.5
+        ]
+      },
+      {
+        "id": 5,
+        "position": [
+          0.0,
+          0.0,
+          2.8
+        ]
+      }
+    ]
+  },
+  "hold": {
+    "ack": {
+      "command": {
+        "mode": "hold",
+        "type": "navigation"
+      },
+      "id": "navigation-smoke-b42e32378b09481cacbbb06dfc30dd2c",
+      "timestamp": 89.69999999999705,
+      "type": "ack"
+    },
+    "brain_rates_zero": true,
+    "sequence": 897,
+    "target_position": [
+      -0.022168073803186417,
+      -0.017766734585165977,
+      2.7861218452453613
+    ]
+  },
+  "malecns_restore": {
+    "ack": {
+      "command": {
+        "mode": "malecns",
+        "type": "navigation"
+      },
+      "id": "navigation-smoke-7b4ef2969f1a4a1287476df4334ed9ff",
+      "timestamp": 89.99999999999703,
+      "type": "ack"
+    },
+    "brain_rates_resumed": true,
+    "neural_mean": 0.2800543010234833,
+    "sequence": 900
+  },
+  "passed": true,
+  "replay": {
+    "hold": {
+      "driver": 2,
+      "exact_live_packet_equality": true,
+      "frame_bytes": 12342,
+      "frame_index": 897,
+      "target_id": 0,
+      "target_position": [
+        -0.022168073803186417,
+        -0.017766734585165977,
+        2.7861218452453613
+      ],
+      "timestamp_equal_to_index": true,
+      "version": 3
+    },
+    "waypoint": {
+      "driver": 1,
+      "exact_live_packet_equality": true,
+      "frame_bytes": 12342,
+      "frame_index": 895,
+      "target_id": 1,
+      "target_position": [
+        -5.5,
+        -4.5,
+        1.0
+      ],
+      "timestamp_equal_to_index": true,
+      "version": 3
+    }
+  },
+  "schema": "cec-navigation-api-smoke-v1",
+  "started_utc": "2026-09-16T04:35:34.204695+00:00",
+  "waypoint": {
+    "ack": {
+      "command": {
+        "mode": "waypoint",
+        "route": [
+          1
+        ],
+        "type": "navigation"
+      },
+      "id": "navigation-smoke-e0511750767241b0b74cf005cff02a9f",
+      "timestamp": 89.49999999999706,
+      "type": "ack"
+    },
+    "brain_rates_zero": true,
+    "sequence": 895,
+    "target_id": 1,
+    "target_position": [
+      -5.5,
+      -4.5,
+      1.0
+    ]
+  }
+}

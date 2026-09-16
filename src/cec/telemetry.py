@@ -16,10 +16,12 @@ import numpy as np
 
 MAGIC = b"CEC1"
 MAGIC_V2 = b"CEC2"
+MAGIC_V3 = b"CEC3"
 SCHEMA_VERSION = 1
 HEADER_BYTES = 96
 SENSOR_COUNT = 25
 CEC2_EXTENSION_BYTES = 48
+CEC3_EXTENSION_BYTES = 32
 POPULATIONS = frozenset({"navigation", "visual", "intermediate", "descending"})
 MAX_CONNECTION_EDGES = 2000
 
@@ -27,10 +29,14 @@ MAX_CONNECTION_EDGES = 2000
 def telemetry_frame_bytes(neuron_count: int, version: int = 1) -> int:
     if isinstance(neuron_count, bool) or int(neuron_count) != neuron_count or neuron_count < 0:
         raise ValueError("neuron_count must be a non-negative integer")
-    if isinstance(version, bool) or version not in {1, 2}:
-        raise ValueError("telemetry version must be 1 or 2")
+    if isinstance(version, bool) or version not in {1, 2, 3}:
+        raise ValueError("telemetry version must be 1, 2, or 3")
     base = HEADER_BYTES + 2 * int(neuron_count) + 4 * SENSOR_COUNT
-    return base + (CEC2_EXTENSION_BYTES if version == 2 else 0)
+    if version >= 2:
+        base += CEC2_EXTENSION_BYTES
+    if version >= 3:
+        base += CEC3_EXTENSION_BYTES
+    return base
 
 
 def _vector(value: Any, length: int, name: str, dtype=np.float32) -> np.ndarray:
@@ -60,6 +66,13 @@ class TelemetryFrame:
     obstacle_position: np.ndarray | None = None
     ray_distances: np.ndarray | None = None
     interactive_enabled: bool = False
+    driver: int = 0
+    target_id: int = 0
+    route_index: int = 0
+    route_length: int = 0
+    navigation_completed: bool = False
+    avoidance_active: bool = False
+    target_position: np.ndarray | None = None
 
     @property
     def neuron_count(self) -> int:
@@ -87,10 +100,11 @@ class TelemetryFrame:
         if not np.all((rates >= 0.0) & (rates <= 1.0)):
             raise ValueError("rates must be in [0, 1]")
 
-        if self.version not in {1, 2}:
-            raise ValueError("telemetry version must be 1 or 2")
+        if self.version not in {1, 2, 3}:
+            raise ValueError("telemetry version must be 1, 2, or 3")
         result = bytearray(telemetry_frame_bytes(len(rates), self.version))
-        struct.pack_into("<4sI", result, 0, MAGIC_V2 if self.version == 2 else MAGIC, int(self.sequence))
+        magic = MAGIC if self.version == 1 else MAGIC_V2 if self.version == 2 else MAGIC_V3
+        struct.pack_into("<4sI", result, 0, magic, int(self.sequence))
         struct.pack_into("<d", result, 8, float(self.timestamp))
         struct.pack_into("<3f", result, 16, *position)
         struct.pack_into("<4f", result, 28, *orientation)
@@ -106,7 +120,7 @@ class TelemetryFrame:
         result[96 + n : 96 + 2 * n] = disabled_bytes.tobytes()
         base = telemetry_frame_bytes(n, 1)
         result[96 + 2 * n : base] = sensors.astype("<f4", copy=False).tobytes()
-        if self.version == 2:
+        if self.version >= 2:
             obstacle_position = _vector(self.obstacle_position, 3, "obstacle_position")
             ray_distances = _vector(self.ray_distances, 8, "ray_distances")
             if not isinstance(self.interactive_enabled, (bool, np.bool_)):
@@ -114,6 +128,21 @@ class TelemetryFrame:
             struct.pack_into("<3f", result, base, *obstacle_position)
             struct.pack_into("<8f", result, base + 12, *ray_distances)
             struct.pack_into("<I", result, base + 44, int(self.interactive_enabled))
+        if self.version >= 3:
+            base_v2 = telemetry_frame_bytes(n, 2)
+            integers = (self.driver, self.target_id, self.route_index, self.route_length)
+            if any(isinstance(value, bool) or not 0 <= int(value) <= 0xFFFFFFFF for value in integers):
+                raise ValueError("navigation integer fields must fit uint32")
+            if int(self.driver) not in {0, 1, 2}:
+                raise ValueError("driver must be 0, 1, or 2")
+            if not isinstance(self.navigation_completed, (bool, np.bool_)) or not isinstance(
+                self.avoidance_active, (bool, np.bool_)
+            ):
+                raise ValueError("navigation flags must be boolean")
+            target_position = _vector(self.target_position, 3, "target_position")
+            flags = int(self.navigation_completed) | (int(self.avoidance_active) << 1)
+            struct.pack_into("<5I", result, base_v2, *(int(value) for value in integers), flags)
+            struct.pack_into("<3f", result, base_v2 + 20, *target_position)
         return bytes(result)
 
     @classmethod
@@ -126,6 +155,8 @@ class TelemetryFrame:
             version = 1
         elif magic == MAGIC_V2:
             version = 2
+        elif magic == MAGIC_V3:
+            version = 3
         else:
             raise ValueError("invalid telemetry magic")
         expected = telemetry_frame_bytes(neuron_count, version)
@@ -147,13 +178,28 @@ class TelemetryFrame:
         sensors = np.frombuffer(view[96 + 2 * n : base], dtype="<f4").astype(np.float32, copy=True)
         obstacle_position = ray_distances = None
         interactive_enabled = False
-        if version == 2:
+        if version >= 2:
             obstacle_position = np.array(struct.unpack_from("<3f", view, base), dtype=np.float32)
             ray_distances = np.array(struct.unpack_from("<8f", view, base + 12), dtype=np.float32)
             enabled = struct.unpack_from("<I", view, base + 44)[0]
             if enabled not in {0, 1}:
                 raise ValueError("invalid interactive obstacle enabled flag")
             interactive_enabled = bool(enabled)
+        driver = target_id = route_index = route_length = 0
+        navigation_completed = avoidance_active = False
+        target_position = None
+        if version >= 3:
+            base_v2 = telemetry_frame_bytes(n, 2)
+            driver, target_id, route_index, route_length, flags = struct.unpack_from(
+                "<5I", view, base_v2
+            )
+            if driver not in {0, 1, 2} or flags & ~0b11:
+                raise ValueError("invalid navigation telemetry fields")
+            navigation_completed = bool(flags & 1)
+            avoidance_active = bool(flags & 2)
+            target_position = np.array(
+                struct.unpack_from("<3f", view, base_v2 + 20), dtype=np.float32
+            )
         return cls(
             sequence=sequence,
             timestamp=timestamp,
@@ -173,6 +219,13 @@ class TelemetryFrame:
             obstacle_position=obstacle_position,
             ray_distances=ray_distances,
             interactive_enabled=interactive_enabled,
+            driver=driver,
+            target_id=target_id,
+            route_index=route_index,
+            route_length=route_length,
+            navigation_completed=navigation_completed,
+            avoidance_active=avoidance_active,
+            target_position=target_position,
         )
 
 
@@ -224,6 +277,25 @@ def validate_command(payload: Any, neuron_count: int) -> dict[str, Any]:
                 raise ValueError("obstacle target position is outside arena bounds")
             normalized.append(value)
         return {"type": "obstacle_target", "position": normalized}
+    if command_type == "navigation":
+        mode = payload.get("mode")
+        if mode not in {"malecns", "waypoint", "hold"}:
+            raise ValueError("navigation mode must be malecns, waypoint, or hold")
+        if mode == "waypoint":
+            route = payload.get("route")
+            if not isinstance(route, list) or not 1 <= len(route) <= 20:
+                raise ValueError("waypoint route must contain 1 to 20 waypoint IDs")
+            normalized_route = []
+            for waypoint_id in route:
+                if isinstance(waypoint_id, bool) or not isinstance(waypoint_id, int):
+                    raise ValueError("waypoint IDs must be integers")
+                if not 1 <= waypoint_id <= 5:
+                    raise ValueError("waypoint ID must be in [1, 5]")
+                normalized_route.append(int(waypoint_id))
+            return {"type": "navigation", "mode": "waypoint", "route": normalized_route}
+        if "route" in payload:
+            raise ValueError("route is only valid in waypoint mode")
+        return {"type": "navigation", "mode": mode}
     if command_type == "silence":
         disabled = payload.get("disabled")
         if not isinstance(disabled, bool):
@@ -410,7 +482,9 @@ __all__ = [
     "HEADER_BYTES",
     "MAGIC",
     "MAGIC_V2",
+    "MAGIC_V3",
     "CEC2_EXTENSION_BYTES",
+    "CEC3_EXTENSION_BYTES",
     "MAX_CONNECTION_EDGES",
     "POPULATIONS",
     "RecordingWriter",

@@ -81,6 +81,7 @@
           </dl>
           <div class="world-metric-strip"><span>altitude / 高度 <strong id="world-altitude">—</strong></span><span>vertical speed / 垂直速度 <strong id="world-vertical-speed">—</strong></span></div>
           <div class="action-strip" id="action-values"><span>ActionIntent / 行動意図</span><em>awaiting frame / フレーム待機中</em></div>
+          <div id="controller-status" class="controller-status">Controller: awaiting telemetry / 制御器：テレメトリ待機中</div>
           <div id="population-panel" class="population-grid"><span class="muted">Population activity awaits telemetry / 集団活動待機中</span></div>
         </article>
 
@@ -115,6 +116,14 @@
             <label>silence target / 抑制対象 <select id="silence-target"><option value="selected">selected neuron / 選択</option><option value="population:navigation">navigation / ナビ</option><option value="population:visual">visual / 視覚</option><option value="population:intermediate">intermediate / 中間</option><option value="population:descending">descending / 下降</option></select></label>
             <button id="silence-on" class="small-button warning">Silence / 抑制</button>
             <button id="silence-off" class="small-button">Enable / 有効化</button>
+          </div>
+          <div class="navigation-panel live-only">
+            <strong>Engineering navigation baseline / エンジニアリングナビbaseline</strong><span class="route-warning">Schematic waypoint sequence only; planner path may differ / waypoint順の模式線のみ・実際のplanner経路とは異なる場合があります</span>
+            <label>route preset / routeプリセット <select id="navigation-preset"><option value="1,2,3,4,5">1 → 2 → 3 → 4 → 5</option><option value="1,5,3,4">1 → 5 → 3 → 4</option><option value="5,4,2,1">5 → 4 → 2 → 1</option></select></label>
+            <label>custom IDs / custom ID <input id="navigation-custom" type="text" placeholder="1,2,3 (max 20)"></label>
+            <button id="navigation-start" class="small-button">Start巡回 / 開始</button><button id="navigation-hold" class="small-button warning">Avoid &amp; hold / 回避待機</button><button id="navigation-malecns" class="small-button">MaleCNS exploration / 神経探索</button>
+            <p id="navigation-status" class="muted">No navigation command / ナビコマンドなし</p>
+            <p class="muted">This is privileged geometry baseline, not camera perception or MaleCNS. Waypoint/hold rates of 0 mean the Brain is inactive, not silenced. / 特権的な幾何baselineであり、カメラ知覚やMaleCNSではありません。waypoint/hold時のrate 0はBrain非実行であり、抑制ではありません。</p>
           </div>
           <p id="command-status" class="muted" aria-live="polite">Live command channel ready when connected / 接続後にライブ操作可能</p>
         </article>

@@ -1,0 +1,803 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-09-16T04:40:42.335973+00:00",
+  "source_provenance": {
+    "git_revision": "7d64939b5acba5a6ae6db44d3899949884017335",
+    "sha256": {
+      "src/cec/navigation.py": "00472588d0653117323d826e0835886903434f6f35821e936fa21d135bef3782",
+      "src/cec/physics.py": "466ebc82e22c99164bc9e38e5ea44f0b1c8adbd675c80f2324e9a70013a73655",
+      "scripts/validate_navigation.py": "8813c4a71a379216dce78786b7a207488511e6b2342d1bbb606ff0837e776521"
+    }
+  },
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "controller": "privileged_oracle_engineering_baseline",
+  "disclosure": "Uses true MuJoCo world position, velocity, static obstacle geometry, and moving-sphere pose; it is not MaleCNS and is not a camera/ray-only autonomy result.",
+  "conditions": {
+    "flight_profile": "agile",
+    "speed_multiplier": 1.0,
+    "physics_dt_s": 0.005,
+    "control_dt_s": 0.05,
+    "moving_obstacle_max_speed_m_s": 1.5,
+    "route_timeout_s": 120.0,
+    "reach_radius_m": 0.42,
+    "reach_speed_limit_m_s": 0.7,
+    "reach_dwell_s": 0.2,
+    "cruise_speed_m_s": 1.28,
+    "avoidance_clearance_acceptance_m": 0.75,
+    "route_matrix": "3 seeds x 3 routes (fully crossed, 9 trials)"
+  },
+  "routes": [
+    {
+      "seed": 11,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "duration_s": 38.99999999999992,
+      "distance_m": 47.50365534164268,
+      "position_error_m": 0.0805826296904028,
+      "altitude_min_m": 0.9960602614937362,
+      "altitude_max_m": 3.6950846062446576,
+      "vertical_span_m": 2.6990243447509217,
+      "cumulative_ascent_m": 4.361048108597776,
+      "cumulative_descent_m": 2.8167994106470644,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 11,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "duration_s": 29.050000000000278,
+      "distance_m": 35.07799933862967,
+      "position_error_m": 0.08579381313930867,
+      "altitude_min_m": 0.9900608505725661,
+      "altitude_max_m": 3.3911103167393843,
+      "vertical_span_m": 2.4010494661668185,
+      "cumulative_ascent_m": 2.4348846011645477,
+      "cumulative_descent_m": 2.132006950041771,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 11,
+      "route": [
+        5,
+        4,
+        2,
+        1
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        5,
+        4,
+        2,
+        1
+      ],
+      "duration_s": 29.20000000000028,
+      "distance_m": 34.7073928416053,
+      "position_error_m": 0.08835621691812344,
+      "altitude_min_m": 1.0008750362512475,
+      "altitude_max_m": 2.6172743797813185,
+      "vertical_span_m": 1.616399343530071,
+      "cumulative_ascent_m": 2.3164530297840913,
+      "cumulative_descent_m": 2.514224049099359,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 22,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.5,
+            5.0,
+            2.35
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "duration_s": 38.99999999999992,
+      "distance_m": 47.01086407117037,
+      "position_error_m": 0.09256721638594517,
+      "altitude_min_m": 0.9877096180444733,
+      "altitude_max_m": 3.400355861074231,
+      "vertical_span_m": 2.4126462430297577,
+      "cumulative_ascent_m": 3.661772028488455,
+      "cumulative_descent_m": 2.065717010367633,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 22,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.5,
+            5.0,
+            2.35
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "duration_s": 27.450000000000255,
+      "distance_m": 32.98642792868712,
+      "position_error_m": 0.21555205123580826,
+      "altitude_min_m": 0.988116260420725,
+      "altitude_max_m": 3.227050544641074,
+      "vertical_span_m": 2.238934284220349,
+      "cumulative_ascent_m": 2.3127572661819067,
+      "cumulative_descent_m": 1.8005674654658503,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 22,
+      "route": [
+        5,
+        4,
+        2,
+        1
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.5,
+            5.0,
+            2.35
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        5,
+        4,
+        2,
+        1
+      ],
+      "duration_s": 30.100000000000293,
+      "distance_m": 35.57368262315127,
+      "position_error_m": 0.061887889093666694,
+      "altitude_min_m": 0.9989234822100987,
+      "altitude_max_m": 2.6179593568104007,
+      "vertical_span_m": 1.619035874600302,
+      "cumulative_ascent_m": 2.23382707985375,
+      "cumulative_descent_m": 2.4326972114211607,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 33,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "duration_s": 38.14999999999997,
+      "distance_m": 46.790815229779554,
+      "position_error_m": 0.07912779077099558,
+      "altitude_min_m": 0.9902303789559461,
+      "altitude_max_m": 3.3995611890875574,
+      "vertical_span_m": 2.4093308101316113,
+      "cumulative_ascent_m": 3.9379342596803064,
+      "cumulative_descent_m": 2.343219024990006,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 33,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "duration_s": 27.250000000000252,
+      "distance_m": 32.88561017672969,
+      "position_error_m": 0.09025721217069102,
+      "altitude_min_m": 1.0003870071749676,
+      "altitude_max_m": 3.396608407296012,
+      "vertical_span_m": 2.3962214001210445,
+      "cumulative_ascent_m": 2.4553908535666915,
+      "cumulative_descent_m": 2.1524454472107446,
+      "collision_count": 0,
+      "crashed": false
+    },
+    {
+      "seed": 33,
+      "route": [
+        5,
+        4,
+        2,
+        1
+      ],
+      "interactive_obstacle": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "completed": true,
+      "reached": [
+        5,
+        4,
+        2,
+        1
+      ],
+      "duration_s": 29.050000000000278,
+      "distance_m": 34.437566051004374,
+      "position_error_m": 0.047647719046974,
+      "altitude_min_m": 1.0379465297152246,
+      "altitude_max_m": 2.6172743797813185,
+      "vertical_span_m": 1.5793278500660939,
+      "cumulative_ascent_m": 2.4508453033397704,
+      "cumulative_descent_m": 2.6128987736245475,
+      "collision_count": 0,
+      "crashed": false
+    }
+  ],
+  "live_equivalent_stationary_sphere": {
+    "seed": 11,
+    "route": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "interactive_obstacle": true,
+    "waypoints": [
+      {
+        "id": 1,
+        "position": [
+          -5.0,
+          -5.0,
+          1.0
+        ]
+      },
+      {
+        "id": 2,
+        "position": [
+          -5.0,
+          5.0,
+          2.2
+        ]
+      },
+      {
+        "id": 3,
+        "position": [
+          5.0,
+          5.0,
+          3.4
+        ]
+      },
+      {
+        "id": 4,
+        "position": [
+          5.0,
+          -5.0,
+          1.5
+        ]
+      },
+      {
+        "id": 5,
+        "position": [
+          0.0,
+          0.0,
+          2.8
+        ]
+      }
+    ],
+    "completed": true,
+    "reached": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "duration_s": 40.899999999999814,
+    "distance_m": 48.99718143223036,
+    "position_error_m": 0.07928008401873207,
+    "altitude_min_m": 0.9960602614937362,
+    "altitude_max_m": 3.6950846062446576,
+    "vertical_span_m": 2.6990243447509217,
+    "cumulative_ascent_m": 5.052942092864413,
+    "cumulative_descent_m": 3.4714504910107395,
+    "collision_count": 0,
+    "crashed": false
+  },
+  "moving_obstacle": [
+    {
+      "approach": "front",
+      "minimum_center_to_sphere_surface_m": 1.3637474601509942,
+      "peak_drone_speed_m_s": 1.7618247755703171,
+      "avoidance_activated": true,
+      "collision_count": 0,
+      "crashed": false,
+      "final_position": [
+        -2.471992843078165,
+        0.028968108858663418,
+        0.5302067277551261
+      ]
+    },
+    {
+      "approach": "left",
+      "minimum_center_to_sphere_surface_m": 1.7601897788823473,
+      "peak_drone_speed_m_s": 1.5309697890039677,
+      "avoidance_activated": true,
+      "collision_count": 0,
+      "crashed": false,
+      "final_position": [
+        0.32415757389885114,
+        -2.358986846028771,
+        1.0014212715482003
+      ]
+    },
+    {
+      "approach": "above",
+      "minimum_center_to_sphere_surface_m": 1.4567818429308448,
+      "peak_drone_speed_m_s": 1.6790927413213903,
+      "avoidance_activated": true,
+      "collision_count": 0,
+      "crashed": false,
+      "final_position": [
+        2.366444332571411,
+        -0.1650745976512399,
+        1.0015029724708693
+      ]
+    }
+  ],
+  "unprotected_references": [
+    {
+      "approach": "front",
+      "controller": "zero_action_hover_without_navigation_safety",
+      "minimum_center_to_sphere_surface_m": 0.13540425902149716,
+      "collision_count": 1,
+      "crashed": false
+    },
+    {
+      "approach": "left",
+      "controller": "zero_action_hover_without_navigation_safety",
+      "minimum_center_to_sphere_surface_m": 0.1357753071231656,
+      "collision_count": 1,
+      "crashed": false
+    },
+    {
+      "approach": "above",
+      "controller": "zero_action_hover_without_navigation_safety",
+      "minimum_center_to_sphere_surface_m": 0.029786661036925288,
+      "collision_count": 2,
+      "crashed": false
+    }
+  ],
+  "acceptance": {
+    "routes_complete_without_collision": true,
+    "three_approaches_avoided": true,
+    "matched_no_safety_controls_contact": true,
+    "live_equivalent_route_complete": true
+  }
+}

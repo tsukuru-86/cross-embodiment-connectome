@@ -22,6 +22,7 @@ from aiohttp import WSMsgType, web
 import numpy as np
 
 from .brain import MaleCNSBrain
+from .navigation import NavigationController
 from .physics import DroneEnvironment
 from .runner import transition_reward
 from .sensors import DistanceSensorAdapter, FEATURE_NAMES
@@ -57,6 +58,8 @@ class SimulationConfig:
     plasticity: bool = False
     full_activity: bool = False
     interactive_obstacle: bool = True
+    driver: str = "malecns"
+    route: tuple[int, ...] = (1, 2, 3, 4, 5)
     recordings_dir: str = "recordings"
     repeat: int = 1
     episode_index: int = 0
@@ -80,6 +83,12 @@ class SimulationConfig:
             raise ValueError("battery must be in [0, 1]")
         if not isinstance(self.interactive_obstacle, bool):
             raise ValueError("interactive_obstacle must be boolean")
+        if self.driver not in {"malecns", "waypoint", "hold"}:
+            raise ValueError("driver must be malecns, waypoint, or hold")
+        if not isinstance(self.route, (tuple, list)) or not 1 <= len(self.route) <= 20:
+            raise ValueError("route must contain 1 to 20 waypoint IDs")
+        if any(isinstance(item, bool) or not isinstance(item, int) or not 1 <= item <= 5 for item in self.route):
+            raise ValueError("route waypoint IDs must be integers in [1, 5]")
 
 
 def _commit() -> str:
@@ -176,6 +185,61 @@ def _interactive_state(environment: DroneEnvironment) -> dict[str, Any]:
     }
 
 
+def _waypoints(controller: NavigationController) -> list[dict[str, Any]]:
+    return [
+        {"id": int(item["id"]), "position": np.asarray(item["position"], dtype=float).tolist()}
+        for item in controller.waypoints
+    ]
+
+
+def _navigation_state(
+    controller: NavigationController,
+    driver: str,
+    environment: DroneEnvironment,
+) -> tuple[dict[str, Any], np.ndarray]:
+    if driver == "malecns":
+        return (
+            {
+                "mode": "malecns",
+                "route": [],
+                "route_index": 0,
+                "target_id": None,
+                "completed": False,
+                "avoidance_active": False,
+                "reached": [],
+                "position_error": 0.0,
+            },
+            np.zeros(3, dtype=float),
+        )
+    raw = controller.status()
+    status = {
+        "mode": str(raw["mode"]),
+        "route": [int(value) for value in raw["route"]],
+        "route_index": int(raw["route_index"]),
+        "target_id": None if raw["target_id"] is None else int(raw["target_id"]),
+        "completed": bool(raw["completed"]),
+        "avoidance_active": bool(raw["avoidance_active"]),
+        "reached": (
+            [int(value) for value in raw["reached"]]
+            if isinstance(raw["reached"], (list, tuple))
+            else bool(raw["reached"])
+        ),
+        "position_error": np.asarray(raw["position_error"], dtype=float).tolist(),
+    }
+    if "target_position" in raw:
+        target_position = np.asarray(raw["target_position"], dtype=float)
+        if target_position.shape != (3,) or not np.all(np.isfinite(target_position)):
+            raise ValueError("navigation target_position must be a finite 3-vector")
+    elif status["target_id"] is not None:
+        positions = {item["id"]: np.asarray(item["position"], dtype=float) for item in _waypoints(controller)}
+        target_position = positions[status["target_id"]].copy()
+    else:
+        # Backward-compatible fallback until a controller exposes its exact
+        # hold coordinate. Current NavigationController includes it explicitly.
+        target_position = np.asarray(environment.position, dtype=float).copy()
+    return status, target_position
+
+
 def _single_episode_worker(
     config: SimulationConfig,
     telemetry_queue,
@@ -212,10 +276,16 @@ def _single_episode_worker(
         adapter = DistanceSensorAdapter()
         adapter.reset()
         brain.reset(config.seed)
+        navigation = NavigationController(env)
+        driver = config.driver
+        if driver == "waypoint":
+            navigation.start(list(config.route))
+        else:
+            navigation.hold()
         recording_directory = _recording_directory(config)
         hello = {
             "type": "hello",
-            "telemetry_version": 2,
+            "telemetry_version": 3,
             "n": int(len(brain.ids)),
             "dt": float(config.control_dt),
             "telemetry_hz": float(config.telemetry_hz),
@@ -227,6 +297,7 @@ def _single_episode_worker(
                 "flight_profile": env.flight_profile,
                 "model_xml": env.model_xml,
                 "interactive_obstacle": _interactive_state(env),
+                "waypoints": _waypoints(navigation),
             },
             "recording": recording_directory.name,
             "seed": int(config.seed),
@@ -275,7 +346,26 @@ def _single_episode_worker(
                     break
                 try:
                     command = validate_command(envelope.get("command"), len(brain.ids))
-                    applied = apply_command(brain, env, command)
+                    if command["type"] == "navigation":
+                        requested = command["mode"]
+                        if requested == "waypoint":
+                            env.adapter.reset(float(env.position[2]))
+                            navigation.start(command["route"])
+                            driver = "waypoint"
+                        elif requested == "hold":
+                            env.adapter.reset(float(env.position[2]))
+                            navigation.hold()
+                            driver = "hold"
+                        else:
+                            driver = "malecns"
+                            brain.reset(config.seed)
+                            adapter.reset()
+                            env.adapter.reset(float(env.position[2]))
+                        applied = dict(command)
+                    else:
+                        if driver != "malecns" and command["type"] == "silence":
+                            raise ValueError("neural silence is unavailable while a baseline driver is active")
+                        applied = apply_command(brain, env, command)
                     writer.audit(float(current.time), applied)
                     message = {
                         "type": "ack",
@@ -291,9 +381,13 @@ def _single_episode_worker(
                 )
 
             dt = min(config.control_dt, remaining)
-            neural_input = adapter.encode(current, dt)
             decision_time = float(current.time)
-            action = brain.step(neural_input, dt)
+            neural_input = adapter.encode(current, dt)
+            neural_values = np.asarray(neural_input.values, dtype=np.float32)
+            if driver == "malecns":
+                action = brain.step(neural_input, dt)
+            else:
+                action = navigation.step(current, dt)
             outcome = env.step(action, dt)
             cell = tuple(np.floor(env.position[:2] + 0.5).astype(int))
             entered_new_cell = cell not in visited
@@ -306,10 +400,18 @@ def _single_episode_worker(
                 entered_new_cell=entered_new_cell,
                 new_collisions=new_collisions,
             )
-            brain.learn(reward, dt)
+            if driver == "malecns":
+                brain.learn(reward, dt)
             elapsed = float(outcome.time) - initial_time
 
             selected = writer.selected_indices
+            navigation_status, navigation_target = _navigation_state(navigation, driver, env)
+            driver_code = {"malecns": 0, "waypoint": 1, "hold": 2}[driver]
+            reported_rates = (
+                np.asarray(brain.rates, dtype=np.float32).copy()
+                if driver == "malecns"
+                else np.zeros(len(brain.ids), dtype=np.float32)
+            )
             writer.record_step(
                 {
                     "decision_time": decision_time,
@@ -318,8 +420,8 @@ def _single_episode_worker(
                     "orientation": outcome.orientation,
                     "action": action.as_array(),
                     "reward": reward,
-                    "neural_input": neural_input.values,
-                    "activity": np.asarray(brain.rates, dtype=np.float32)[selected],
+                    "neural_input": neural_values,
+                    "activity": reported_rates[selected],
                     "distances": outcome.distances,
                     "angular_velocity": outcome.angular_velocity,
                     "acceleration": outcome.acceleration,
@@ -330,12 +432,16 @@ def _single_episode_worker(
                     "interactive_obstacle_position": _interactive_state(env)["position"],
                     "interactive_obstacle_target": _interactive_state(env)["target"],
                     "raw_ray_distances": outcome.distances,
+                    "driver": driver_code,
+                    "navigation_target_id": 0 if navigation_status["target_id"] is None else navigation_status["target_id"],
+                    "navigation_target_position": navigation_target,
+                    "navigation_route_index": navigation_status["route_index"],
+                    "navigation_avoidance_active": navigation_status["avoidance_active"],
                 }
             )
 
             if elapsed + 1e-9 >= next_telemetry:
                 disabled = np.asarray(brain.disabled_neuron_mask, dtype=bool)
-                rates = np.asarray(brain.rates, dtype=np.float32).copy()
                 interactive = _interactive_state(env)
                 packet = TelemetryFrame(
                     sequence=sequence,
@@ -348,14 +454,21 @@ def _single_episode_worker(
                     collisions=env.collision_count,
                     speed_multiplier=env.adapter.speed_multiplier,
                     velocity=env.velocity,
-                    neural_mean=float(np.mean(rates)),
-                    rates=rates,
+                    neural_mean=float(np.mean(reported_rates)),
+                    rates=reported_rates,
                     disabled=disabled,
-                    sensors=neural_input.values,
-                    version=2,
+                    sensors=neural_values,
+                    version=3,
                     obstacle_position=interactive["position"],
                     ray_distances=outcome.distances,
                     interactive_enabled=interactive["enabled"],
+                    driver=driver_code,
+                    target_id=0 if navigation_status["target_id"] is None else navigation_status["target_id"],
+                    route_index=navigation_status["route_index"],
+                    route_length=len(navigation_status["route"]),
+                    navigation_completed=navigation_status["completed"],
+                    avoidance_active=navigation_status["avoidance_active"],
+                    target_position=navigation_target,
                 ).pack()
                 dropped += put_latest(telemetry_queue, packet)
                 writer.append(packet)
@@ -368,6 +481,8 @@ def _single_episode_worker(
                     "episode_index": int(config.episode_index),
                     "battery": float(outcome.battery),
                     "collisions": int(env.collision_count),
+                    "driver": driver,
+                    "navigation": {**navigation_status, "timestamp": float(outcome.time)},
                 }
                 put_latest(status_queue, status)
                 sequence += 1
@@ -817,6 +932,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--connectome", default="data/processed/malecns_v1.npz")
     parser.add_argument("--plasticity", action="store_true")
     parser.add_argument("--full-activity", action="store_true")
+    parser.add_argument("--driver", choices=("malecns", "waypoint", "hold"), default="malecns")
+    parser.add_argument("--route", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     parser.add_argument("--recordings", default="recordings")
     parser.add_argument("--repeat", type=int, default=1, help="independent reset episodes")
     parser.add_argument("--port", type=int, default=8765)
@@ -839,6 +956,8 @@ def main(argv: list[str] | None = None) -> int:
         connectome=arguments.connectome,
         plasticity=arguments.plasticity,
         full_activity=arguments.full_activity,
+        driver=arguments.driver,
+        route=tuple(arguments.route),
         recordings_dir=arguments.recordings,
         repeat=arguments.repeat,
     )

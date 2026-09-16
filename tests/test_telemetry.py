@@ -42,9 +42,16 @@ def sample_frame(sequence=3, neuron_count=7, version=1):
         disabled=np.arange(neuron_count) % 2 == 0,
         sensors=np.linspace(-1.0, 1.0, 25, dtype=np.float32),
         version=version,
-        obstacle_position=np.array([2.0, -3.0, 1.25]) if version == 2 else None,
-        ray_distances=np.linspace(0.25, 8.0, 8) if version == 2 else None,
-        interactive_enabled=version == 2,
+        obstacle_position=np.array([2.0, -3.0, 1.25]) if version >= 2 else None,
+        ray_distances=np.linspace(0.25, 8.0, 8) if version >= 2 else None,
+        interactive_enabled=version >= 2,
+        driver=1 if version == 3 else 0,
+        target_id=4 if version == 3 else 0,
+        route_index=2 if version == 3 else 0,
+        route_length=5 if version == 3 else 0,
+        navigation_completed=False,
+        avoidance_active=version == 3,
+        target_position=np.array([3.0, 4.0, 2.0]) if version == 3 else None,
     )
 
 
@@ -111,6 +118,27 @@ def test_cec2_appends_interactive_obstacle_extension_and_auto_detects_version():
     assert legacy.interactive_enabled is False
 
 
+def test_cec3_appends_navigation_state_and_preserves_cec2_offsets():
+    source = sample_frame(version=3)
+    packet = source.pack()
+    base_v2 = telemetry_frame_bytes(7, version=2)
+    assert packet[:4] == b"CEC3"
+    assert len(packet) == telemetry_frame_bytes(7, version=3) == base_v2 + 32
+    assert struct.unpack_from("<5I", packet, base_v2) == (1, 4, 2, 5, 2)
+    assert struct.unpack_from("<3f", packet, base_v2 + 20) == pytest.approx([3, 4, 2])
+
+    restored = TelemetryFrame.unpack(packet, 7)
+    assert restored.version == 3
+    assert restored.driver == 1
+    assert restored.target_id == 4
+    assert restored.route_index == 2
+    assert restored.route_length == 5
+    assert not restored.navigation_completed
+    assert restored.avoidance_active
+    assert restored.target_position == pytest.approx([3, 4, 2])
+    assert restored.obstacle_position == pytest.approx(source.obstacle_position)
+
+
 def test_latest_queue_never_stalls_when_consumer_disconnects():
     output = queue.Queue(maxsize=2)
     started = time.perf_counter()
@@ -138,6 +166,13 @@ def test_latest_queue_never_stalls_when_consumer_disconnects():
         {"type": "obstacle_target", "position": [9.01, 0, 2]},
         {"type": "obstacle_target", "position": [0, -9.01, 2]},
         {"type": "obstacle_target", "position": [0, 0, 4.51]},
+        {"type": "navigation", "mode": "unknown"},
+        {"type": "navigation", "mode": "waypoint", "route": []},
+        {"type": "navigation", "mode": "waypoint", "route": [1] * 21},
+        {"type": "navigation", "mode": "waypoint", "route": [True]},
+        {"type": "navigation", "mode": "waypoint", "route": [0]},
+        {"type": "navigation", "mode": "waypoint", "route": [6]},
+        {"type": "navigation", "mode": "hold", "route": [1]},
     ],
 )
 def test_command_validation_rejects_unsafe_values(payload):
@@ -190,6 +225,17 @@ def test_recording_writer_selects_cec2_size_from_hello(tmp_path):
         writer.append(packet)
     index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
     assert index["frame_bytes"] == telemetry_frame_bytes(7, version=2)
+    assert read_recording_frame(directory, 0) == packet
+
+
+def test_recording_writer_selects_cec3_size_from_hello(tmp_path):
+    directory = tmp_path / "recording_cec3"
+    hello = {"type": "hello", "n": 7, "telemetry_version": 3, "scene": {}}
+    packet = sample_frame(version=3).pack()
+    with RecordingWriter(directory, hello, neuron_count=7, flush_every=1) as writer:
+        writer.append(packet)
+    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    assert index["frame_bytes"] == telemetry_frame_bytes(7, version=3)
     assert read_recording_frame(directory, 0) == packet
 
 
@@ -261,7 +307,7 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
     project_root = Path(__file__).resolve().parents[1]
     config = SimulationConfig(
         seed=91,
-        seconds=1.5,
+        seconds=2.5,
         control_dt=0.05,
         telemetry_hz=10.0,
         realtime_factor=1.0,
@@ -301,7 +347,8 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
             async with session.ws_connect(f"http://127.0.0.1:{port}/ws") as socket:
                 hello = await socket.receive_json(timeout=3.0)
                 assert hello["type"] == "hello"
-                assert hello["telemetry_version"] == 2
+                assert hello["telemetry_version"] == 3
+                assert len(hello["scene"]["waypoints"]) == 5
                 assert len(hello["active_ids"]) == hello["n"]
                 initial_obstacle = np.asarray(
                     hello["scene"]["interactive_obstacle"]["position"], dtype=float
@@ -324,7 +371,7 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
                             move_acknowledged = True
                     elif message.type.name == "BINARY" and move_acknowledged:
                         telemetry = TelemetryFrame.unpack(message.data, hello["n"])
-                        assert telemetry.version == 2
+                        assert telemetry.version == 3
                         assert telemetry.interactive_enabled
                         if not np.allclose(telemetry.obstacle_position, initial_obstacle):
                             obstacle_moved = True
@@ -349,6 +396,73 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
                             break
                 assert acknowledged
                 assert silenced_frame
+
+                await socket.send_json({"type": "navigation", "mode": "hold", "id": "hold"})
+                hold_ack = False
+                baseline_zero = False
+                for _ in range(30):
+                    message = await socket.receive(timeout=2.0)
+                    if message.type.name == "TEXT":
+                        payload = json.loads(message.data)
+                        if payload.get("type") == "ack" and payload.get("id") == "hold":
+                            hold_ack = True
+                    elif message.type.name == "BINARY" and hold_ack:
+                        telemetry = TelemetryFrame.unpack(message.data, hello["n"])
+                        if telemetry.driver == 2 and telemetry.neural_mean == 0.0:
+                            assert np.array_equal(telemetry.rates, np.zeros(hello["n"]))
+                            baseline_zero = True
+                            break
+                assert hold_ack
+                assert baseline_zero
+                hold_target = telemetry.target_position.copy()
+                while True:
+                    message = await socket.receive(timeout=2.0)
+                    if message.type.name != "BINARY":
+                        continue
+                    later_hold = TelemetryFrame.unpack(message.data, hello["n"])
+                    if later_hold.driver == 2:
+                        np.testing.assert_array_equal(later_hold.target_position, hold_target)
+                        break
+
+                await socket.send_json(
+                    {
+                        "type": "silence",
+                        "population": "descending",
+                        "disabled": True,
+                        "id": "invalid-baseline-lesion",
+                    }
+                )
+                while True:
+                    message = await socket.receive(timeout=2.0)
+                    if message.type.name != "TEXT":
+                        continue
+                    payload = json.loads(message.data)
+                    if payload.get("id") == "invalid-baseline-lesion":
+                        assert payload["type"] == "error"
+                        assert "baseline driver" in payload["error"]
+                        break
+
+                await socket.send_json(
+                    {"type": "navigation", "mode": "malecns", "id": "restore-malecns"}
+                )
+                restore_ack = False
+                brain_resumed = False
+                for _ in range(30):
+                    message = await socket.receive(timeout=2.0)
+                    if message.type.name == "TEXT":
+                        payload = json.loads(message.data)
+                        if payload.get("type") == "ack" and payload.get("id") == "restore-malecns":
+                            restore_ack = True
+                    elif message.type.name == "BINARY" and restore_ack:
+                        telemetry = TelemetryFrame.unpack(message.data, hello["n"])
+                        if telemetry.driver == 0 and telemetry.neural_mean > 0.0:
+                            assert telemetry.target_id == 0
+                            assert telemetry.route_length == 0
+                            np.testing.assert_array_equal(telemetry.target_position, np.zeros(3))
+                            brain_resumed = True
+                            break
+                assert restore_ack
+                assert brain_resumed
         await runner.cleanup()
 
     asyncio.run(start_then_disconnect())
@@ -363,7 +477,10 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
     assert index["initial_model_xml"].startswith("\n<mujoco")
     assert index["final_model_xml"] == index["initial_model_xml"]
     with np.load(indexes[0].parent / "trace.npz", allow_pickle=False) as trace:
-        assert trace["decision_time"].shape == (30,)
-        assert trace["interactive_obstacle_position"].shape == (30, 3)
-        assert trace["interactive_obstacle_target"].shape == (30, 3)
-        assert trace["raw_ray_distances"].shape == (30, 8)
+        assert trace["decision_time"].shape == (50,)
+        assert trace["interactive_obstacle_position"].shape == (50, 3)
+        assert trace["interactive_obstacle_target"].shape == (50, 3)
+        assert trace["raw_ray_distances"].shape == (50, 8)
+        assert set(trace["driver"].tolist()) <= {0, 2}
+        if np.any(trace["driver"] == 2):
+            assert np.all(trace["activity"][trace["driver"] == 2] == 0.0)

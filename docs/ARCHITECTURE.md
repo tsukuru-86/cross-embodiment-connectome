@@ -85,3 +85,19 @@ fixed-body MuJoCo coverage assay, not learned behavior or camera perception.
 Safety scope: software simulation only, no hardware transport, credential,
 external service, telemetry, CUDA or global package dependency. Shell wrappers
 put caches, temporary data and virtual environments inside this repository.
+
+## Explicit navigation baseline (not part of MaleCNS)
+
+`navigation.py` is a separate privileged-map engineering controller: numbered
+3D waypoints → inflated-geometry A* path → velocity tracking and dynamic sphere
+avoidance → the same ActionIntent/DroneAdapter/low-level controller. It never
+teleports the body or edits neural activity to mimic cognition. The dashboard
+selects exactly one driver: MaleCNS, waypoint baseline, or avoidance/hold baseline.
+Baseline modes do not step/learn the brain and record zero activity with an
+explicit inactive label; no silent fallback is installed in the neural path.
+Perfect map/pose/sphere state is a deliberate information advantage and precludes
+claiming fair superiority over the distance-only neural controller.
+
+CEC3 adds driver, target and route progress to the time-aligned binary recording;
+CEC1/2 replay remains supported. Waypoint coordinates are episode metadata,
+route changes are audited commands. Viewer replay cannot drive the live worker.
