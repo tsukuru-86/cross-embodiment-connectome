@@ -1,0 +1,106 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "disconnect_independence": {
+    "advanced": true,
+    "after_simulation_time": 11.400000000000027,
+    "before_simulation_time": 10.300000000000011
+  },
+  "finished_utc": "2026-09-16T05:14:02.699367+00:00",
+  "goal_brain_silence": {
+    "action_zero": true,
+    "disable_ack": {
+      "command": {
+        "disabled": true,
+        "population": "descending",
+        "type": "silence"
+      },
+      "id": "goal-smoke-ce471445cd364e3bb5e7a03b08b5d08b",
+      "timestamp": 10.000000000000007,
+      "type": "ack"
+    },
+    "disabled_count": 1314,
+    "disabled_rates_zero": true,
+    "enable_ack": {
+      "command": {
+        "disabled": false,
+        "population": "descending",
+        "type": "silence"
+      },
+      "id": "goal-smoke-b67ca8a3579f4c09be3c67fdea544048",
+      "timestamp": 10.100000000000009,
+      "type": "ack"
+    },
+    "rates_and_action_resumed": true,
+    "resumed_sequence": 101
+  },
+  "hello": {
+    "calibration_method": "supervised DN-only ridge calibration",
+    "checkpoint_sha256": "2c716ba0a6403949eea7cc224efb51fc376a03f4f114ed4659208cc09caf1507",
+    "decoder_weights": 6575,
+    "n": 6033,
+    "recording": "20260916T051351Z_seed11_216000",
+    "recurrent_edges_trained": 0,
+    "telemetry_version": 4
+  },
+  "neural_goal": {
+    "ack": {
+      "command": {
+        "goal_calibration_method": "supervised DN-only ridge calibration",
+        "goal_checkpoint_sha256": "2c716ba0a6403949eea7cc224efb51fc376a03f4f114ed4659208cc09caf1507",
+        "mode": "neural_goal",
+        "route": [
+          1
+        ],
+        "type": "navigation"
+      },
+      "id": "goal-smoke-e13636a07b724456b11133f0799c359c",
+      "timestamp": 9.650000000000002,
+      "type": "ack"
+    },
+    "activity_changes": true,
+    "engineered_avoidance_override": false,
+    "goal_features": [
+      0.0,
+      0.7984560132026672,
+      0.0,
+      0.6717619299888611,
+      0.0,
+      0.07517587393522263
+    ],
+    "max_action_magnitude": 0.24873964488506317,
+    "neural_mean": 0.37903955578804016,
+    "position_change_m": 0.04769662022590637,
+    "sequences": [
+      96,
+      97,
+      98,
+      99
+    ],
+    "target_id": 1,
+    "target_position": [
+      -5.0,
+      -5.0,
+      1.0
+    ]
+  },
+  "passed": true,
+  "replay": {
+    "driver": 3,
+    "exact_live_packet_equality": true,
+    "frame_bytes": 12366,
+    "frame_index": 99,
+    "goal_features_equal": true,
+    "timestamp": 10.000000000000007
+  },
+  "restore": {
+    "command": {
+      "mode": "malecns",
+      "type": "navigation"
+    },
+    "id": "goal-smoke-5f7e0df997af44e1835ea658ec6c5488",
+    "timestamp": 10.25000000000001,
+    "type": "ack"
+  },
+  "schema": "cec-goal-viewer-api-smoke-v1",
+  "started_utc": "2026-09-16T05:14:00.825197+00:00"
+}

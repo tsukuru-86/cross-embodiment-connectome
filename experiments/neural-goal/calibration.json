@@ -1,0 +1,46 @@
+{
+  "seed": 1702,
+  "synthetic_states": 500,
+  "training_rows": 1500,
+  "heldout_synthetic_states": 80,
+  "ridge_penalty": 0.1,
+  "training_action_rmse": [
+    0.028239615926423853,
+    0.03108431466419447,
+    0.03633152117492796,
+    0.0,
+    0.0006749258514208064
+  ],
+  "heldout_action_rmse": [
+    0.05035542232360298,
+    0.056979465241614964,
+    0.0639908508238617,
+    0.0,
+    0.0012087516626429322
+  ],
+  "wall_seconds": 28.77777020802023,
+  "created_utc": "2026-09-16T05:04:19.291685+00:00",
+  "source": {
+    "recorded_utc": "2026-09-16T05:04:19Z",
+    "commit": "405625e7fc3e5a7d458209a142031ad4c6b75227",
+    "dirty": true,
+    "source_sha256": {
+      "brain.py": "8d8b5aeacd6922c43ee1a54bc46021606ecdab36911e1fd568a7dae85463390c",
+      "physics.py": "466ebc82e22c99164bc9e38e5ea44f0b1c8adbd675c80f2324e9a70013a73655",
+      "sensors.py": "f6a5200b2693e3a47c8fdb4e120af1be163d5ff6a60c8b092e550aaa35c52c1a",
+      "runner.py": "9e41b2ba843a902b3f1ad88d43915ba85cbc643787ec2d788dc211cce955d3ff",
+      "goal_brain.py": "e6592759b2fc3cb7ed05cc3cbff68df79da3d82cbd99b48992bb8292ed8e0280",
+      "goal_task.py": "b8dda652c876e69f749dfe3a4c0c10f4f29e8fa81db9696cf61c84601d11ec76",
+      "goal_experiment.py": "4bf75b106341b5ae073506960bb67bde64c6be987a7ada0854e316dc5958ba47"
+    }
+  },
+  "disclosure": "Synthetic sensor teacher; supervised DN-only calibration, no reward learning; no evaluation trajectories used.",
+  "calibrated": true,
+  "method": "supervised DN-only ridge calibration",
+  "mapping_seed": 2901,
+  "goal_gain": 0.9,
+  "noise_scale": 0.01,
+  "recurrent_gain": 1.35,
+  "decoder_weights": 6575,
+  "recurrent_edges_trained": 0
+}

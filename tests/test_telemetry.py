@@ -6,6 +6,7 @@ import multiprocessing as mp
 from pathlib import Path
 import queue
 import struct
+import threading
 import time
 
 import numpy as np
@@ -45,13 +46,14 @@ def sample_frame(sequence=3, neuron_count=7, version=1):
         obstacle_position=np.array([2.0, -3.0, 1.25]) if version >= 2 else None,
         ray_distances=np.linspace(0.25, 8.0, 8) if version >= 2 else None,
         interactive_enabled=version >= 2,
-        driver=1 if version == 3 else 0,
-        target_id=4 if version == 3 else 0,
-        route_index=2 if version == 3 else 0,
-        route_length=5 if version == 3 else 0,
+        driver=1 if version == 3 else 3 if version == 4 else 0,
+        target_id=4 if version >= 3 else 0,
+        route_index=2 if version >= 3 else 0,
+        route_length=5 if version >= 3 else 0,
         navigation_completed=False,
         avoidance_active=version == 3,
-        target_position=np.array([3.0, 4.0, 2.0]) if version == 3 else None,
+        target_position=np.array([3.0, 4.0, 2.0]) if version >= 3 else None,
+        goal_features=np.linspace(0.1, 0.6, 6) if version == 4 else None,
     )
 
 
@@ -139,6 +141,31 @@ def test_cec3_appends_navigation_state_and_preserves_cec2_offsets():
     assert restored.obstacle_position == pytest.approx(source.obstacle_position)
 
 
+def test_cec4_appends_goal_features_and_allows_neural_goal_driver():
+    source = sample_frame(version=4)
+    packet = source.pack()
+    base_v3 = telemetry_frame_bytes(7, version=3)
+    assert packet[:4] == b"CEC4"
+    assert len(packet) == telemetry_frame_bytes(7, version=4) == base_v3 + 24
+    assert struct.unpack_from("<6f", packet, base_v3) == pytest.approx(
+        np.linspace(0.1, 0.6, 6)
+    )
+    restored = TelemetryFrame.unpack(packet, 7)
+    assert restored.version == 4
+    assert restored.driver == 3
+    assert restored.goal_features == pytest.approx(source.goal_features)
+    assert restored.target_position == pytest.approx(source.target_position)
+
+    invalid = sample_frame(version=4)
+    object.__setattr__(invalid, "goal_features", np.array([0, 0, 0, 0, 0, 1.01]))
+    with pytest.raises(ValueError, match="goal_features"):
+        invalid.pack()
+    corrupt = bytearray(packet)
+    struct.pack_into("<f", corrupt, base_v3, float("nan"))
+    with pytest.raises(ValueError, match="goal feature"):
+        TelemetryFrame.unpack(corrupt, 7)
+
+
 def test_latest_queue_never_stalls_when_consumer_disconnects():
     output = queue.Queue(maxsize=2)
     started = time.perf_counter()
@@ -172,6 +199,8 @@ def test_latest_queue_never_stalls_when_consumer_disconnects():
         {"type": "navigation", "mode": "waypoint", "route": [True]},
         {"type": "navigation", "mode": "waypoint", "route": [0]},
         {"type": "navigation", "mode": "waypoint", "route": [6]},
+        {"type": "navigation", "mode": "neural_goal", "route": []},
+        {"type": "navigation", "mode": "neural_goal", "route": [1, 6]},
         {"type": "navigation", "mode": "hold", "route": [1]},
     ],
 )
@@ -215,6 +244,9 @@ def test_command_validation_normalizes_and_applies_at_boundary():
     assert obstacle == {"type": "obstacle_target", "position": [-9.0, 2.5, 4.5]}
     apply_command(brain, environment, obstacle)
     assert environment.obstacle_targets == [[-9.0, 2.5, 4.5]]
+    assert validate_command(
+        {"type": "navigation", "mode": "neural_goal", "route": [1, 5, 1]}, 3
+    ) == {"type": "navigation", "mode": "neural_goal", "route": [1, 5, 1]}
 
 
 def test_recording_writer_selects_cec2_size_from_hello(tmp_path):
@@ -236,6 +268,17 @@ def test_recording_writer_selects_cec3_size_from_hello(tmp_path):
         writer.append(packet)
     index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
     assert index["frame_bytes"] == telemetry_frame_bytes(7, version=3)
+    assert read_recording_frame(directory, 0) == packet
+
+
+def test_recording_writer_selects_cec4_size_from_hello(tmp_path):
+    directory = tmp_path / "recording_cec4"
+    hello = {"type": "hello", "n": 7, "telemetry_version": 4, "scene": {}}
+    packet = sample_frame(version=4).pack()
+    with RecordingWriter(directory, hello, neuron_count=7, flush_every=1) as writer:
+        writer.append(packet)
+    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    assert index["frame_bytes"] == telemetry_frame_bytes(7, version=4)
     assert read_recording_frame(directory, 0) == packet
 
 
@@ -295,6 +338,139 @@ def test_analysis_trace_can_sample_every_decision_independent_of_binary(tmp_path
         assert trace["reward"] == pytest.approx([0.0, 1.0, 2.0, 3.0])
 
 
+def test_neural_goal_worker_uses_real_activity_and_records_goal_features(tmp_path):
+    """The neural-goal driver is a real checkpointed brain, never a nav fallback."""
+
+    project_root = Path(__file__).resolve().parents[1]
+    telemetry_queue = queue.Queue(maxsize=2)
+    status_queue = queue.Queue(maxsize=2)
+    command_queue = queue.Queue(maxsize=64)
+    event_queue = queue.Queue(maxsize=64)
+    command_queue.put_nowait(
+        {
+            "client_id": "goal-test",
+            "id": "reload-goal",
+            "command": {"type": "navigation", "mode": "neural_goal", "route": [1]},
+        }
+    )
+    config = SimulationConfig(
+        seed=17,
+        seconds=0.25,
+        control_dt=0.05,
+        telemetry_hz=20.0,
+        realtime_factor=100.0,
+        obstacle_count=2,
+        connectome=str(project_root / "data/processed/malecns_v1.npz"),
+        goal_checkpoint=str(project_root / "data/processed/goal_readout.npz"),
+        recordings_dir=str(tmp_path / "goal-recordings"),
+        driver="neural_goal",
+        route=(1,),
+    )
+    simulation_worker(
+        config,
+        telemetry_queue,
+        status_queue,
+        command_queue,
+        event_queue,
+        threading.Event(),
+    )
+
+    events = []
+    while not event_queue.empty():
+        events.append(event_queue.get_nowait())
+    hello = next(event["hello"] for event in events if event.get("kind") == "hello")
+    reply = next(
+        event["message"]
+        for event in events
+        if event.get("kind") == "reply" and event["message"].get("id") == "reload-goal"
+    )
+    assert reply["type"] == "ack"
+    assert reply["command"]["goal_checkpoint_sha256"] == hello["goal_checkpoint"]["sha256"]
+    assert reply["command"]["goal_calibration_method"].startswith("supervised DN-only")
+    assert hello["telemetry_version"] == 4
+    assert hello["config"]["driver"] == "neural_goal"
+    assert hello["goal_checkpoint"]["sha256"]
+    assert hello["goal_checkpoint"]["calibration_metadata"]["calibrated"] is True
+    assert hello["goal_checkpoint"]["calibration_metadata"]["recurrent_edges_trained"] == 0
+    assert hello["goal_checkpoint"]["training"].startswith("offline supervised")
+
+    latest = None
+    while not telemetry_queue.empty():
+        latest = telemetry_queue.get_nowait()
+    assert latest is not None
+    frame = TelemetryFrame.unpack(latest, hello["n"])
+    assert frame.version == 4
+    assert frame.driver == 3
+    assert frame.target_id == 1
+    assert frame.route_length == 1
+    assert not frame.avoidance_active
+    assert np.any(frame.goal_features > 0.0)
+    assert frame.neural_mean > 0.0
+    assert np.any(frame.rates > 0.0)
+
+    index_path = next((tmp_path / "goal-recordings").glob("*/index.json"))
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    replay = TelemetryFrame.unpack(read_recording_frame(index_path.parent, 0), hello["n"])
+    assert replay.version == 4
+    assert replay.driver == 3
+    with np.load(index_path.parent / "trace.npz", allow_pickle=False) as trace:
+        assert trace["goal_features"].shape == (5, 6)
+        assert np.any(trace["goal_features"] > 0.0)
+        assert np.all(trace["driver"] == 3)
+        assert not np.any(trace["navigation_avoidance_active"])
+        assert np.any(trace["active_brain_neural_mean"] > 0.0)
+        assert np.any(trace["activity"] > 0.0)
+
+
+def test_missing_goal_checkpoint_rejects_switch_and_preserves_malecns(tmp_path):
+    project_root = Path(__file__).resolve().parents[1]
+    telemetry_queue = queue.Queue(maxsize=2)
+    status_queue = queue.Queue(maxsize=2)
+    command_queue = queue.Queue(maxsize=64)
+    event_queue = queue.Queue(maxsize=64)
+    command_queue.put_nowait(
+        {
+            "client_id": "missing-test",
+            "id": "missing-goal",
+            "command": {"type": "navigation", "mode": "neural_goal", "route": [1]},
+        }
+    )
+    config = SimulationConfig(
+        seed=18,
+        seconds=0.05,
+        control_dt=0.05,
+        telemetry_hz=20.0,
+        realtime_factor=100.0,
+        obstacle_count=0,
+        connectome=str(project_root / "data/processed/malecns_v1.npz"),
+        goal_checkpoint=str(tmp_path / "missing-goal.npz"),
+        recordings_dir=str(tmp_path / "missing-recordings"),
+        driver="malecns",
+    )
+    simulation_worker(
+        config,
+        telemetry_queue,
+        status_queue,
+        command_queue,
+        event_queue,
+        threading.Event(),
+    )
+    events = []
+    while not event_queue.empty():
+        events.append(event_queue.get_nowait())
+    reply = next(
+        event["message"]
+        for event in events
+        if event.get("kind") == "reply" and event["message"].get("id") == "missing-goal"
+    )
+    assert reply["type"] == "error"
+    assert "Goal checkpoint missing" in reply["error"]
+    trace_path = next((tmp_path / "missing-recordings").glob("*/trace.npz"))
+    with np.load(trace_path, allow_pickle=False) as trace:
+        assert trace["driver"].tolist() == [0]
+        assert np.all(trace["goal_features"] == 0.0)
+
+
 def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
     """An actual worker keeps advancing after its aiohttp server shuts down."""
 
@@ -347,7 +523,8 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
             async with session.ws_connect(f"http://127.0.0.1:{port}/ws") as socket:
                 hello = await socket.receive_json(timeout=3.0)
                 assert hello["type"] == "hello"
-                assert hello["telemetry_version"] == 3
+                assert hello["telemetry_version"] == 4
+                assert len(hello["goal_feature_names"]) == 6
                 assert len(hello["scene"]["waypoints"]) == 5
                 assert len(hello["active_ids"]) == hello["n"]
                 initial_obstacle = np.asarray(
@@ -371,7 +548,7 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
                             move_acknowledged = True
                     elif message.type.name == "BINARY" and move_acknowledged:
                         telemetry = TelemetryFrame.unpack(message.data, hello["n"])
-                        assert telemetry.version == 3
+                        assert telemetry.version == 4
                         assert telemetry.interactive_enabled
                         if not np.allclose(telemetry.obstacle_position, initial_obstacle):
                             obstacle_moved = True
@@ -481,6 +658,9 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
         assert trace["interactive_obstacle_position"].shape == (50, 3)
         assert trace["interactive_obstacle_target"].shape == (50, 3)
         assert trace["raw_ray_distances"].shape == (50, 8)
+        assert trace["neural_input"].shape == (50, 25)
+        assert trace["goal_features"].shape == (50, 6)
+        assert np.all(trace["goal_features"] == 0.0)
         assert set(trace["driver"].tolist()) <= {0, 2}
         if np.any(trace["driver"] == 2):
             assert np.all(trace["activity"][trace["driver"] == 2] == 0.0)

@@ -1,4 +1,4 @@
-/** Binary protocol helpers for TelemetryFrame v1/v2.
+/** Binary protocol helpers for TelemetryFrame v1 through v4.
  *
  * All fields are decoded with DataView so the unaligned sensor block and the
  * little endian wire format are explicit.  The decoder returns Uint8Array
@@ -8,6 +8,7 @@
 export const TELEMETRY_MAGIC = "CEC1";
 export const TELEMETRY_MAGIC_V2 = "CEC2";
 export const TELEMETRY_MAGIC_V3 = "CEC3";
+export const TELEMETRY_MAGIC_V4 = "CEC4";
 export const TELEMETRY_HEADER_BYTES = 96;
 export const SENSOR_FEATURE_COUNT = 25;
 
@@ -31,10 +32,14 @@ export function expectedNavigationFrameBytes(neuronCount) {
   return expectedExtendedFrameBytes(neuronCount) + 32;
 }
 
+export function expectedGoalFrameBytes(neuronCount) {
+  return expectedNavigationFrameBytes(neuronCount) + 24;
+}
+
 export function buildNavigationCommand(mode, route = []) {
-  if (!["waypoint", "hold", "malecns"].includes(mode)) throw new Error("invalid navigation mode");
+  if (!["waypoint", "neural_goal", "hold", "malecns"].includes(mode)) throw new Error("invalid navigation mode");
   const command = { type: "navigation", mode };
-  if (mode === "waypoint") {
+  if (mode === "waypoint" || mode === "neural_goal") {
     if (!Array.isArray(route) || route.length < 1 || route.length > 20) throw new Error("waypoint route must contain 1 to 20 IDs");
     command.route = route.slice();
   }
@@ -46,15 +51,15 @@ export function decodeTelemetryFrame(buffer, neuronCount) {
   if (!(buffer instanceof ArrayBuffer)) {
     throw new TypeError("TelemetryFrame must be an ArrayBuffer");
   }
-  if (buffer.byteLength !== expected && buffer.byteLength !== expectedExtendedFrameBytes(neuronCount) && buffer.byteLength !== expectedNavigationFrameBytes(neuronCount)) {
-    throw new Error(`TelemetryFrame size ${buffer.byteLength} != ${expected}, ${expectedExtendedFrameBytes(neuronCount)} or ${expectedNavigationFrameBytes(neuronCount)}`);
+  if (buffer.byteLength !== expected && buffer.byteLength !== expectedExtendedFrameBytes(neuronCount) && buffer.byteLength !== expectedNavigationFrameBytes(neuronCount) && buffer.byteLength !== expectedGoalFrameBytes(neuronCount)) {
+    throw new Error(`TelemetryFrame size ${buffer.byteLength} does not match a CEC1–CEC4 frame`);
   }
   const view = new DataView(buffer);
   let magic = "";
   for (let index = 0; index < 4; index += 1) magic += String.fromCharCode(view.getUint8(index));
-  const version = magic === TELEMETRY_MAGIC_V3 ? 3 : magic === TELEMETRY_MAGIC_V2 ? 2 : magic === TELEMETRY_MAGIC ? 1 : 0;
+  const version = magic === TELEMETRY_MAGIC_V4 ? 4 : magic === TELEMETRY_MAGIC_V3 ? 3 : magic === TELEMETRY_MAGIC_V2 ? 2 : magic === TELEMETRY_MAGIC ? 1 : 0;
   if (!version) throw new Error(`bad telemetry magic ${magic}`);
-  if ((version === 1 && buffer.byteLength !== expected) || (version === 2 && buffer.byteLength !== expectedExtendedFrameBytes(neuronCount)) || (version === 3 && buffer.byteLength !== expectedNavigationFrameBytes(neuronCount))) {
+  if ((version === 1 && buffer.byteLength !== expected) || (version === 2 && buffer.byteLength !== expectedExtendedFrameBytes(neuronCount)) || (version === 3 && buffer.byteLength !== expectedNavigationFrameBytes(neuronCount)) || (version === 4 && buffer.byteLength !== expectedGoalFrameBytes(neuronCount))) {
     throw new Error(`Telemetry ${magic} size ${buffer.byteLength} does not match neuron count ${neuronCount}`);
   }
 
@@ -114,13 +119,16 @@ export function decodeTelemetryFrame(buffer, neuronCount) {
     frame.interactiveEnabled = false;
     frame.protocolVersion = 1;
   }
-  if (version === 3) {
+  if (version >= 3) {
     const navigationOffset = expectedExtendedFrameBytes(neuronCount);
     frame.driver = view.getUint32(navigationOffset, true);
     frame.targetId = view.getUint32(navigationOffset + 4, true);
     frame.routeIndex = view.getUint32(navigationOffset + 8, true);
     frame.routeLength = view.getUint32(navigationOffset + 12, true);
     frame.navFlags = view.getUint32(navigationOffset + 16, true);
+    if ((version === 3 && frame.driver > 2) || (version >= 4 && frame.driver > 3) || (frame.navFlags & ~3) !== 0) {
+      throw new Error("invalid navigation telemetry fields");
+    }
     const targetPosition = new Float32Array(3);
     for (let index = 0; index < 3; index += 1) targetPosition[index] = finite(view.getFloat32(navigationOffset + 20 + 4 * index, true), `navigation target position ${index}`);
     frame.targetPosition = targetPosition;
@@ -131,6 +139,18 @@ export function decodeTelemetryFrame(buffer, neuronCount) {
     frame.routeLength = 0;
     frame.navFlags = 0;
     frame.targetPosition = null;
+  }
+  if (version >= 4) {
+    const goalOffset = expectedNavigationFrameBytes(neuronCount);
+    const goalFeatures = new Float32Array(6);
+    for (let index = 0; index < 6; index += 1) {
+      const value = finite(view.getFloat32(goalOffset + 4 * index, true), `goal feature ${index}`);
+      if (value < 0 || value > 1) throw new Error(`goal feature ${index} must be in [0, 1]`);
+      goalFeatures[index] = value;
+    }
+    frame.goalFeatures = goalFeatures;
+  } else {
+    frame.goalFeatures = null;
   }
   return frame;
 }

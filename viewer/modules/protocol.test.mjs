@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildNavigationCommand, decodeTelemetryFrame, expectedFrameBytes, expectedExtendedFrameBytes, expectedNavigationFrameBytes } from "./protocol.js";
+import { buildNavigationCommand, decodeTelemetryFrame, expectedFrameBytes, expectedExtendedFrameBytes, expectedNavigationFrameBytes, expectedGoalFrameBytes } from "./protocol.js";
 
 const n = 3;
 const buffer = new ArrayBuffer(expectedFrameBytes(n));
@@ -69,8 +69,27 @@ assert.equal(navigationFrame.routeIndex, 2);
 assert.equal(navigationFrame.routeLength, 5);
 assert.equal(navigationFrame.navFlags, 3);
 assert.deepEqual([...navigationFrame.targetPosition], [1.5, -2.5, 2.25]);
+const goal = new ArrayBuffer(expectedGoalFrameBytes(n));
+new Uint8Array(goal).set(new Uint8Array(navigation));
+new Uint8Array(goal).set([67, 69, 67, 52]); // CEC4
+const goalView = new DataView(goal);
+goalView.setUint32(navigationOffset, 3, true); // neural goal driver
+const goalOffset = expectedNavigationFrameBytes(n);
+for (let i = 0; i < 6; i += 1) goalView.setFloat32(goalOffset + i * 4, (i + 1) / 10, true);
+const goalFrame = decodeTelemetryFrame(goal, n);
+assert.equal(goalFrame.protocolVersion, 4);
+assert.equal(goalFrame.driver, 3);
+assert.ok(Math.abs(goalFrame.goalFeatures[5] - 0.6) < 1e-6);
+assert.equal(goal.byteLength, expectedNavigationFrameBytes(n) + 24);
+const corruptGoal = goal.slice(0);
+new DataView(corruptGoal).setFloat32(goalOffset, 1.1, true);
+assert.throws(() => decodeTelemetryFrame(corruptGoal, n), /goal feature 0/);
+const corruptDriver = goal.slice(0);
+new DataView(corruptDriver).setUint32(navigationOffset, 4, true);
+assert.throws(() => decodeTelemetryFrame(corruptDriver, n), /navigation telemetry/);
 assert.deepEqual(buildNavigationCommand("hold"), { type: "navigation", mode: "hold" });
 assert.deepEqual(buildNavigationCommand("malecns", [5]), { type: "navigation", mode: "malecns" });
 assert.deepEqual(buildNavigationCommand("waypoint", [1, 5]), { type: "navigation", mode: "waypoint", route: [1, 5] });
+assert.deepEqual(buildNavigationCommand("neural_goal", [5, 2]), { type: "navigation", mode: "neural_goal", route: [5, 2] });
 assert.deepEqual(buildNavigationCommand("hold", [1]), { type: "navigation", mode: "hold" });
 console.log("protocol decoder: ok");

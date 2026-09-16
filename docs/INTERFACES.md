@@ -106,7 +106,7 @@ coordinates. Actual raycasting/contact use the same collidable sphere.
 
 ## CEC3 navigation extension
 
-Current dashboard emits CEC3, hello.telemetry_version=3; CEC1/2 replay is retained.
+CEC3 recordings remain supported; live version is CEC4 below.
 Append32bytes to CEC2 (base=96+2*N+4*25+48): uint32 driver at+0
 (0=MaleCNS,1=waypoint baseline,2=hold baseline), uint32 target_id at+4
 (0=none), uint32 route_index at+8, uint32 route_length at+12, uint32 flags
@@ -128,6 +128,36 @@ It never writes MuJoCo qpos or motor thrust. In baseline modes, brain step/learn
 are inactive, transmitted/recorded neural rates are zero, and silence commands
 are rejected. Return to MaleCNS resets neural state and sensor temporal state.
 The viewer must explicitly label this information advantage and inactive brain.
+
+## Goal-conditioned neural mode and CEC4
+
+`relative_goal(position,orientation,target)` → yaw/gravity-aligned egocentric
+error[3] meters. This uses an explicitly ideal simulator localizer outside Brain.
+`GoalSensorAdapter.encode(SensorFrame,dt,goal_error=None)` → NeuralInput[31],
+base25 + goal_forward/backward/left/right/up/down, each[0,1], positive/negative
+split of tanh(error/2m). None → zero goal cues. No action is generated here.
+`WaypointTask(waypoints,route)` → start(route), update(position,velocity,dt),
+target_position, status(position). Radius.42m, speed<.70m/s, dwell.20s;
+completed route_index equals len(route). It emits targets only, not actions.
+
+`GoalConditionedBrain`: MaleCNSBrain subclass,31-input override; six artificial
+CX electrode channels, unchanged recurrent weights/dynamics,1314individualDN
+deviations plus DNmean → 5×1315 supervised-ridge decoder. Same ActionIntent.
+reset/step/rates/masks use the existing API; save_goal/load_goal bind graph,
+DN order, feature names, scales, mapping, recurrent gain and checkpoint version.
+calibration_metadata includes method, seed, validation error and loaded SHA256.
+Legacy exploration stays unchanged; supervised goal mode does not learn online.
+
+Live CEC4 appends24bytes to CEC3: float32[6] goal_features, decision-time inputs,
+all[0,1]. N6033 gives12366bytes. Driver3=neural_goal is legal only inCEC4;
+drivers0..2 and all old frame layouts are retained. hello.goal_feature_names
+and goal_checkpoint disclose checkpoint hash and supervised method. Commands
+{type:"navigation",mode:"neural_goal",route:[1,5,3,4]} load/validate a goal
+checkpoint before switching; actual loaded hash is in ACK/audit. Silence acts
+on the selected neural brain. Baselines still disable brain execution.
+No engineered avoidance flag is asserted for neural goals; False does not
+mean absence of neural response. New target is post-transition; goal cues,
+rates and action are from t-control_dt. Record both timestamps.
 
 ## Sensor hardware design preview
 

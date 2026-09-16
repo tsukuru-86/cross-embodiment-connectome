@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="MaleCNS、connectome、rate model、reservoir computing、学習と評価を初学者向けに解説する基礎リファレンス。">
+    <title>MaleCNS 基礎リファレンス — CEC</title>
+    <link rel="stylesheet" href="/viewer/foundations.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#content">本文へ移動</a>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="brand-mark">CEC</span><span>Cross-Embodiment Connectome</span></a>
+      <nav aria-label="戻る"><a href="/viewer/learn.html">← 学習ガイド</a><a href="/">Brain Viewer</a></nav>
+    </header>
+
+    <main id="content">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">MALECNS · FOUNDATIONS · 2026-09-16</p>
+          <h1 id="page-title">配線図から行動までを、<br>一段ずつほどく。</h1>
+          <p class="lead">MaleCNSは何を測ったデータなのか。なぜこの実験は「ハエ脳の再現」ではないのか。グラフ、神経活動モデル、人工的な入出力、学習、評価を混ぜずに読むための基礎ページです。</p>
+        </div>
+        <div class="truth-card" aria-label="最重要の区別">
+          <p>最重要の区別</p>
+          <strong>connectome ≠ functional physiology</strong>
+          <span>接続があることは、その回路が今どう働くかを単独では決めません。</span>
+        </div>
+      </section>
+
+      <div class="layout">
+        <aside class="toc" aria-label="目次">
+          <p>このページの地図</p>
+          <nav>
+            <a href="#layers"><span>01</span> 4つの層</a>
+            <a href="#dataset"><span>02</span> MaleCNSデータ</a>
+            <a href="#graph"><span>03</span> IDとグラフ</a>
+            <a href="#biology"><span>04</span> CX・DN・伝達物質</a>
+            <a href="#models"><span>05</span> rateとLIF</a>
+            <a href="#equations"><span>06</span> 現行の式</a>
+            <a href="#reservoir"><span>07</span> reservoirとreadout</a>
+            <a href="#learning"><span>08</span> 2つの学習</a>
+            <a href="#evidence"><span>09</span> 評価と因果</a>
+            <a href="#next"><span>10</span> 次の実験</a>
+            <a href="#dictionary"><span>11</span> 用語辞典</a>
+            <a href="#sources"><span>12</span> 一次資料</a>
+          </nav>
+        </aside>
+
+        <article class="paper">
+          <section class="chapter intro-grid" id="layers">
+            <div class="chapter-heading"><span>01</span><div><p>FIRST ORIENTATION</p><h2>まず、4つの層を分ける</h2></div></div>
+            <p>この実験を理解する近道は、同じ「脳」という言葉で4種類のものを呼ばないことです。下へ進むほど、このプロジェクト固有の工学的選択が増えます。</p>
+            <div class="layer-stack" role="img" aria-label="解剖データ、数理モデル、入出力対応、身体の4層">
+              <div><b>1 · Anatomy data</b><strong>誰と誰がつながるか</strong><span>MaleCNS v1.0のbody ID・注釈・シナプス数</span></div>
+              <div><b>2 · Dynamics model</b><strong>値が時間とともにどう変わるか</strong><span>連続値rate、適応、再帰入力、noise</span></div>
+              <div><b>3 · Engineered I/O</b><strong>センサーをどこへ入れ、DNをどう読むか</strong><span>人工電極・legacy DN pool / goal-mode individual DN・5次元readout</span></div>
+              <div><b>4 · Embodiment</b><strong>意図を身体運動へどう変えるか</strong><span>ActionIntent・body adapter・低レベル制御</span></div>
+            </div>
+            <div class="boundary"><strong>言えること</strong><p>公式接続データ由来の部分グラフを、明示したrate式と人工的な入出力で閉ループ身体へ接続した。</p><strong>言えないこと</strong><p>MaleCNS全体の生理機能、ハエの発火、知能や運動制御を再現した。</p></div>
+          </section>
+
+          <section class="chapter" id="dataset">
+            <div class="chapter-heading"><span>02</span><div><p>DATASET VS SUBSET</p><h2>完全な解剖資源と、現行6033-cellモデル</h2></div></div>
+            <p>公式MaleCNS v1.0は、雄ショウジョウバエの脳と腹側神経索をつなぐ全CNS connectomeです。論文は166,700 neuronsを報告しています。一方、ここで時間発展を計算するのは、研究目的に合わせて抽出した<strong>6,033 neurons / 704,549 directed connections</strong>です。</p>
+            <div class="scale-bars">
+              <div><span style="width:100%"></span><b>166,700</b><small>公式MaleCNS論文が報告する全CNS neurons</small></div>
+              <div><span style="width:3.62%"></span><b>6,033</b><small>このプロジェクトの simulated subset</small></div>
+            </div>
+            <p class="note">上の棒は細胞数の比を示すだけです。全データの全細胞が同じ注釈品質・座標・モデル適格性を持つ、という意味ではありません。Viewerの139,662 somaは解剖学的な表示文脈であり、活動中の細胞数でもありません。</p>
+            <table>
+              <caption>現行subsetの内訳（重複しない選択群）</caption>
+              <thead><tr><th>群</th><th>数</th><th>選択理由</th><th>注意</th></tr></thead>
+              <tbody>
+                <tr><td>descending</td><td>1,314</td><td>中枢から下流へ向かう出力候補</td><td>DN=特定の運動そのもの、ではない</td></tr>
+                <tr><td>CX / navigation</td><td>2,950</td><td>方位・navigation研究との関連</td><td>ドローン航法が検証済みという意味ではない</td></tr>
+                <tr><td>selected visual</td><td>1,257</td><td>扱いやすい視覚投射群</td><td>網膜・optic flow全体は再現しない</td></tr>
+                <tr><td>intermediate bridges</td><td>512</td><td>seed群に強く接続する橋渡し</td><td>選択外経路は欠落する</td></tr>
+              </tbody>
+            </table>
+            <div class="callout"><b>欠落は「接続なし」ではない</b><p>subset外のneuronとedgeはモデルから省かれています。したがって部分グラフ内で経路が見つからなくても、全MaleCNSで経路が存在しないとは結論できません。</p></div>
+          </section>
+
+          <section class="chapter" id="graph">
+            <div class="chapter-heading"><span>03</span><div><p>GRAPH LITERACY</p><h2>ID、node、edge、adjacency</h2></div></div>
+            <div class="graph-demo" role="img" aria-label="3ニューロンの有向重み付きグラフと隣接行列">
+              <div class="mini-network"><i>A<br><small>body 41</small></i><span class="arrow a1">3 →</span><i>B<br><small>body 90</small></i><span class="arrow a2">2 →</span><i>C<br><small>body 105</small></i><span class="arrow back">← 1</span></div>
+              <div class="matrix"><code>W[post, pre]</code><pre>      A  B  C
+A  [ 0  0  1 ]
+B  [ 3  0  0 ]
+C  [ 0  2  0 ]</pre></div>
+            </div>
+            <p><strong>body ID</strong>はneuron/segmentを追跡する識別子で、空間座標や行列indexではありません。ID 105の次が106とは限らず、大小に生物学的意味を読みません。コードはIDを密な配列添字として使わず、選択されたIDを0…N−1へ明示的に対応付けます。</p>
+            <p><strong>adjacency（隣接）</strong>は接続関係です。有向edge <code>pre → post</code>にはsynapse count由来の重みがあります。現行CSR行列は <code>W[post, pre]</code> なので、積 <code>Wr</code> は各post neuronが受ける総入力になります。疎行列はゼロを大量保存せず、存在する接続を中心に持ちます。</p>
+            <div class="two-up"><div><h3>synapse countが多い</h3><p>解剖学的な接触数が多い。現行モデルでは同じpost行の比を保って正規化します。</p></div><div><h3>機能的に強い</h3><p>受容体、放出確率、状態、遅延なども関わる。countだけからは決まりません。</p></div></div>
+          </section>
+
+          <section class="chapter" id="biology">
+            <div class="chapter-heading"><span>04</span><div><p>BIOLOGICAL LABELS</p><h2>CX、DN、neurotransmitter</h2></div></div>
+            <div class="term-cards">
+              <article><b>CX</b><h3>central complex</h3><p>ellipsoid body、fan-shaped body、protocerebral bridge、noduliなどを含む領域群。ハエの方位表現とsteering transformationには実験的根拠があります。ただし、その根拠を人工的なドローンmappingの検証に流用はできません。</p></article>
+              <article><b>DN</b><h3>descending neuron</h3><p>脳から腹側神経索方向へ情報を伝える下降性ニューロン。行動と関係しても、1 DN = 1 motor commandとは限りません。本実験の32 poolsと5出力は工学decoderです。</p></article>
+              <article><b>NT</b><h3>predicted neurotransmitter</h3><p>公式データの予測ラベル。現行モデルはpresynaptic cellのaggregate predictionからedgeの符号を置きます。受容体別作用や共伝達は解いていません。</p></article>
+            </div>
+            <table>
+              <caption>現行コードの符号仮定。生理学的な普遍則ではない</caption>
+              <thead><tr><th>ラベル</th><th>モデル符号</th><th>限界</th></tr></thead>
+              <tbody><tr><td>GABA / histamine</td><td>−</td><td>受容体・部位・状態を省略</td></tr><tr><td>glutamate</td><td>−</td><td>ハエでは受容体依存。常に抑制とは限らない</td></tr><tr><td>その他 / unclear</td><td>＋</td><td>未知を興奮性と置く便宜的仮定</td></tr></tbody>
+            </table>
+            <div class="callout warning"><b>connectome ≠ functional physiology</b><p>EM connectomeは誰が誰に接触するかを強力に制約しますが、膜電位、実測Hz、受容体、時変調節、伝導遅延、個体差、学習状態までは自動で与えません。</p></div>
+          </section>
+
+          <section class="chapter" id="models">
+            <div class="chapter-heading"><span>05</span><div><p>NEURON MODELS</p><h2>rate modelとLIFは、何を捨てるかが違う</h2></div></div>
+            <table class="compare">
+              <thead><tr><th></th><th>Rate model（現行）</th><th>Leaky integrate-and-fire</th></tr></thead>
+              <tbody>
+                <tr><th>状態</th><td>連続活動値 <code>r</code></td><td>膜電位近似 <code>V</code></td></tr>
+                <tr><th>出力</th><td>滑らかなrate</td><td>threshold到達でspike event、reset</td></tr>
+                <tr><th>時間情報</th><td>平均的な変化</td><td>個々のspike時刻</td></tr>
+                <tr><th>得意</th><td>大規模・軽量な集団ダイナミクス</td><td>時刻依存符号化、STDPの検討</td></tr>
+                <tr><th>現行Viewer</th><td>これを表示</td><td>実装していない</td></tr>
+              </tbody>
+            </table>
+            <div class="model-lines"><div><span>rate</span><i class="smooth"></i><small>0〜1の連続値</small></div><div><span>LIF</span><i class="spikes"></i><small>threshold crossing events</small></div></div>
+            <p>rate rasterの明るいpixelは「その時刻のrateが高い」という意味です。1 pixelを1 spikeと数えたり、値をHzや膜電位として読むことはできません。現行rateは<strong>dimensionless</strong>です。</p>
+          </section>
+
+          <section class="chapter" id="equations">
+            <div class="chapter-heading"><span>06</span><div><p>READ THE EQUATION</p><h2>現行式を日本語で読む</h2></div></div>
+            <div class="equation"><code>τᵣ dr/dt = −r + clip(tanh(0.16 + gWr + Bu − 0.35a + ξ), 0, 1)</code><code>τₐ da/dt = (r − r₀) − a</code></div>
+            <div class="symbol-grid">
+              <div><code>r</code><b>現在のrate</b><span>各neuronの0〜1活動値</span></div><div><code>−r</code><b>漏れ</b><span>放置すると現在値を減らす</span></div>
+              <div><code>Wr</code><b>再帰入力</b><span>接続行列Wを通った他neuronの活動</span></div><div><code>g</code><b>recurrent gain</b><span>connectome経路の寄与倍率</span></div>
+              <div><code>Bu</code><b>外部入力</b><span>人工電極Bで25特徴uを配る</span></div><div><code>a</code><b>適応</b><span>持続活動への負帰還</span></div>
+              <div><code>ξ</code><b>neural noise</b><span>CX/intermediateのtype相関OU noise</span></div><div><code>tanh</code><b>非線形性</b><span>入力を圧縮。clipで0〜1へ</span></div>
+              <div><code>τᵣ, τₐ</code><b>時定数</b><span>rateと適応が追従する速さ</span></div><div><code>r₀</code><b>resting reference</b><span>baseline graphから求める参照活動</span></div>
+            </div>
+            <p>実装はrateに0.08 s、adaptationに1.5 s相当の指数更新を使います。これらは測定した全MaleCNS細胞固有の値ではなく、モデルパラメータです。noiseも生物の測定値ではなく探索変動を作る仮定です。</p>
+            <div class="callout"><b>recurrent noiseとは</b><p>ランダム行動を直接足す仕組みではありません。neuron活動へ揺らぎを入れ、その影響が実connectome由来の再帰経路とDN readoutを通って行動へ届きます。</p></div>
+          </section>
+
+          <section class="chapter" id="reservoir">
+            <div class="chapter-heading"><span>07</span><div><p>FIXED RESERVOIR</p><h2>固定された内部回路と、学習する出口</h2></div></div>
+            <p class="mode-label">GOAL-CONDITIONED MODE · CURRENT</p>
+            <div class="pipeline" aria-label="goal-conditioned modeの処理経路"><div><b>31</b><span>25 base + 6 goal features</span></div><i>→</i><div class="fixed"><b>6,033</b><span>fixed rate reservoir</span></div><i>→</i><div><b>1,315</b><span>1,314 individual DNs + mean</span></div><i>→</i><div class="learned"><b>5</b><span>ActionIntent</span></div></div>
+            <p class="mode-label">LEGACY EXPLORATION MODE · RETAINED</p>
+            <div class="pipeline legacy-pipeline" aria-label="legacy exploration modeの処理経路"><div><b>25</b><span>base sensor features</span></div><i>→</i><div class="fixed"><b>6,033</b><span>fixed rate reservoir</span></div><i>→</i><div><b>33</b><span>32 DN pools + mean</span></div><i>→</i><div class="learned"><b>5</b><span>ActionIntent</span></div></div>
+            <p>reservoir computingでは、再帰ネットワークの豊かな時間応答を特徴として使い、主に出力readoutを学習します。この実装も似た分業ですが、典型的なランダムreservoirとは違い、内部トポロジーをMaleCNS subsetで制約します。</p>
+            <p>goal-conditioned modeで固定されるのはconnectomeの704,549 edges、rate dynamics、25基礎入力とCXだけに置いた6個のgoal electrodeです。校正するのは<strong>5 × 1,315 = 6,575個のDN-to-intent decoder weights</strong>だけで、recurrent edgeの学習数は0です。legacy exploration modeは32 DN pools＋DN平均の33特徴と<strong>5 × 33 = 165 weights</strong>を使う別modeとして残ります。どちらも「全脳を訓練した」ものではありません。</p>
+            <div class="two-up"><div><h3>固定reservoirの利点</h3><p>内部回路を壊さず、学習箇所と計算量を限定し、介入を解釈しやすくする。</p></div><div><h3>限界</h3><p>入力電極やreadoutが不適切なら、良い内部表現があっても行動として読めない。</p></div></div>
+          </section>
+
+          <section class="chapter" id="learning">
+            <div class="chapter-heading"><span>08</span><div><p>CALIBRATION VS REINFORCEMENT</p><h2>教師あり校正と、報酬学習を分ける</h2></div></div>
+            <div class="learning-paths">
+              <article><span>CURRENT GOAL MODE</span><h3>teacher + ridge calibration</h3><p>500 synthetic sensor statesから各3行、計1,500 training rowsを作り、individual DN features <code>X</code> からsensor-matched teacher action <code>Y</code> を近似するreadoutをofflineで解きました。別の80 synthetic statesをheld-out校正確認に使います。</p><code>W* = argmin ||XW − Y||² + λ||W||²</code><p>校正するのは6,575 decoder weightsだけです。reward learning、recurrent training、評価trajectoryの混入はありません。実行時にteacher、planner、反射ruleを呼びません。</p></article>
+              <article><span>LEGACY EXPLORATION MODE</span><h3>reward-modulated covariance/Hebbian</h3><p>旧modeでは出力の揺らぎと33 DN featuresの共変動をeligibilityに残し、rewardとの差で165 readout weightsだけを更新します。</p><code>ΔW = η · Δt · advantage · eligibility</code><p>goal-conditioned modeの学習法ではありません。backpropagation、STDP、全CNS学習とも別物です。</p></article>
+            </div>
+            <p><strong>STDP</strong>はpre/post spikeの相対時刻に応じた可塑性です。どちらのmodeもspike時刻を持たないためSTDPを実装していません。reward-modulated STDPを、legacyのrate covariance則や現在のridge校正と同一視しません。</p>
+            <div class="callout warning"><b>重みが変わった ≠ 課題を学んだ</b><p>独立seedでの評価改善、対照群、停止による見かけの安全を除く距離・coverageなどが必要です。現行実験では望ましい回避学習の改善は確認されていません。</p></div>
+          </section>
+
+          <section class="chapter" id="evidence">
+            <div class="chapter-heading"><span>09</span><div><p>CLOSED-LOOP EVIDENCE</p><h2>動いた、反応した、必要だったを区別する</h2></div></div>
+            <ol class="evidence-ladder">
+              <li><b>Open-loop response</b><span>入力を変えるとrate/DNが変わるか</span></li>
+              <li><b>Closed-loop behavior</b><span>sensor → brain → action → world → sensor が連続して課題を進めるか</span></li>
+              <li><b>Matched controls</b><span>同じ情報・身体・seedで、固定、学習、small RNN、shuffled graph等と比べる</span></li>
+              <li><b>Causal intervention</b><span>silence、readout再初期化、edge shuffleで性能が特異的に落ちるか</span></li>
+              <li><b>Generalization</b><span>held-out環境、seed、別身体でも保持されるか</span></li>
+            </ol>
+            <h3>最低限いっしょに測る指標</h3>
+            <div class="metric-list"><span>goal progress</span><span>success rate</span><span>collision / crash</span><span>distance・coverage</span><span>time / energy</span><span>control effort</span><span>seed間ばらつき</span></div>
+            <p>collisionだけでは、動かないcontrollerが良く見えます。goal progressだけでは、衝突して近道したcontrollerが良く見えます。複数指標、独立episode、事前に決めた失敗条件が必要です。</p>
+            <div class="causal-chain"><div>入力介入</div><span>→</span><div>neural変化</div><span>→</span><div>DN/readout変化</div><span>→</span><div>行動変化</div><span>→</span><div>課題結果</div></div>
+          </section>
+
+          <section class="chapter" id="next">
+            <div class="chapter-heading"><span>10</span><div><p>IMPLEMENTED · 60-TRIAL EVALUATION COMPLETE</p><h2>目標をMaleCNS経路へ入れる新mode</h2></div></div>
+            <div class="planned"><span>goal-relative input</span><i>→</i><span>CX</span><i>→</i><span>actual MaleCNS subset</span><i>→</i><span>DN features</span><i>→</i><span>calibrated action</span></div>
+            <p>身体中心の目標誤差を前後・左右・上下の6個の非負channelへ分け、annotated CX subsetだけに置いた固定人工電極へ入力します。その信号は実際のMaleCNS部分グラフを通り、1,314個のindividual DN活動＋DN平均から校正済みActionIntentを読みます。出力後にgoal、teacher、path planner、回避反射を足す経路はありません。</p>
+            <div class="status-banner"><b>限定的な到達</b><span><strong>目標追従は成立しました。</strong>ただし、学習済み障害物回避とconnectome固有の優位性は示していません。1 calibration seed（1702）の1回のfitを、fresh evaluation seeds 41 / 52 / 63 × 2 routesで評価した結果で、独立した複数training replicateではありません。</span></div>
+            <table>
+              <caption>120秒 × 60 trialsの要点。completeは全waypoint到達、collision-free completeは到達かつ衝突0</caption>
+              <thead><tr><th>layout / condition</th><th>complete</th><th>collision-free complete</th><th>平均collision</th></tr></thead>
+              <tbody>
+                <tr><td>clear · calibrated neural</td><td>6 / 6</td><td>6 / 6</td><td>0</td></tr>
+                <tr><td>clear · uncalibrated</td><td>0 / 6</td><td>0 / 6</td><td>—</td></tr>
+                <tr><td>clear · goal removed</td><td>0 / 6</td><td>0 / 6</td><td>—</td></tr>
+                <tr><td>clear · DN silenced</td><td>0 / 6</td><td>0 / 6</td><td>—</td></tr>
+                <tr><td>clear · sensor teacher</td><td>6 / 6</td><td>6 / 6</td><td>0</td></tr>
+                <tr><td>clutter · calibrated neural</td><td>1 / 6</td><td>0 / 6</td><td>2.333</td></tr>
+                <tr><td>clutter · sensor teacher</td><td>1 / 6</td><td>1 / 6</td><td>1.833</td></tr>
+              </tbody>
+            </table>
+            <p class="note">clear-room ablationは、校正readout・goal入力・DN出力がこの実装の追従に必要だったことを支持します。一方、clutterでcalibrated neuralはcollision-free complete 0 / 6でした。graph shuffleやmatched RNNとの比較は未実施なので、MaleCNS topologyの優位性は主張できません。全条件とtrial-level結果は<a href="/viewer/learn.html#neural-goal">学習ガイド「神経制御で目標へ向かう」</a>を参照してください。</p>
+            <h3>次に答えるべきこと</h3>
+            <ol><li>障害物入力とreadoutを改善し、clutterでcollision-free completionが再現可能に増えるか。</li><li>graph shuffle / matched RNN対照に対してMaleCNS topology固有の寄与があるか。</li><li>独立calibration seedでも結果が再現するか。</li><li>同じBrain/readoutを別body adapterへ移したとき、何が維持されるか。</li></ol>
+            <h3>embodiment / sim-to-real</h3>
+            <p>embodimentは、同じ抽象意図でもセンサー、質量、遅延、摩擦、actuatorが変われば閉ループ挙動が変わることを含みます。sim-to-realにはsensor latency/noise/dropout、actuator saturation、system identification、安全な低レベル制御、段階的hardware-in-the-loopが必要です。シミュレーション成功を実機安全性と同一視しません。</p>
+          </section>
+
+          <section class="chapter" id="dictionary">
+            <div class="chapter-heading"><span>11</span><div><p>SEARCHABLE DICTIONARY</p><h2>用語を検索して、詳しく開く</h2></div></div>
+            <div class="dictionary-tools">
+              <label for="term-search">用語・説明を検索 <span>日本語 / English / 略語</span></label>
+              <input id="term-search" type="search" placeholder="例：スパイク、CSR、readout" autocomplete="off">
+              <button id="expand-all" type="button">すべて開く</button><button id="collapse-all" type="button">閉じる</button>
+              <output id="term-status" aria-live="polite"></output>
+            </div>
+            <div class="dictionary-list">
+              <details class="term" id="term-connectome" data-terms="connectome コネクトーム 配線図"><summary>connectome <span>コネクトーム</span></summary><p>neuronとsynaptic connectionを記述した解剖学的な配線図。機能、生理状態、学習済み方策そのものではない。</p></details>
+              <details class="term" id="term-body-id" data-terms="body id identifier セグメント 識別子"><summary>body ID <span>個体内のsegment/neuron識別子</span></summary><p>公式データ内で対象を追う整数ID。連番の配列indexや空間座標ではなく、大小に機能的順序はない。</p></details>
+              <details class="term" id="term-adjacency" data-terms="adjacency 隣接 edge graph"><summary>adjacency <span>グラフの隣接関係</span></summary><p>どのnodeからどのnodeへedgeがあるか。MaleCNS接続はpre→postの向きを持ち、重みにはsynapse countを使う。</p></details>
+              <details class="term" id="term-csr" data-terms="CSR sparse matrix 疎行列 compressed sparse row"><summary>sparse / CSR matrix <span>疎行列</span></summary><p>大半がゼロの行列を、非ゼロ値と位置を中心に保存する形式。現行のWはSciPy CSRで、postsynaptic rowを効率よく計算する。</p></details>
+              <details class="term" id="term-cx" data-terms="CX central complex 中央複合体 heading navigation"><summary>CX <span>central complex</span></summary><p>方位・navigationに関わる複数neuropilを含む領域群。本実験では2,950 cellsをnavigation群として保持するが、goal navigation能力を保証しない。</p></details>
+              <details class="term" id="term-dn" data-terms="DN descending neuron 下降性"><summary>DN <span>descending neuron</span></summary><p>brainからVNC方向へ信号を送るneuron。本実験では1,314 DNsを32 poolsと平均へ要約し、人工readoutへ渡す。</p></details>
+              <details class="term" id="term-neurotransmitter" data-terms="neurotransmitter NT 神経伝達物質 sign 符号"><summary>neurotransmitter <span>神経伝達物質</span></summary><p>synapseで信号伝達に使われる化学物質。データの予測labelと実際の受容体作用は別で、現行signは簡略仮定。</p></details>
+              <details class="term" id="term-rate" data-terms="rate firing activity レート 活動値 Hz"><summary>rate model <span>連続活動モデル</span></summary><p>spike列を個別生成せず、平均的な活動を連続値で更新するモデル。現行値はdimensionlessで実測Hzではない。</p></details>
+              <details class="term" id="term-lif" data-terms="LIF leaky integrate and fire spike 膜電位"><summary>LIF <span>leaky integrate-and-fire</span></summary><p>入力を漏れながら膜電位へ積分し、threshold到達でspikeを出してresetする簡略neuron model。現行CECには未実装。</p></details>
+              <details class="term" id="term-recurrence" data-terms="recurrent recurrence 再帰 feedback"><summary>recurrent connection <span>再帰接続</span></summary><p>network内の活動が接続を通って再びnetworkへ影響する構造。時間履歴、安定状態、振動などを生み得る。</p></details>
+              <details class="term" id="term-ou-noise" data-terms="OU Ornstein Uhlenbeck noise ノイズ stochastic"><summary>OU noise <span>時間相関を持つ揺らぎ</span></summary><p>白色noiseより滑らかに推移する確率過程。現行ではcell type単位の相関揺らぎをneural driveへ入れる。</p></details>
+              <details class="term" id="term-reservoir" data-terms="reservoir computing リザバー echo state"><summary>reservoir computing <span>固定再帰系＋学習readout</span></summary><p>入力を高次元の時間応答へ変換する再帰系を主に固定し、出力mappingを学習する枠組み。</p></details>
+              <details class="term" id="term-readout" data-terms="readout decoder デコーダ 出力 1315 6575 33 165"><summary>readout <span>内部状態を出力へ読む写像</span></summary><p>goal modeは1,315 DN features→5 ActionIntentの6,575 weightsをoffline校正。legacy modeは33 features→5出力の165 weights。どちらも生物motor codeではない。</p></details>
+              <details class="term" id="term-ridge" data-terms="ridge regression リッジ回帰 teacher calibration 正則化"><summary>ridge regression <span>L2正則化つき線形回帰</span></summary><p>誤差に重み二乗ペナルティを加える。現行goal modeではsynthetic sensor teacherからindividual DN readoutをoffline校正済み。</p></details>
+              <details class="term" id="term-hebbian" data-terms="Hebbian covariance 可塑性 ヘッブ legacy"><summary>Hebbian / covariance rule <span>legacy explorationの学習則</span></summary><p>DN feature×readout fluctuationのeligibilityをrewardで変調する旧modeの更新。goal-conditioned modeはこれを使わない。</p></details>
+              <details class="term" id="term-eligibility" data-terms="eligibility trace 適格度 credit assignment"><summary>eligibility trace <span>更新候補の短期記憶</span></summary><p>どの活動相関が直近の結果に関係した可能性があるかを減衰しながら保持し、遅れたrewardと結ぶ。</p></details>
+              <details class="term" id="term-stdp" data-terms="STDP spike timing dependent plasticity スパイク時刻依存可塑性"><summary>STDP <span>spike-timing-dependent plasticity</span></summary><p>pre/post spikeの相対時刻に依存する可塑性。現行rate modelにはspike時刻がないため実装していない。</p></details>
+              <details class="term" id="term-closed-loop" data-terms="closed loop 閉ループ feedback environment"><summary>closed loop <span>行動結果が次の入力へ戻る系</span></summary><p>sensor→brain→action→body/world→sensorが循環する。open-loop neural responseだけでは行動性能を示せない。</p></details>
+              <details class="term" id="term-ablation" data-terms="ablation lesion silence shuffle 因果 介入"><summary>ablation / silencing <span>除去・抑制介入</span></summary><p>一部を止め、結果の変化から必要性を調べる。性能低下は必要性の証拠になり得るが、それだけで十分性は示さない。</p></details>
+              <details class="term" id="term-control" data-terms="control baseline 対照 shuffled RNN"><summary>matched control <span>条件を揃えた対照</span></summary><p>情報、seed、身体、制限を揃え、connectome固有の寄与以外を可能な限り同じにした比較。</p></details>
+              <details class="term" id="term-embodiment" data-terms="embodiment 身体性 morphology"><summary>embodiment <span>身体と環境を含む計算</span></summary><p>制御結果がbrainだけでなくsensor、body dynamics、actuator、環境との相互作用で決まるという見方。</p></details>
+              <details class="term" id="term-sim2real" data-terms="sim-to-real sim2real 実機 reality gap"><summary>sim-to-real <span>simulationから実機への移行</span></summary><p>モデル化誤差、遅延、noise、故障、安全制約を扱う工程。simulationの成功は実機性能や安全性の証明ではない。</p></details>
+            </div>
+          </section>
+
+          <section class="chapter sources" id="sources">
+            <div class="chapter-heading"><span>12</span><div><p>PRIMARY SOURCES</p><h2>一次資料と公式データ</h2></div></div>
+            <p>外部情報は2026-09-16確認。プロジェクト固有の数・式・実装境界はchecked-in graphと <code>src/cec/brain.py</code> に基づきます。</p>
+            <ol>
+              <li><a href="https://doi.org/10.1016/j.cell.2026.08.015" rel="noreferrer">Berg et al. (2026), Sexual dimorphism in the complete Drosophila male central nervous system connectome</a> — Cell, MaleCNS本論文。</li>
+              <li><a href="https://male-cns.janelia.org/" rel="noreferrer">MaleCNS official project</a> / <a href="https://male-cns.janelia.org/download/" rel="noreferrer">v1.0 download &amp; neuPrint access</a> — annotation、connectivity、predicted neurotransmitter、licence。</li>
+              <li><a href="https://neuprint.janelia.org/" rel="noreferrer">neuPrint</a> — <code>male-cns:v1.0</code>を対話・APIでqueryする公式入口。</li>
+              <li><a href="https://www.nature.com/articles/s41586-024-07039-2" rel="noreferrer">Westeinde et al. (2024)</a> / <a href="https://www.nature.com/articles/s41586-023-07006-3" rel="noreferrer">Mussells Pires et al. (2024)</a> — fly CXのheading-to-steering回路。</li>
+              <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1484078/" rel="noreferrer">Wilson &amp; Cowan (1972)</a> — nonlinear rate/population dynamicsの基礎。</li>
+              <li><a href="https://doi.org/10.24406/publica-fhg-291111" rel="noreferrer">Jaeger (2001), The “echo state” approach</a> — 固定再帰networkと出力学習。</li>
+              <li><a href="https://doi.org/10.1080/00401706.1970.10488634" rel="noreferrer">Hoerl &amp; Kennard (1970)</a> — ridge regression。</li>
+              <li><a href="https://doi.org/10.1523/JNEUROSCI.18-24-10464.1998" rel="noreferrer">Bi &amp; Poo (1998)</a> — spike timingに依存するsynaptic modification。</li>
+              <li><a href="https://doi.org/10.1093/cercor/bhl152" rel="noreferrer">Izhikevich (2007)</a> — dopamine-modulated STDPとdelayed reward。</li>
+              <li><a href="https://pubmed.ncbi.nlm.nih.gov/17968583/" rel="noreferrer">Brunel &amp; van Rossum (2007)</a> — Lapicqueのintegrate-and-fire原典の英訳と解説。</li>
+            </ol>
+          </section>
+          <nav class="next-nav" aria-label="関連ページ"><a href="/viewer/learn.html">実験全体の学習ガイドへ</a><a href="/">Brain Viewerで確認する →</a></nav>
+        </article>
+      </div>
+    </main>
+    <footer><span>CEC · MaleCNS foundations</span><span>Scientific boundaries are part of the design.</span></footer>
+    <script src="/viewer/foundations.js" defer></script>
+  </body>
+</html>

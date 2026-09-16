@@ -22,6 +22,7 @@ from aiohttp import WSMsgType, web
 import numpy as np
 
 from .brain import MaleCNSBrain
+from .goal_task import GOAL_FEATURE_NAMES, GoalSensorAdapter, WaypointTask, relative_goal
 from .navigation import NavigationController
 from .physics import DroneEnvironment
 from .runner import transition_reward
@@ -60,6 +61,7 @@ class SimulationConfig:
     interactive_obstacle: bool = True
     driver: str = "malecns"
     route: tuple[int, ...] = (1, 2, 3, 4, 5)
+    goal_checkpoint: str = "data/processed/goal_readout.npz"
     recordings_dir: str = "recordings"
     repeat: int = 1
     episode_index: int = 0
@@ -83,8 +85,8 @@ class SimulationConfig:
             raise ValueError("battery must be in [0, 1]")
         if not isinstance(self.interactive_obstacle, bool):
             raise ValueError("interactive_obstacle must be boolean")
-        if self.driver not in {"malecns", "waypoint", "hold"}:
-            raise ValueError("driver must be malecns, waypoint, or hold")
+        if self.driver not in {"malecns", "neural_goal", "waypoint", "hold"}:
+            raise ValueError("driver must be malecns, neural_goal, waypoint, or hold")
         if not isinstance(self.route, (tuple, list)) or not 1 <= len(self.route) <= 20:
             raise ValueError("route must contain 1 to 20 waypoint IDs")
         if any(isinstance(item, bool) or not isinstance(item, int) or not 1 <= item <= 5 for item in self.route):
@@ -136,12 +138,47 @@ def _source_state() -> dict[str, Any]:
         "src/cec/runner.py",
         "src/cec/telemetry.py",
         "src/cec/dashboard.py",
+        "src/cec/goal_brain.py",
+        "src/cec/goal_task.py",
     )
     return {
         "commit": _commit(),
         "dirty": dirty,
         "sha256": {name: _sha256(ROOT / name) for name in files},
     }
+
+
+def _goal_checkpoint_metadata(path_value: str | Path) -> dict[str, Any]:
+    path = Path(path_value)
+    if not path.is_absolute():
+        path = ROOT / path
+    result: dict[str, Any] = {
+        "path": str(path_value),
+        "exists": path.is_file(),
+        "sha256": _sha256(path),
+        "training": "offline supervised DN-readout calibration; not reward learning",
+    }
+    if not path.is_file():
+        return result
+    metadata: dict[str, Any] = {}
+    try:
+        with np.load(path, allow_pickle=False) as source:
+            for name in source.files:
+                value = np.asarray(source[name])
+                if value.ndim == 0:
+                    item = value.item()
+                    if name == "metadata" and isinstance(item, str):
+                        try:
+                            item = json.loads(item)
+                        except json.JSONDecodeError:
+                            pass
+                    metadata[name] = item
+                elif value.size <= 32 and value.dtype.kind in "biufUS":
+                    metadata[name] = value.tolist()
+    except (OSError, ValueError):
+        metadata = {"error": "checkpoint metadata unreadable"}
+    result["metadata"] = metadata
+    return result
 
 
 def _recording_directory(config: SimulationConfig) -> Path:
@@ -240,6 +277,42 @@ def _navigation_state(
     return status, target_position
 
 
+def _goal_task_state(task: WaypointTask, environment: DroneEnvironment) -> tuple[dict[str, Any], np.ndarray]:
+    raw = task.status(environment.position)
+    status = {
+        "mode": "neural_goal",
+        "route": [int(value) for value in raw["route"]],
+        "route_index": int(raw["route_index"]),
+        "target_id": None if raw["target_id"] is None else int(raw["target_id"]),
+        "completed": bool(raw["completed"]),
+        "avoidance_active": False,
+        "reached": [int(value) for value in raw["reached"]],
+        "position_error": float(raw["position_error"]),
+    }
+    target = np.asarray(raw["target_position"], dtype=float)
+    if target.shape != (3,) or not np.all(np.isfinite(target)):
+        raise ValueError("goal task target_position must be a finite 3-vector")
+    return status, target
+
+
+def _load_goal_brain(config: SimulationConfig):
+    from .goal_brain import GoalConditionedBrain
+
+    checkpoint = Path(config.goal_checkpoint)
+    if not checkpoint.is_absolute():
+        checkpoint = ROOT / checkpoint
+    if not checkpoint.is_file():
+        raise FileNotFoundError(
+            f"Goal checkpoint missing: {config.goal_checkpoint}. Run the offline goal calibration first."
+        )
+    goal_brain = GoalConditionedBrain(path=config.connectome, seed=config.seed)
+    goal_brain.load_goal(checkpoint)
+    goal_brain.reset(config.seed)
+    adapter = GoalSensorAdapter()
+    adapter.reset()
+    return goal_brain, adapter
+
+
 def _single_episode_worker(
     config: SimulationConfig,
     telemetry_queue,
@@ -277,15 +350,24 @@ def _single_episode_worker(
         adapter.reset()
         brain.reset(config.seed)
         navigation = NavigationController(env)
+        goal_brain = None
+        goal_adapter = None
+        goal_task = None
         driver = config.driver
         if driver == "waypoint":
             navigation.start(list(config.route))
         else:
             navigation.hold()
+        if driver == "neural_goal":
+            goal_brain, goal_adapter = _load_goal_brain(config)
+            goal_task = WaypointTask(navigation.waypoints, list(config.route))
         recording_directory = _recording_directory(config)
+        goal_checkpoint = _goal_checkpoint_metadata(config.goal_checkpoint)
+        if goal_brain is not None:
+            goal_checkpoint["calibration_metadata"] = dict(goal_brain.calibration_metadata)
         hello = {
             "type": "hello",
-            "telemetry_version": 3,
+            "telemetry_version": 4,
             "n": int(len(brain.ids)),
             "dt": float(config.control_dt),
             "telemetry_hz": float(config.telemetry_hz),
@@ -310,6 +392,8 @@ def _single_episode_worker(
             "graph_sha256": brain.graph_hash,
             "active_ids": np.asarray(brain.ids, dtype=np.int64).tolist(),
             "feature_names": list(FEATURE_NAMES),
+            "goal_feature_names": list(GOAL_FEATURE_NAMES[len(FEATURE_NAMES):]),
+            "goal_checkpoint": goal_checkpoint,
             "metadata_sha256": _sha256(ROOT / "assets/brain/metadata.json"),
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
@@ -348,10 +432,29 @@ def _single_episode_worker(
                     command = validate_command(envelope.get("command"), len(brain.ids))
                     if command["type"] == "navigation":
                         requested = command["mode"]
+                        loaded_checkpoint_sha = None
+                        loaded_calibration_method = None
                         if requested == "waypoint":
                             env.adapter.reset(float(env.position[2]))
                             navigation.start(command["route"])
                             driver = "waypoint"
+                        elif requested == "neural_goal":
+                            # Build and validate all goal-mode state before
+                            # changing driver, so a missing/bad checkpoint
+                            # leaves the previous controller untouched.
+                            candidate_brain, candidate_adapter = _load_goal_brain(config)
+                            candidate_task = WaypointTask(navigation.waypoints, command["route"])
+                            loaded_checkpoint_sha = candidate_brain.calibration_metadata.get(
+                                "checkpoint_sha256"
+                            )
+                            loaded_calibration_method = candidate_brain.calibration_metadata.get(
+                                "method"
+                            )
+                            env.adapter.reset(float(env.position[2]))
+                            goal_brain = candidate_brain
+                            goal_adapter = candidate_adapter
+                            goal_task = candidate_task
+                            driver = "neural_goal"
                         elif requested == "hold":
                             env.adapter.reset(float(env.position[2]))
                             navigation.hold()
@@ -362,10 +465,16 @@ def _single_episode_worker(
                             adapter.reset()
                             env.adapter.reset(float(env.position[2]))
                         applied = dict(command)
+                        if loaded_checkpoint_sha is not None:
+                            applied["goal_checkpoint_sha256"] = str(loaded_checkpoint_sha)
+                        if loaded_calibration_method is not None:
+                            applied["goal_calibration_method"] = str(loaded_calibration_method)
                     else:
                         if driver != "malecns" and command["type"] == "silence":
-                            raise ValueError("neural silence is unavailable while a baseline driver is active")
-                        applied = apply_command(brain, env, command)
+                            if driver != "neural_goal":
+                                raise ValueError("neural silence is unavailable while a baseline driver is active")
+                        active_brain = goal_brain if driver == "neural_goal" else brain
+                        applied = apply_command(active_brain, env, command)
                     writer.audit(float(current.time), applied)
                     message = {
                         "type": "ack",
@@ -382,13 +491,26 @@ def _single_episode_worker(
 
             dt = min(config.control_dt, remaining)
             decision_time = float(current.time)
-            neural_input = adapter.encode(current, dt)
-            neural_values = np.asarray(neural_input.values, dtype=np.float32)
+            goal_values = np.zeros(6, dtype=np.float32)
             if driver == "malecns":
+                neural_input = adapter.encode(current, dt)
+                neural_values = np.asarray(neural_input.values, dtype=np.float32)
                 action = brain.step(neural_input, dt)
+            elif driver == "neural_goal":
+                if goal_brain is None or goal_adapter is None or goal_task is None:
+                    raise RuntimeError("neural_goal driver state is unavailable")
+                goal_error = relative_goal(env.position, current.orientation, goal_task.target_position)
+                neural_input = goal_adapter.encode(current, dt, goal_error)
+                neural_values = np.asarray(neural_input.values[:25], dtype=np.float32)
+                goal_values = np.asarray(neural_input.values[25:], dtype=np.float32)
+                action = goal_brain.step(neural_input, dt)
             else:
+                neural_input = adapter.encode(current, dt)
+                neural_values = np.asarray(neural_input.values, dtype=np.float32)
                 action = navigation.step(current, dt)
             outcome = env.step(action, dt)
+            if driver == "neural_goal":
+                goal_task.update(env.position, env.velocity, dt)
             cell = tuple(np.floor(env.position[:2] + 0.5).astype(int))
             entered_new_cell = cell not in visited
             visited.add(cell)
@@ -405,13 +527,18 @@ def _single_episode_worker(
             elapsed = float(outcome.time) - initial_time
 
             selected = writer.selected_indices
-            navigation_status, navigation_target = _navigation_state(navigation, driver, env)
-            driver_code = {"malecns": 0, "waypoint": 1, "hold": 2}[driver]
+            if driver == "neural_goal":
+                navigation_status, navigation_target = _goal_task_state(goal_task, env)
+            else:
+                navigation_status, navigation_target = _navigation_state(navigation, driver, env)
+            driver_code = {"malecns": 0, "waypoint": 1, "hold": 2, "neural_goal": 3}[driver]
+            active_brain = goal_brain if driver == "neural_goal" else brain
             reported_rates = (
-                np.asarray(brain.rates, dtype=np.float32).copy()
-                if driver == "malecns"
+                np.asarray(active_brain.rates, dtype=np.float32).copy()
+                if driver in {"malecns", "neural_goal"}
                 else np.zeros(len(brain.ids), dtype=np.float32)
             )
+            active_statistics = active_brain.statistics() if driver in {"malecns", "neural_goal"} else {}
             writer.record_step(
                 {
                     "decision_time": decision_time,
@@ -421,7 +548,12 @@ def _single_episode_worker(
                     "action": action.as_array(),
                     "reward": reward,
                     "neural_input": neural_values,
+                    "goal_features": goal_values,
                     "activity": reported_rates[selected],
+                    "active_brain_neural_mean": float(active_statistics.get("neural_mean", 0.0)),
+                    "active_brain_neural_std": float(active_statistics.get("neural_std", 0.0)),
+                    "active_brain_neural_max": float(active_statistics.get("neural_max", 0.0)),
+                    "active_brain_dn_mean": float(active_statistics.get("dn_mean", 0.0)),
                     "distances": outcome.distances,
                     "angular_velocity": outcome.angular_velocity,
                     "acceleration": outcome.acceleration,
@@ -441,7 +573,7 @@ def _single_episode_worker(
             )
 
             if elapsed + 1e-9 >= next_telemetry:
-                disabled = np.asarray(brain.disabled_neuron_mask, dtype=bool)
+                disabled = np.asarray(active_brain.disabled_neuron_mask, dtype=bool)
                 interactive = _interactive_state(env)
                 packet = TelemetryFrame(
                     sequence=sequence,
@@ -458,7 +590,7 @@ def _single_episode_worker(
                     rates=reported_rates,
                     disabled=disabled,
                     sensors=neural_values,
-                    version=3,
+                    version=4,
                     obstacle_position=interactive["position"],
                     ray_distances=outcome.distances,
                     interactive_enabled=interactive["enabled"],
@@ -469,6 +601,7 @@ def _single_episode_worker(
                     navigation_completed=navigation_status["completed"],
                     avoidance_active=navigation_status["avoidance_active"],
                     target_position=navigation_target,
+                    goal_features=goal_values,
                 ).pack()
                 dropped += put_latest(telemetry_queue, packet)
                 writer.append(packet)
@@ -852,18 +985,25 @@ async def _websocket(request: web.Request) -> web.WebSocketResponse:
         peer.sender = asyncio.create_task(_client_sender(peer))
         async for message in socket:
             if message.type == WSMsgType.TEXT:
+                payload = None
+                command_id = None
                 try:
                     if not state.worker_alive():
                         raise ValueError("simulation is finished; live controls are unavailable")
                     payload = json.loads(message.data)
+                    if isinstance(payload, dict):
+                        command_id = payload.get("id")
                     neuron_count = 0 if state.hello is None else int(state.hello["n"])
                     command = validate_command(payload, neuron_count)
-                    command_id = payload.get("id", uuid.uuid4().hex) if isinstance(payload, dict) else uuid.uuid4().hex
+                    command_id = command_id or uuid.uuid4().hex
                     state.command_queue.put_nowait(
                         {"client_id": client_id, "id": command_id, "command": command}
                     )
                 except (ValueError, json.JSONDecodeError, queue.Full) as error:
-                    state.enqueue(peer, ("json", {"type": "error", "error": str(error)}))
+                    response = {"type": "error", "error": str(error)}
+                    if command_id is not None:
+                        response["id"] = command_id
+                    state.enqueue(peer, ("json", response))
             elif message.type in (WSMsgType.ERROR, WSMsgType.CLOSE, WSMsgType.CLOSED):
                 break
     finally:
@@ -932,8 +1072,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--connectome", default="data/processed/malecns_v1.npz")
     parser.add_argument("--plasticity", action="store_true")
     parser.add_argument("--full-activity", action="store_true")
-    parser.add_argument("--driver", choices=("malecns", "waypoint", "hold"), default="malecns")
+    parser.add_argument("--driver", choices=("malecns", "neural_goal", "waypoint", "hold"), default="malecns")
     parser.add_argument("--route", type=int, nargs="+", default=[1, 2, 3, 4, 5])
+    parser.add_argument("--goal-checkpoint", default="data/processed/goal_readout.npz")
     parser.add_argument("--recordings", default="recordings")
     parser.add_argument("--repeat", type=int, default=1, help="independent reset episodes")
     parser.add_argument("--port", type=int, default=8765)
@@ -958,6 +1099,7 @@ def main(argv: list[str] | None = None) -> int:
         full_activity=arguments.full_activity,
         driver=arguments.driver,
         route=tuple(arguments.route),
+        goal_checkpoint=arguments.goal_checkpoint,
         recordings_dir=arguments.recordings,
         repeat=arguments.repeat,
     )

@@ -77,7 +77,7 @@ async def run_smoke(base_url: str) -> dict:
                         hello = candidate
             neuron_count = int(hello["n"])
             assert neuron_count == 6033
-            assert hello.get("telemetry_version") == 3
+            assert hello.get("telemetry_version") in {3, 4}
             assert len(hello["scene"]["waypoints"]) == 5
             assert telemetry_frame_bytes(neuron_count, 3) == 96 + 2 * neuron_count + 100 + 48 + 32
             result["hello"] = {
@@ -91,7 +91,7 @@ async def run_smoke(base_url: str) -> dict:
                 socket, neuron_count, {"type": "navigation", "mode": "waypoint", "route": [1]}
             )
             waypoint_frame, waypoint_packet = await expect_driver(socket, neuron_count, 1)
-            assert waypoint_frame.version == 3
+            assert waypoint_frame.version == hello["telemetry_version"]
             assert waypoint_frame.target_id == 1
             assert waypoint_frame.route_index == 0
             assert waypoint_frame.route_length == 1
@@ -174,7 +174,7 @@ async def run_smoke(base_url: str) -> dict:
                 replay_packet = await response.read()
                 assert replay_packet == live_packet
                 replay = TelemetryFrame.unpack(replay_packet, neuron_count)
-                assert replay.version == 3
+                assert replay.version == hello["telemetry_version"]
                 assert replay.timestamp == index["timestamps"][frame_index] == live_frame.timestamp
                 assert replay.driver == live_frame.driver
                 assert replay.target_id == live_frame.target_id

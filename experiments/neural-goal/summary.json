@@ -1,0 +1,4915 @@
+{
+  "schema": 1,
+  "created_utc": "2026-09-16T05:07:59.822601+00:00",
+  "source": {
+    "recorded_utc": "2026-09-16T05:07:59Z",
+    "commit": "405625e7fc3e5a7d458209a142031ad4c6b75227",
+    "dirty": true,
+    "source_sha256": {
+      "brain.py": "8d8b5aeacd6922c43ee1a54bc46021606ecdab36911e1fd568a7dae85463390c",
+      "physics.py": "466ebc82e22c99164bc9e38e5ea44f0b1c8adbd675c80f2324e9a70013a73655",
+      "sensors.py": "f6a5200b2693e3a47c8fdb4e120af1be163d5ff6a60c8b092e550aaa35c52c1a",
+      "runner.py": "9e41b2ba843a902b3f1ad88d43915ba85cbc643787ec2d788dc211cce955d3ff",
+      "goal_brain.py": "e6592759b2fc3cb7ed05cc3cbff68df79da3d82cbd99b48992bb8292ed8e0280",
+      "goal_task.py": "b8dda652c876e69f749dfe3a4c0c10f4f29e8fa81db9696cf61c84601d11ec76",
+      "goal_experiment.py": "4bf75b106341b5ae073506960bb67bde64c6be987a7ada0854e316dc5958ba47"
+    }
+  },
+  "checkpoint_sha256": "2c716ba0a6403949eea7cc224efb51fc376a03f4f114ed4659208cc09caf1507",
+  "disclosure": "One supervised calibration seed, paired evaluation environments; not independent training replicates or reward learning. All controllers get identical goal/31 sensor channels except explicit ablations. No oracle planner is used by any policy.",
+  "config": {
+    "seeds": [
+      41,
+      52,
+      63
+    ],
+    "horizon_s": 120.0,
+    "layouts": [
+      "clear",
+      "clutter"
+    ],
+    "conditions": [
+      "sensor_teacher",
+      "uncalibrated",
+      "calibrated",
+      "goal_removed",
+      "dn_silenced"
+    ],
+    "physics_dt": 0.005,
+    "control_dt": 0.05,
+    "flight_profile": "agile",
+    "jobs": 3,
+    "reach_radius_m": 0.42,
+    "dwell_s": 0.2,
+    "speed_limit_m_s": 0.7,
+    "calibration_seed": 1702,
+    "development_seed": 11
+  },
+  "trials": [
+    {
+      "condition": "sensor_teacher",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 71.44999999999808,
+      "position_error_m": 0.3954532369172923,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 42.306998438981694,
+      "ascent_m": 3.310351650828083,
+      "descent_m": 1.8990089148266913,
+      "explored_voxels_1m": 46,
+      "battery_consumption": 0.07108540455332635,
+      "wall_seconds": 2.070445750025101,
+      "realtime_factor": 34.50947700471353,
+      "cpu_seconds": 2.059688,
+      "cpu_percent": 99.48041381789545,
+      "sampled_peak_rss_mib": 70.421875,
+      "minimum_ray_distance_m": 1.0328300315100114,
+      "minimum_horizontal_ray_distance_m": 3.264449399058396,
+      "explored_area_m2": 47,
+      "reward_sum": 6.02900000000007,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.3021747036176335,
+      "trace": "sensor_teacher_seed41_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 74.09999999999793,
+      "position_error_m": 6.4938769100034905,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 17.990801732020063,
+      "ascent_m": 0.1898122350766325,
+      "descent_m": 1.326238307452878,
+      "explored_voxels_1m": 19,
+      "battery_consumption": 0.0736943035177483,
+      "wall_seconds": 9.346532249997836,
+      "realtime_factor": 7.928074072607527,
+      "cpu_seconds": 9.300292,
+      "cpu_percent": 99.50526838445515,
+      "sampled_peak_rss_mib": 112.765625,
+      "minimum_ray_distance_m": 0.0589562429932491,
+      "minimum_horizontal_ray_distance_m": 2.260233946616491,
+      "explored_area_m2": 17,
+      "reward_sum": 1.0819999999998862,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36745932521285957,
+      "dn_mean": 0.20722520251867743,
+      "mean_action_magnitude": 0.15386499861500386,
+      "trace": "uncalibrated_seed41_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 90.04999999999703,
+      "position_error_m": 0.39616863331402863,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 43.50985452044279,
+      "ascent_m": 3.713106494233188,
+      "descent_m": 2.175419425970949,
+      "explored_voxels_1m": 51,
+      "battery_consumption": 0.08958780112102382,
+      "wall_seconds": 11.430045916989911,
+      "realtime_factor": 7.8783585520111,
+      "cpu_seconds": 11.358564,
+      "cpu_percent": 99.37461391223582,
+      "sampled_peak_rss_mib": 109.296875,
+      "minimum_ray_distance_m": 1.0631468844188479,
+      "minimum_horizontal_ray_distance_m": 4.707596343205662,
+      "explored_area_m2": 49,
+      "reward_sum": 6.601000000000138,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.31935510509282866,
+      "dn_mean": 0.2059680004456783,
+      "mean_action_magnitude": 0.2752630748742476,
+      "trace": "calibrated_seed41_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 12.77772311094025,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 11.438927510204993,
+      "ascent_m": 2.5122509753984326,
+      "descent_m": 1.2337904120970085,
+      "explored_voxels_1m": 10,
+      "battery_consumption": 0.11936095036458139,
+      "wall_seconds": 15.763627792010084,
+      "realtime_factor": 7.612460886752112,
+      "cpu_seconds": 15.407433000000001,
+      "cpu_percent": 97.74040089813195,
+      "sampled_peak_rss_mib": 107.640625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 4.08601895338756,
+      "explored_area_m2": 9,
+      "reward_sum": 3.199999999999825,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.266534883591036,
+      "dn_mean": 0.20540797065322597,
+      "mean_action_magnitude": 0.20230463109782215,
+      "trace": "goal_removed_seed41_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 16.23121333302697,
+      "realtime_factor": 7.3931626390383,
+      "cpu_seconds": 15.63425,
+      "cpu_percent": 96.32212749115753,
+      "sampled_peak_rss_mib": 113.90625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 8.0,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3163718398536245,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed41_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 49.09999999999935,
+      "position_error_m": 0.3959278528810883,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 29.8822485633977,
+      "ascent_m": 2.2446368541489194,
+      "descent_m": 1.8354192205547477,
+      "explored_voxels_1m": 29,
+      "battery_consumption": 0.04885488735794441,
+      "wall_seconds": 1.6010321249486879,
+      "realtime_factor": 30.66771692764939,
+      "cpu_seconds": 1.5338879999999993,
+      "cpu_percent": 95.80619752081236,
+      "sampled_peak_rss_mib": 76.703125,
+      "minimum_ray_distance_m": 1.0328300315100114,
+      "minimum_horizontal_ray_distance_m": 2.5212049725586496,
+      "explored_area_m2": 27,
+      "reward_sum": 3.5819999999999137,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.31081978795245074,
+      "trace": "sensor_teacher_seed41_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 74.09999999999793,
+      "position_error_m": 6.4938769100034905,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 17.990801732020063,
+      "ascent_m": 0.1898122350766325,
+      "descent_m": 1.326238307452878,
+      "explored_voxels_1m": 19,
+      "battery_consumption": 0.0736943035177483,
+      "wall_seconds": 10.0310383340111,
+      "realtime_factor": 7.387071759934911,
+      "cpu_seconds": 9.681441,
+      "cpu_percent": 96.51484400347907,
+      "sampled_peak_rss_mib": 113.78125,
+      "minimum_ray_distance_m": 0.0589562429932491,
+      "minimum_horizontal_ray_distance_m": 2.260233946616491,
+      "explored_area_m2": 17,
+      "reward_sum": 1.0819999999998862,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36745932521285957,
+      "dn_mean": 0.20722520251867743,
+      "mean_action_magnitude": 0.15386499861500386,
+      "trace": "uncalibrated_seed41_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 63.34999999999854,
+      "position_error_m": 0.39308561102552175,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 30.665703608056802,
+      "ascent_m": 2.581049826135499,
+      "descent_m": 2.119080684416965,
+      "explored_voxels_1m": 36,
+      "battery_consumption": 0.06302652875997794,
+      "wall_seconds": 8.719706542033236,
+      "realtime_factor": 7.265152754237847,
+      "cpu_seconds": 8.297432,
+      "cpu_percent": 95.1572390653554,
+      "sampled_peak_rss_mib": 114.234375,
+      "minimum_ray_distance_m": 1.0631468844188479,
+      "minimum_horizontal_ray_distance_m": 4.289371991740142,
+      "explored_area_m2": 30,
+      "reward_sum": 4.166999999999914,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3255512207017325,
+      "dn_mean": 0.20610915322000808,
+      "mean_action_magnitude": 0.279406750955489,
+      "trace": "calibrated_seed41_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 12.77772311094025,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 11.438927510204993,
+      "ascent_m": 2.5122509753984326,
+      "descent_m": 1.2337904120970085,
+      "explored_voxels_1m": 10,
+      "battery_consumption": 0.11936095036458139,
+      "wall_seconds": 16.295253583986778,
+      "realtime_factor": 7.364107553252096,
+      "cpu_seconds": 15.604454999999998,
+      "cpu_percent": 95.76073744157242,
+      "sampled_peak_rss_mib": 111.9375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 4.08601895338756,
+      "explored_area_m2": 9,
+      "reward_sum": 3.199999999999825,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.266534883591036,
+      "dn_mean": 0.20540797065322597,
+      "mean_action_magnitude": 0.20230463109782215,
+      "trace": "goal_removed_seed41_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 16.29507295897929,
+      "realtime_factor": 7.36418918172871,
+      "cpu_seconds": 15.644755999999997,
+      "cpu_percent": 96.00911907165816,
+      "sampled_peak_rss_mib": 92.5625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 8.0,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3163718398536245,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed41_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 71.44999999999808,
+      "position_error_m": 0.3954532369172923,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 42.306998438981694,
+      "ascent_m": 3.310351650828083,
+      "descent_m": 1.8990089148266913,
+      "explored_voxels_1m": 46,
+      "battery_consumption": 0.07108540455332635,
+      "wall_seconds": 2.3017722909571603,
+      "realtime_factor": 31.041298168676185,
+      "cpu_seconds": 2.173817000000003,
+      "cpu_percent": 94.4410100225879,
+      "sampled_peak_rss_mib": 57.109375,
+      "minimum_ray_distance_m": 1.0328300315100114,
+      "minimum_horizontal_ray_distance_m": 3.264449399058396,
+      "explored_area_m2": 47,
+      "reward_sum": 6.02900000000007,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.3021747036176335,
+      "trace": "sensor_teacher_seed52_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 81.29999999999752,
+      "position_error_m": 7.602150775204786,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 19.560621890315122,
+      "ascent_m": 0.23071464895963106,
+      "descent_m": 1.3748877042547916,
+      "explored_voxels_1m": 22,
+      "battery_consumption": 0.08085515261828902,
+      "wall_seconds": 10.953346291033085,
+      "realtime_factor": 7.422389271719954,
+      "cpu_seconds": 10.573951000000001,
+      "cpu_percent": 96.53626133099002,
+      "sampled_peak_rss_mib": 96.375,
+      "minimum_ray_distance_m": 0.05582710860025759,
+      "minimum_horizontal_ray_distance_m": 3.3047079930757346,
+      "explored_area_m2": 19,
+      "reward_sum": 1.4259999999998723,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36800432700072705,
+      "dn_mean": 0.20714761341519902,
+      "mean_action_magnitude": 0.1513427827980134,
+      "trace": "uncalibrated_seed52_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 88.44999999999712,
+      "position_error_m": 0.4006477771653743,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 43.37232423152425,
+      "ascent_m": 3.6363703856466496,
+      "descent_m": 2.1108008588354554,
+      "explored_voxels_1m": 54,
+      "battery_consumption": 0.08799499359311158,
+      "wall_seconds": 11.561250124999788,
+      "realtime_factor": 7.650556734235411,
+      "cpu_seconds": 11.338377999999999,
+      "cpu_percent": 98.07224891261667,
+      "sampled_peak_rss_mib": 94.609375,
+      "minimum_ray_distance_m": 1.12123467883637,
+      "minimum_horizontal_ray_distance_m": 4.778455224299386,
+      "explored_area_m2": 49,
+      "reward_sum": 6.569000000000151,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.319630529649383,
+      "dn_mean": 0.2059300448713901,
+      "mean_action_magnitude": 0.276616517983827,
+      "trace": "calibrated_seed52_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 12.712181836129997,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 12.012492268000381,
+      "ascent_m": 2.817839484537648,
+      "descent_m": 1.200516992668354,
+      "explored_voxels_1m": 9,
+      "battery_consumption": 0.11936165561312706,
+      "wall_seconds": 15.643618417030666,
+      "realtime_factor": 7.6708595672057225,
+      "cpu_seconds": 15.402363999999999,
+      "cpu_percent": 98.45780937249133,
+      "sampled_peak_rss_mib": 95.734375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 4.227233602775396,
+      "explored_area_m2": 12,
+      "reward_sum": 3.499999999999814,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26637814693152906,
+      "dn_mean": 0.20535751286273202,
+      "mean_action_magnitude": 0.20290087700428122,
+      "trace": "goal_removed_seed52_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 16.282151792023797,
+      "realtime_factor": 7.3700332445481935,
+      "cpu_seconds": 15.739607999999997,
+      "cpu_percent": 96.66786184680099,
+      "sampled_peak_rss_mib": 99.171875,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 8.0,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.31630673692872124,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed52_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 49.09999999999935,
+      "position_error_m": 0.3959278528810883,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 29.8822485633977,
+      "ascent_m": 2.2446368541489194,
+      "descent_m": 1.8354192205547477,
+      "explored_voxels_1m": 29,
+      "battery_consumption": 0.04885488735794441,
+      "wall_seconds": 1.4246177079621702,
+      "realtime_factor": 34.46538655639339,
+      "cpu_seconds": 1.4216609999999932,
+      "cpu_percent": 99.79245604307373,
+      "sampled_peak_rss_mib": 66.875,
+      "minimum_ray_distance_m": 1.0328300315100114,
+      "minimum_horizontal_ray_distance_m": 2.5212049725586496,
+      "explored_area_m2": 27,
+      "reward_sum": 3.5819999999999137,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.31081978795245074,
+      "trace": "sensor_teacher_seed52_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 81.29999999999752,
+      "position_error_m": 7.602150775204786,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 19.560621890315122,
+      "ascent_m": 0.23071464895963106,
+      "descent_m": 1.3748877042547916,
+      "explored_voxels_1m": 22,
+      "battery_consumption": 0.08085515261828902,
+      "wall_seconds": 11.251542415993754,
+      "realtime_factor": 7.225676000157262,
+      "cpu_seconds": 10.587513999999999,
+      "cpu_percent": 94.09833433103485,
+      "sampled_peak_rss_mib": 103.234375,
+      "minimum_ray_distance_m": 0.05582710860025759,
+      "minimum_horizontal_ray_distance_m": 3.3047079930757346,
+      "explored_area_m2": 19,
+      "reward_sum": 1.4259999999998723,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36800432700072705,
+      "dn_mean": 0.20714761341519902,
+      "mean_action_magnitude": 0.1513427827980134,
+      "trace": "uncalibrated_seed52_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 60.29999999999871,
+      "position_error_m": 0.39430767710370324,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 30.51365223437925,
+      "ascent_m": 2.427889755844091,
+      "descent_m": 1.911360678767798,
+      "explored_voxels_1m": 36,
+      "battery_consumption": 0.059994497395720936,
+      "wall_seconds": 8.580778417002875,
+      "realtime_factor": 7.027334475915824,
+      "cpu_seconds": 7.921999999999997,
+      "cpu_percent": 92.32262639835211,
+      "sampled_peak_rss_mib": 97.890625,
+      "minimum_ray_distance_m": 1.12123467883637,
+      "minimum_horizontal_ray_distance_m": 3.6983939088009357,
+      "explored_area_m2": 31,
+      "reward_sum": 4.205999999999937,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.32755844700296916,
+      "dn_mean": 0.20613437465965057,
+      "mean_action_magnitude": 0.28411330271658625,
+      "trace": "calibrated_seed52_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 12.712181836129997,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 12.012492268000381,
+      "ascent_m": 2.817839484537648,
+      "descent_m": 1.200516992668354,
+      "explored_voxels_1m": 9,
+      "battery_consumption": 0.11936165561312706,
+      "wall_seconds": 15.71890387503663,
+      "realtime_factor": 7.634120098575619,
+      "cpu_seconds": 15.328257999999998,
+      "cpu_percent": 97.51480206163089,
+      "sampled_peak_rss_mib": 93.453125,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 4.227233602775396,
+      "explored_area_m2": 12,
+      "reward_sum": 3.499999999999814,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26637814693152906,
+      "dn_mean": 0.20535751286273202,
+      "mean_action_magnitude": 0.20290087700428122,
+      "trace": "goal_removed_seed52_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 15.776296874973923,
+      "realtime_factor": 7.606347734895403,
+      "cpu_seconds": 15.696580000000004,
+      "cpu_percent": 99.49470477384097,
+      "sampled_peak_rss_mib": 88.859375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 8.0,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.31630673692872124,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed52_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 71.44999999999808,
+      "position_error_m": 0.3954532369172923,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 42.306998438981694,
+      "ascent_m": 3.310351650828083,
+      "descent_m": 1.8990089148266913,
+      "explored_voxels_1m": 46,
+      "battery_consumption": 0.07108540455332635,
+      "wall_seconds": 2.1147228329791687,
+      "realtime_factor": 33.786933628243425,
+      "cpu_seconds": 2.0846429999999927,
+      "cpu_percent": 98.57759927163598,
+      "sampled_peak_rss_mib": 54.5,
+      "minimum_ray_distance_m": 1.0328300315100114,
+      "minimum_horizontal_ray_distance_m": 3.264449399058396,
+      "explored_area_m2": 47,
+      "reward_sum": 6.02900000000007,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.3021747036176335,
+      "trace": "sensor_teacher_seed63_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 81.49999999999751,
+      "position_error_m": 7.149191656276523,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 19.914777792424218,
+      "ascent_m": 0.22726584552416207,
+      "descent_m": 1.3716474474084264,
+      "explored_voxels_1m": 21,
+      "battery_consumption": 0.08105400827012232,
+      "wall_seconds": 10.478927125048358,
+      "realtime_factor": 7.777513769055953,
+      "cpu_seconds": 10.447018,
+      "cpu_percent": 99.69549244242683,
+      "sampled_peak_rss_mib": 88.515625,
+      "minimum_ray_distance_m": 0.055618448586323546,
+      "minimum_horizontal_ray_distance_m": 3.3911272982406357,
+      "explored_area_m2": 20,
+      "reward_sum": 1.5299999999998772,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36790829330134245,
+      "dn_mean": 0.20712253046364873,
+      "mean_action_magnitude": 0.15177514226632294,
+      "trace": "uncalibrated_seed63_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 91.54999999999694,
+      "position_error_m": 0.3951829590199389,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 43.61278556853429,
+      "ascent_m": 3.630291966958332,
+      "descent_m": 2.1789211238231263,
+      "explored_voxels_1m": 50,
+      "battery_consumption": 0.09108460301386012,
+      "wall_seconds": 11.6924420419964,
+      "realtime_factor": 7.8298442422183205,
+      "cpu_seconds": 11.660826,
+      "cpu_percent": 99.729602747802,
+      "sampled_peak_rss_mib": 96.859375,
+      "minimum_ray_distance_m": 1.0650587003442988,
+      "minimum_horizontal_ray_distance_m": 4.618243784237621,
+      "explored_area_m2": 49,
+      "reward_sum": 6.631000000000158,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.32002046204602896,
+      "dn_mean": 0.20592990980683487,
+      "mean_action_magnitude": 0.2733695487756821,
+      "trace": "calibrated_seed63_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 13.782734880196061,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 13.016893395946585,
+      "ascent_m": 2.4447335205372527,
+      "descent_m": 1.5288763882765124,
+      "explored_voxels_1m": 15,
+      "battery_consumption": 0.11936521969351888,
+      "wall_seconds": 15.47002245800104,
+      "realtime_factor": 7.756937672571493,
+      "cpu_seconds": 15.423760999999999,
+      "cpu_percent": 99.70096062803636,
+      "sampled_peak_rss_mib": 110.0625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 3.2674940627368665,
+      "explored_area_m2": 10,
+      "reward_sum": 3.2999999999998253,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26697243968645734,
+      "dn_mean": 0.20542777886614202,
+      "mean_action_magnitude": 0.20356739055573342,
+      "trace": "goal_removed_seed63_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 16.384456790983677,
+      "realtime_factor": 7.3240145542103665,
+      "cpu_seconds": 16.01248000000001,
+      "cpu_percent": 97.7296971408392,
+      "sampled_peak_rss_mib": 102.984375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 8.0,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.31628944370895623,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed63_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 49.09999999999935,
+      "position_error_m": 0.3959278528810883,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 29.8822485633977,
+      "ascent_m": 2.2446368541489194,
+      "descent_m": 1.8354192205547477,
+      "explored_voxels_1m": 29,
+      "battery_consumption": 0.04885488735794441,
+      "wall_seconds": 1.4168927919818088,
+      "realtime_factor": 34.65329224473162,
+      "cpu_seconds": 1.4128590000000116,
+      "cpu_percent": 99.71530718452205,
+      "sampled_peak_rss_mib": 97.125,
+      "minimum_ray_distance_m": 1.0328300315100114,
+      "minimum_horizontal_ray_distance_m": 2.5212049725586496,
+      "explored_area_m2": 27,
+      "reward_sum": 3.5819999999999137,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.31081978795245074,
+      "trace": "sensor_teacher_seed63_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 81.49999999999751,
+      "position_error_m": 7.149191656276523,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 19.914777792424218,
+      "ascent_m": 0.22726584552416207,
+      "descent_m": 1.3716474474084264,
+      "explored_voxels_1m": 21,
+      "battery_consumption": 0.08105400827012232,
+      "wall_seconds": 10.950355709006544,
+      "realtime_factor": 7.4426806001347225,
+      "cpu_seconds": 10.599679000000009,
+      "cpu_percent": 96.79757700731031,
+      "sampled_peak_rss_mib": 113.453125,
+      "minimum_ray_distance_m": 0.055618448586323546,
+      "minimum_horizontal_ray_distance_m": 3.3911272982406357,
+      "explored_area_m2": 20,
+      "reward_sum": 1.5299999999998772,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36790829330134245,
+      "dn_mean": 0.20712253046364873,
+      "mean_action_magnitude": 0.15177514226632294,
+      "trace": "uncalibrated_seed63_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 59.49999999999876,
+      "position_error_m": 0.4019947289375633,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 30.708924720473416,
+      "ascent_m": 2.4384993015220653,
+      "descent_m": 2.1175659465521646,
+      "explored_voxels_1m": 36,
+      "battery_consumption": 0.05920247108895649,
+      "wall_seconds": 8.326767000020482,
+      "realtime_factor": 7.145630470968192,
+      "cpu_seconds": 7.905766999999997,
+      "cpu_percent": 94.94401608668228,
+      "sampled_peak_rss_mib": 95.34375,
+      "minimum_ray_distance_m": 1.0650587003442988,
+      "minimum_horizontal_ray_distance_m": 3.4131667876898804,
+      "explored_area_m2": 31,
+      "reward_sum": 4.189999999999932,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3265411476878559,
+      "dn_mean": 0.20605716174390135,
+      "mean_action_magnitude": 0.2868200560872688,
+      "trace": "calibrated_seed63_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 13.782734880196061,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 13.016893395946585,
+      "ascent_m": 2.4447335205372527,
+      "descent_m": 1.5288763882765124,
+      "explored_voxels_1m": 15,
+      "battery_consumption": 0.11936521969351888,
+      "wall_seconds": 15.931733750039712,
+      "realtime_factor": 7.532136921362762,
+      "cpu_seconds": 15.708404999999999,
+      "cpu_percent": 98.59821439685334,
+      "sampled_peak_rss_mib": 93.390625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 3.2674940627368665,
+      "explored_area_m2": 10,
+      "reward_sum": 3.2999999999998253,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26697243968645734,
+      "dn_mean": 0.20542777886614202,
+      "mean_action_magnitude": 0.20356739055573342,
+      "trace": "goal_removed_seed63_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 15.9040782499942,
+      "realtime_factor": 7.545234506126697,
+      "cpu_seconds": 15.615001000000007,
+      "cpu_percent": 98.18237029867294,
+      "sampled_peak_rss_mib": 94.75,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 8.0,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.31628944370895623,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed63_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2
+      ],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 9.061277308072734,
+      "collision_count": 2,
+      "crashed": false,
+      "distance_m": 16.71017288096166,
+      "ascent_m": 1.696650469781207,
+      "descent_m": 0.3187970044972759,
+      "explored_voxels_1m": 18,
+      "battery_consumption": 0.14612466252520018,
+      "wall_seconds": 4.001035207998939,
+      "realtime_factor": 29.99223794884115,
+      "cpu_seconds": 3.957131000000004,
+      "cpu_percent": 98.9026787889504,
+      "sampled_peak_rss_mib": 65.546875,
+      "minimum_ray_distance_m": 0.16120518399803366,
+      "minimum_horizontal_ray_distance_m": 0.16120518399803366,
+      "explored_area_m2": 20,
+      "reward_sum": -22.851289100195395,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.30557088883964567,
+      "trace": "sensor_teacher_seed41_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 39.84999999999987,
+      "position_error_m": 6.454082835007394,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 10.13174148308249,
+      "ascent_m": 0.08994873711185547,
+      "descent_m": 1.2330817980175208,
+      "explored_voxels_1m": 13,
+      "battery_consumption": 0.039632787334271335,
+      "wall_seconds": 5.226273875043262,
+      "realtime_factor": 7.624935269904891,
+      "cpu_seconds": 5.176332000000002,
+      "cpu_percent": 99.04440761740895,
+      "sampled_peak_rss_mib": 93.5,
+      "minimum_ray_distance_m": 0.056717348259718504,
+      "minimum_horizontal_ray_distance_m": 0.8512578509403526,
+      "explored_area_m2": 12,
+      "reward_sum": -0.10300000000004261,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36594976998931045,
+      "dn_mean": 0.20734596878776287,
+      "mean_action_magnitude": 0.16002265045501593,
+      "trace": "uncalibrated_seed41_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3
+      ],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 9.206328532233941,
+      "collision_count": 2,
+      "crashed": false,
+      "distance_m": 29.229706681769947,
+      "ascent_m": 3.100200214592353,
+      "descent_m": 2.849475037973122,
+      "explored_voxels_1m": 32,
+      "battery_consumption": 0.11948598507030905,
+      "wall_seconds": 16.596409292018507,
+      "realtime_factor": 7.230479671148226,
+      "cpu_seconds": 16.037494999999993,
+      "cpu_percent": 96.63231797803815,
+      "sampled_peak_rss_mib": 117.046875,
+      "minimum_ray_distance_m": 0.0713417891246564,
+      "minimum_horizontal_ray_distance_m": 0.15864155651947906,
+      "explored_area_m2": 30,
+      "reward_sum": -15.35558377092129,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3349981454014778,
+      "dn_mean": 0.20763271674513817,
+      "mean_action_magnitude": 0.3074695889291755,
+      "trace": "calibrated_seed41_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 10.644304473233463,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 10.89749129823327,
+      "ascent_m": 2.3937691144415694,
+      "descent_m": 1.3341004560040606,
+      "explored_voxels_1m": 9,
+      "battery_consumption": 0.11936155849056151,
+      "wall_seconds": 16.502544291957747,
+      "realtime_factor": 7.271605994626866,
+      "cpu_seconds": 15.837890000000002,
+      "cpu_percent": 95.97241322187116,
+      "sampled_peak_rss_mib": 107.359375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 1.3272182540909094,
+      "explored_area_m2": 6,
+      "reward_sum": 2.899999999999825,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.27076339003940425,
+      "dn_mean": 0.20590148491164048,
+      "mean_action_magnitude": 0.20332761635020521,
+      "trace": "goal_removed_seed41_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 41,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 6.729784543356467,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 16.317341459041927,
+      "realtime_factor": 7.3541391715805355,
+      "cpu_seconds": 15.794871,
+      "cpu_percent": 96.79806627597164,
+      "sampled_peak_rss_mib": 104.265625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 6.324671499999972,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3162768547112743,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed41_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3
+      ],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 9.20047443036621,
+      "collision_count": 5,
+      "crashed": false,
+      "distance_m": 21.92614085683388,
+      "ascent_m": 2.3424388574311696,
+      "descent_m": 2.093498481830888,
+      "explored_voxels_1m": 25,
+      "battery_consumption": 0.11814004600281847,
+      "wall_seconds": 4.031540416995995,
+      "realtime_factor": 29.765297526003827,
+      "cpu_seconds": 3.9157590000000084,
+      "cpu_percent": 97.12810972927669,
+      "sampled_peak_rss_mib": 60.546875,
+      "minimum_ray_distance_m": 0.16063879949173382,
+      "minimum_horizontal_ray_distance_m": 0.16063879949173382,
+      "explored_area_m2": 21,
+      "reward_sum": -27.60614304692655,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.24065699651179473,
+      "trace": "sensor_teacher_seed41_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 39.84999999999987,
+      "position_error_m": 6.454082835007394,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 10.13174148308249,
+      "ascent_m": 0.08994873711185547,
+      "descent_m": 1.2330817980175208,
+      "explored_voxels_1m": 13,
+      "battery_consumption": 0.039632787334271335,
+      "wall_seconds": 5.2464442499913275,
+      "realtime_factor": 7.59562059580939,
+      "cpu_seconds": 5.189927999999995,
+      "cpu_percent": 98.92277040794961,
+      "sampled_peak_rss_mib": 94.90625,
+      "minimum_ray_distance_m": 0.056717348259718504,
+      "minimum_horizontal_ray_distance_m": 0.8512578509403526,
+      "explored_area_m2": 12,
+      "reward_sum": -0.10300000000004261,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36594976998931045,
+      "dn_mean": 0.20734596878776287,
+      "mean_action_magnitude": 0.16002265045501593,
+      "trace": "uncalibrated_seed41_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3
+      ],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 9.204278961848537,
+      "collision_count": 2,
+      "crashed": false,
+      "distance_m": 23.171358263297815,
+      "ascent_m": 2.8976902029137346,
+      "descent_m": 2.5861993396105563,
+      "explored_voxels_1m": 28,
+      "battery_consumption": 0.1202529102811365,
+      "wall_seconds": 16.295365417026915,
+      "realtime_factor": 7.364057014309612,
+      "cpu_seconds": 15.996618999999981,
+      "cpu_percent": 98.16667862682739,
+      "sampled_peak_rss_mib": 99.125,
+      "minimum_ray_distance_m": 0.15842217390207383,
+      "minimum_horizontal_ray_distance_m": 0.15842217390207383,
+      "explored_area_m2": 20,
+      "reward_sum": -20.54162674358637,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.34242307712634407,
+      "dn_mean": 0.20797652213523785,
+      "mean_action_magnitude": 0.3136564688331393,
+      "trace": "calibrated_seed41_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 10.644304473233463,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 10.89749129823327,
+      "ascent_m": 2.3937691144415694,
+      "descent_m": 1.3341004560040606,
+      "explored_voxels_1m": 9,
+      "battery_consumption": 0.11936155849056151,
+      "wall_seconds": 15.851551208004821,
+      "realtime_factor": 7.570237033924915,
+      "cpu_seconds": 15.568612000000002,
+      "cpu_percent": 98.21506927434372,
+      "sampled_peak_rss_mib": 88.890625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 1.3272182540909094,
+      "explored_area_m2": 6,
+      "reward_sum": 2.899999999999825,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.27076339003940425,
+      "dn_mean": 0.20590148491164048,
+      "mean_action_magnitude": 0.20332761635020521,
+      "trace": "goal_removed_seed41_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 41,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -4.5,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.5,
+            -5.0,
+            1.4500000000000002
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 6.729784543356467,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 16.142630791000556,
+      "realtime_factor": 7.433732552868321,
+      "cpu_seconds": 15.884017,
+      "cpu_percent": 98.397945202682,
+      "sampled_peak_rss_mib": 117.59375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 6.324671499999972,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3162768547112743,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed41_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1
+      ],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 2.2707264915658265,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 14.644186598997932,
+      "ascent_m": 1.1778157237484856,
+      "descent_m": 0.17781572987457572,
+      "explored_voxels_1m": 16,
+      "battery_consumption": 0.1193549637878899,
+      "wall_seconds": 3.521820750029292,
+      "realtime_factor": 34.073284393874175,
+      "cpu_seconds": 3.4999760000000038,
+      "cpu_percent": 99.37973134978245,
+      "sampled_peak_rss_mib": 65.03125,
+      "minimum_ray_distance_m": 0.17220003950699614,
+      "minimum_horizontal_ray_distance_m": 0.17220003950699614,
+      "explored_area_m2": 17,
+      "reward_sum": -19.055707475078457,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.22072782117539502,
+      "trace": "sensor_teacher_seed52_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 40.39999999999984,
+      "position_error_m": 6.737490961824974,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 9.962688712440874,
+      "ascent_m": 0.08715509041757005,
+      "descent_m": 1.212142578928648,
+      "explored_voxels_1m": 13,
+      "battery_consumption": 0.04017815082106324,
+      "wall_seconds": 5.413234833045863,
+      "realtime_factor": 7.463189986396358,
+      "cpu_seconds": 5.310467999999986,
+      "cpu_percent": 98.1015633680157,
+      "sampled_peak_rss_mib": 100.234375,
+      "minimum_ray_distance_m": 0.06445585706110774,
+      "minimum_horizontal_ray_distance_m": 0.2513375816754339,
+      "explored_area_m2": 11,
+      "reward_sum": -0.8487886624201435,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36740149096539704,
+      "dn_mean": 0.20747831589219592,
+      "mean_action_magnitude": 0.15530618503134141,
+      "trace": "uncalibrated_seed52_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1
+      ],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 2.2499877549895366,
+      "collision_count": 3,
+      "crashed": false,
+      "distance_m": 16.16136757233154,
+      "ascent_m": 2.1428931496230437,
+      "descent_m": 0.963774561641717,
+      "explored_voxels_1m": 17,
+      "battery_consumption": 0.12155574660278734,
+      "wall_seconds": 16.050661667017266,
+      "realtime_factor": 7.4763272997389905,
+      "cpu_seconds": 15.89014800000001,
+      "cpu_percent": 98.9999560744147,
+      "sampled_peak_rss_mib": 98.578125,
+      "minimum_ray_distance_m": 0.15980986454586701,
+      "minimum_horizontal_ray_distance_m": 0.15980986454586701,
+      "explored_area_m2": 18,
+      "reward_sum": -26.056921115247004,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3227155895034472,
+      "dn_mean": 0.2063176942927142,
+      "mean_action_magnitude": 0.2818013072885211,
+      "trace": "calibrated_seed52_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 11.954336213067906,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 11.823355390358735,
+      "ascent_m": 2.8796257058738286,
+      "descent_m": 1.17064918189582,
+      "explored_voxels_1m": 9,
+      "battery_consumption": 0.11936199515165602,
+      "wall_seconds": 15.811101542029064,
+      "realtime_factor": 7.589604031130365,
+      "cpu_seconds": 15.655162000000018,
+      "cpu_percent": 99.01373385266974,
+      "sampled_peak_rss_mib": 101.125,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 1.7985349613399857,
+      "explored_area_m2": 9,
+      "reward_sum": 3.1999999999998137,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26759297113865615,
+      "dn_mean": 0.20550618923579653,
+      "mean_action_magnitude": 0.20330887722652263,
+      "trace": "goal_removed_seed52_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 52,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 15.960132999985944,
+      "realtime_factor": 7.518734336368062,
+      "cpu_seconds": 15.862738000000007,
+      "cpu_percent": 99.38976072451263,
+      "sampled_peak_rss_mib": 116.65625,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 6.937878799999987,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3164246495688955,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed52_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 49.849999999999305,
+      "position_error_m": 0.39210271340721514,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 30.121227807812616,
+      "ascent_m": 2.2495112746008794,
+      "descent_m": 1.8391611955612137,
+      "explored_voxels_1m": 33,
+      "battery_consumption": 0.04960466218494741,
+      "wall_seconds": 1.5143229169771075,
+      "realtime_factor": 32.91900257278673,
+      "cpu_seconds": 1.4955450000000212,
+      "cpu_percent": 98.75997934346984,
+      "sampled_peak_rss_mib": 76.09375,
+      "minimum_ray_distance_m": 0.21195955222911775,
+      "minimum_horizontal_ray_distance_m": 0.21195955222911775,
+      "explored_area_m2": 31,
+      "reward_sum": 3.386233047061749,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.3102857120708797,
+      "trace": "sensor_teacher_seed52_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 40.39999999999984,
+      "position_error_m": 6.737490961824974,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 9.962688712440874,
+      "ascent_m": 0.08715509041757005,
+      "descent_m": 1.212142578928648,
+      "explored_voxels_1m": 13,
+      "battery_consumption": 0.04017815082106324,
+      "wall_seconds": 5.251846249972004,
+      "realtime_factor": 7.692532887880181,
+      "cpu_seconds": 5.214827000000014,
+      "cpu_percent": 99.29511931214307,
+      "sampled_peak_rss_mib": 98.140625,
+      "minimum_ray_distance_m": 0.06445585706110774,
+      "minimum_horizontal_ray_distance_m": 0.2513375816754339,
+      "explored_area_m2": 11,
+      "reward_sum": -0.8487886624201435,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36740149096539704,
+      "dn_mean": 0.20747831589219592,
+      "mean_action_magnitude": 0.15530618503134141,
+      "trace": "uncalibrated_seed52_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 67.84999999999829,
+      "position_error_m": 0.3888437568072021,
+      "collision_count": 5,
+      "crashed": false,
+      "distance_m": 31.62948819653797,
+      "ascent_m": 2.8603702642721798,
+      "descent_m": 2.438593095966442,
+      "explored_voxels_1m": 40,
+      "battery_consumption": 0.06780493973879764,
+      "wall_seconds": 8.75880650000181,
+      "realtime_factor": 7.746489204891587,
+      "cpu_seconds": 8.713200999999998,
+      "cpu_percent": 99.47931832948012,
+      "sampled_peak_rss_mib": 93.34375,
+      "minimum_ray_distance_m": 0.056700889547480544,
+      "minimum_horizontal_ray_distance_m": 0.16047480856372642,
+      "explored_area_m2": 33,
+      "reward_sum": -8.269854145771014,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.33099168517085326,
+      "dn_mean": 0.2066235800020468,
+      "mean_action_magnitude": 0.2825926353075539,
+      "trace": "calibrated_seed52_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 11.954336213067906,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 11.823355390358735,
+      "ascent_m": 2.8796257058738286,
+      "descent_m": 1.17064918189582,
+      "explored_voxels_1m": 9,
+      "battery_consumption": 0.11936199515165602,
+      "wall_seconds": 15.691570208000485,
+      "realtime_factor": 7.647418225794399,
+      "cpu_seconds": 15.578287999999986,
+      "cpu_percent": 99.27806964823228,
+      "sampled_peak_rss_mib": 100.234375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 1.7985349613399857,
+      "explored_area_m2": 9,
+      "reward_sum": 3.1999999999998137,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26759297113865615,
+      "dn_mean": 0.20550618923579653,
+      "mean_action_magnitude": 0.20330887722652263,
+      "trace": "goal_removed_seed52_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 52,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 15.699496374989394,
+      "realtime_factor": 7.643557292141251,
+      "cpu_seconds": 15.563960000000009,
+      "cpu_percent": 99.13668329383287,
+      "sampled_peak_rss_mib": 98.828125,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 6.937878799999987,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3164246495688955,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed52_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 7.79999999999998,
+      "position_error_m": 1.6189025005365965,
+      "collision_count": 2,
+      "crashed": true,
+      "distance_m": 5.85096164726072,
+      "ascent_m": 0.24145631877912832,
+      "descent_m": 0.16299125302703765,
+      "explored_voxels_1m": 7,
+      "battery_consumption": 0.007886697318816971,
+      "wall_seconds": 0.2537344999727793,
+      "realtime_factor": 30.740794022242802,
+      "cpu_seconds": 0.24486899999999423,
+      "cpu_percent": 96.50599347990274,
+      "sampled_peak_rss_mib": 76.484375,
+      "minimum_ray_distance_m": 0.09463943994063466,
+      "minimum_horizontal_ray_distance_m": 0.1594812925963955,
+      "explored_area_m2": 8,
+      "reward_sum": -3.383521337210632,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.3488551883296456,
+      "trace": "sensor_teacher_seed63_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 42.9499999999997,
+      "position_error_m": 6.551275816493656,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 10.719706535700784,
+      "ascent_m": 0.05885939767001702,
+      "descent_m": 1.2014310256466976,
+      "explored_voxels_1m": 13,
+      "battery_consumption": 0.04271537510288359,
+      "wall_seconds": 5.591368374996819,
+      "realtime_factor": 7.681482799820739,
+      "cpu_seconds": 5.568392000000017,
+      "cpu_percent": 99.58907420409741,
+      "sampled_peak_rss_mib": 109.296875,
+      "minimum_ray_distance_m": 0.05743115202246703,
+      "minimum_horizontal_ray_distance_m": 1.9194011064824226,
+      "explored_area_m2": 11,
+      "reward_sum": -0.14100000000004798,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36573144557589843,
+      "dn_mean": 0.20720612057360005,
+      "mean_action_magnitude": 0.15247057316725063,
+      "trace": "uncalibrated_seed63_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 11.65000000000003,
+      "position_error_m": 1.6475103937669981,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 5.85154445174228,
+      "ascent_m": 0.3012417750065415,
+      "descent_m": 0.15679967398358152,
+      "explored_voxels_1m": 8,
+      "battery_consumption": 0.011767859116636359,
+      "wall_seconds": 1.5458858750062063,
+      "realtime_factor": 7.536131992895827,
+      "cpu_seconds": 1.5383759999999995,
+      "cpu_percent": 99.51420249530537,
+      "sampled_peak_rss_mib": 134.546875,
+      "minimum_ray_distance_m": 0.08994410091942735,
+      "minimum_horizontal_ray_distance_m": 0.1651738092174589,
+      "explored_area_m2": 9,
+      "reward_sum": -1.438044945548765,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3525506906499167,
+      "dn_mean": 0.20711187174136034,
+      "mean_action_magnitude": 0.31263387063024395,
+      "trace": "calibrated_seed63_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 13.603714915151645,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 13.061426292847546,
+      "ascent_m": 2.4420643512251186,
+      "descent_m": 1.648396517904734,
+      "explored_voxels_1m": 15,
+      "battery_consumption": 0.1193650536162717,
+      "wall_seconds": 15.802730333991349,
+      "realtime_factor": 7.593624485376289,
+      "cpu_seconds": 15.713374999999985,
+      "cpu_percent": 99.43455762325348,
+      "sampled_peak_rss_mib": 106.90625,
+      "minimum_ray_distance_m": 0.7097396577285282,
+      "minimum_horizontal_ray_distance_m": 0.7097396577285282,
+      "explored_area_m2": 11,
+      "reward_sum": 3.3659167693943743,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26820842679589985,
+      "dn_mean": 0.2055319277383387,
+      "mean_action_magnitude": 0.20416110843403132,
+      "trace": "goal_removed_seed63_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 63,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 15.944908000004943,
+      "realtime_factor": 7.525913602007495,
+      "cpu_seconds": 15.855132999999995,
+      "cpu_percent": 99.43696758861877,
+      "sampled_peak_rss_mib": 149.3125,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 4.654250984262668,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3172171120221416,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed63_route1-2-3-4-5_clutter.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 7.79999999999998,
+      "position_error_m": 1.6189025005365965,
+      "collision_count": 2,
+      "crashed": true,
+      "distance_m": 5.85096164726072,
+      "ascent_m": 0.24145631877912832,
+      "descent_m": 0.16299125302703765,
+      "explored_voxels_1m": 7,
+      "battery_consumption": 0.007886697318816971,
+      "wall_seconds": 0.2313039589789696,
+      "realtime_factor": 33.72186120129991,
+      "cpu_seconds": 0.23076000000000363,
+      "cpu_percent": 99.764829369386,
+      "sampled_peak_rss_mib": 71.8125,
+      "minimum_ray_distance_m": 0.09463943994063466,
+      "minimum_horizontal_ray_distance_m": 0.1594812925963955,
+      "explored_area_m2": 8,
+      "reward_sum": -3.383521337210632,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.3488551883296456,
+      "trace": "sensor_teacher_seed63_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "uncalibrated",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 42.9499999999997,
+      "position_error_m": 6.551275816493656,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 10.719706535700784,
+      "ascent_m": 0.05885939767001702,
+      "descent_m": 1.2014310256466976,
+      "explored_voxels_1m": 13,
+      "battery_consumption": 0.04271537510288359,
+      "wall_seconds": 5.51100029196823,
+      "realtime_factor": 7.793503488394897,
+      "cpu_seconds": 5.493032999999997,
+      "cpu_percent": 99.67397403345416,
+      "sampled_peak_rss_mib": 98.8125,
+      "minimum_ray_distance_m": 0.05743115202246703,
+      "minimum_horizontal_ray_distance_m": 1.9194011064824226,
+      "explored_area_m2": 11,
+      "reward_sum": -0.14100000000004798,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.36573144557589843,
+      "dn_mean": 0.20720612057360005,
+      "mean_action_magnitude": 0.15247057316725063,
+      "trace": "uncalibrated_seed63_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 11.65000000000003,
+      "position_error_m": 1.6475103937669981,
+      "collision_count": 1,
+      "crashed": true,
+      "distance_m": 5.85154445174228,
+      "ascent_m": 0.3012417750065415,
+      "descent_m": 0.15679967398358152,
+      "explored_voxels_1m": 8,
+      "battery_consumption": 0.011767859116636359,
+      "wall_seconds": 1.519226583011914,
+      "realtime_factor": 7.668375560479953,
+      "cpu_seconds": 1.510834999999986,
+      "cpu_percent": 99.44764111517246,
+      "sampled_peak_rss_mib": 127.625,
+      "minimum_ray_distance_m": 0.08994410091942735,
+      "minimum_horizontal_ray_distance_m": 0.1651738092174589,
+      "explored_area_m2": 9,
+      "reward_sum": -1.438044945548765,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3525506906499167,
+      "dn_mean": 0.20711187174136034,
+      "mean_action_magnitude": 0.31263387063024395,
+      "trace": "calibrated_seed63_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "goal_removed",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 13.603714915151645,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 13.061426292847546,
+      "ascent_m": 2.4420643512251186,
+      "descent_m": 1.648396517904734,
+      "explored_voxels_1m": 15,
+      "battery_consumption": 0.1193650536162717,
+      "wall_seconds": 15.518396542000119,
+      "realtime_factor": 7.732757677329522,
+      "cpu_seconds": 15.354593999999992,
+      "cpu_percent": 98.94446219648532,
+      "sampled_peak_rss_mib": 145.625,
+      "minimum_ray_distance_m": 0.7097396577285282,
+      "minimum_horizontal_ray_distance_m": 0.7097396577285282,
+      "explored_area_m2": 11,
+      "reward_sum": 3.3659167693943743,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.26820842679589985,
+      "dn_mean": 0.2055319277383387,
+      "mean_action_magnitude": 0.20416110843403132,
+      "trace": "goal_removed_seed63_route1-5-3-4_clutter.npz"
+    },
+    {
+      "condition": "dn_silenced",
+      "seed": 63,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": true,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [],
+      "completed": false,
+      "duration_s": 119.99999999999532,
+      "position_error_m": 7.073895673530928,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 3.111816900996049e-14,
+      "ascent_m": 0.0,
+      "descent_m": 0.0,
+      "explored_voxels_1m": 2,
+      "battery_consumption": 0.11934187500095561,
+      "wall_seconds": 15.902151332993526,
+      "realtime_factor": 7.546148787492751,
+      "cpu_seconds": 15.73310600000002,
+      "cpu_percent": 98.93696563783308,
+      "sampled_peak_rss_mib": 109.484375,
+      "minimum_ray_distance_m": 1.2,
+      "minimum_horizontal_ray_distance_m": 4.654250984262668,
+      "explored_area_m2": 1,
+      "reward_sum": 2.3999999999998467,
+      "charging_success": false,
+      "charging_task_evaluated": false,
+      "neural_mean": 0.3172171120221416,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.0,
+      "trace": "dn_silenced_seed63_route1-5-3-4_clutter.npz"
+    }
+  ]
+}

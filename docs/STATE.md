@@ -30,13 +30,21 @@ DONE
 - CEC3 driver/target/progress/avoidance replay, CEC1/2compatibility, commandaudit.
 - Numberedwaypoints/target,progress,preset/customroute UI; FPV excludesmarkers.
 - docs/objective_evaluation.md and /learn chapters14/15 clarify scientificclaims.
+- Neuralgoal:31sensorfeatures,6artificialCXelectrodes,unchangedMaleCNSrecurrent
+  graph,1314DN+mean→5intent (6575supervisedridgeweights), NO runtime teacher/A*.
+  Separate GoalConditionedBrain checkpoint; no online rewardlearning inthismode.
+- CEC4 goal6+driver3,activebrainlesion,checkpointSHAaudit,oldreplaycompatibility.
+- /viewer/foundations.html Japanese searchable theoryreference withprimarysources;
+  /learn#neural-goal + docs/neural_goal_experiment.md explain60trials/limitations.
+- agent.md user Token-Efficient Execution Policy added verbatim.
 - SensorLab offline realray assay:3profiles×5scenarios,explicitFOV/range/latency,
   seed42syntheticnoise/dropout; noechoToFnull + perrayvalid masks.
 - Real API smoke passed:speed ACK,DNsilence exactzero,restore,byte-identical replay,
   simulation progresses after client disconnect. See experiments/viewer-api-smoke.json.
 
 CURRENT
-- Automated165tests passed; CEC1/2/3decoder+navigationstatic+glossaryJS passed.
+- Automated194tests passed; later targetedgoal-experiment/telemetry43passed.
+  CEC1/2/3/4decoder+navigationstatic+foundations+glossaryJS passed.
   User owns browservisual QA; assistant did not operate a browser.
 - User requested NO assistant browser操作. User performs visible UI checks;
   automated protocol/API/static/physics tests remain permitted.
@@ -64,6 +72,17 @@ RESULTS / AUTHORITATIVE ARTIFACTS
   Sphereapproachesfront/left/above3/3avoidedvsunprotected3/3contact;
   clear-room fixedtarget approaches only,notadversarialpursuit/crowdedguarantee.
   Live-equivalentseed11routewithsphere enabled40.90s complete0collision.
+- experiments/neural-goal/summary.json:60trials,5conditions×2layouts×3seeds×2orders.
+  Onecalibrationseed1702,development11,evaluation41/52/63,horizon120s.
+  Clearcalibrated6/6complete0collisions;uncalibrated/goalremoved/DNsilenced0/6.
+  Cluttercalibrated1/6completeBUT0/6collisionfreecomplete,mean2.333collisions,
+  2/6crashes;matchedsensor_teacher1/6collisionfreecomplete,mean1.833collisions.
+  Noindependenttrainedreplicates,nographshuffle/RNNadvantageclaim.
+  Includesdecision/outcome/pose/31inputs/64DNactivity/reward/CPU/RAM metrics;
+  checkpointdata/processed/goal_readout.npz,sourcehashesverified.
+- experiments/goal-viewer-api-smoke.json:liveCEC4driver3 actualactivity/motion,
+  DNsilence exactzeroaction→enable resumes,byte-identicalgoal/ratesreplay,
+  simulationtime advances aftersocketdisconnect. Serverrunningneural_goal.
 
 KNOWN LIMITS / NEXT
 - Dimensionless rate model,not spikes/membrane potential/actual firing Hz.
@@ -72,7 +91,8 @@ KNOWN LIMITS / NEXT
 - Eight rays have blind spots;collisions remain in heldout environments.
 - Waypoint/hold baseline uses privileged map/pose/sphere,not camera/ray-only
   perception. Its successes are NOT neural learning or information-matched
-  comparison. MaleCNS target-relative goal input is still unimplemented.
+  comparison. Neural-goal nowhasrelativegoalinputsusingideal simulatorlocalizer;
+  no camera/SLAM or measuredlocalizationnoise. Itsavoidance remainsunsuccessful.
 - Up/down filter and gain changed together;separate ablation is future work.
 - Latest UI visual correctness/clicks require user's manual check by request.
 - Currentbody1kg/.23marm,NOTmicrodronevalidation. HardwareforecastnotBOM.

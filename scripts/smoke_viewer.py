@@ -93,7 +93,7 @@ async def smoke(base_url: str) -> dict:
                     hello = candidate
             neuron_count = int(hello["n"])
             assert neuron_count == 6033
-            assert hello.get("telemetry_version") == 2
+            assert hello.get("telemetry_version") in {2, 3, 4}
             assert len(hello["active_ids"]) == neuron_count
             assert telemetry_frame_bytes(neuron_count, version=2) == 144 + 2 * neuron_count + 4 * 25
             initial_obstacle = np.asarray(
@@ -144,7 +144,7 @@ async def smoke(base_url: str) -> dict:
             obstacle_frame = None
             for _ in range(20):
                 frame, _ = await _next_frame(socket, neuron_count)
-                assert frame.version == 2
+                assert frame.version == hello["telemetry_version"]
                 assert frame.ray_distances is not None and frame.ray_distances.shape == (8,)
                 if not np.allclose(frame.obstacle_position, initial_obstacle):
                     obstacle_frame = frame

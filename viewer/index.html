@@ -16,7 +16,7 @@
         <p class="eyebrow">CROSS-EMBODIMENT CONNECTOME · EXPERIMENT 01</p>
         <h1>Brain Viewer / ブレインビューア</h1>
       </div>
-      <div class="connection"><span id="connection-dot" class="dot offline"></span><span id="connection-label">Connecting / 接続中</span><span id="dataset-label">dataset pending / データセット待機中</span><a class="learn-link" href="/viewer/sensor-lab.html">Sensor lab / センサ実験室</a><a class="learn-link" href="/viewer/learn.html">Learn / 実験を学ぶ</a></div>
+      <div class="connection"><span id="connection-dot" class="dot offline"></span><span id="connection-label">Connecting / 接続中</span><span id="dataset-label">dataset pending / データセット待機中</span><a class="learn-link" href="/viewer/foundations.html">Foundations / 基礎</a><a class="learn-link" href="/viewer/sensor-lab.html">Sensor lab / センサ実験室</a><a class="learn-link" href="/viewer/learn.html">Learn / 実験を学ぶ</a></div>
     </header>
 
     <main>
@@ -82,6 +82,7 @@
           <div class="world-metric-strip"><span>altitude / 高度 <strong id="world-altitude">—</strong></span><span>vertical speed / 垂直速度 <strong id="world-vertical-speed">—</strong></span></div>
           <div class="action-strip" id="action-values"><span>ActionIntent / 行動意図</span><em>awaiting frame / フレーム待機中</em></div>
           <div id="controller-status" class="controller-status">Controller: awaiting telemetry / 制御器：テレメトリ待機中</div>
+          <div id="goal-features" class="action-strip"><span>Goal features / 目標入力</span><em>CEC4 frame awaiting / CEC4待機中</em></div>
           <div id="population-panel" class="population-grid"><span class="muted">Population activity awaits telemetry / 集団活動待機中</span></div>
         </article>
 
@@ -118,12 +119,12 @@
             <button id="silence-off" class="small-button">Enable / 有効化</button>
           </div>
           <div class="navigation-panel live-only">
-            <strong>Engineering navigation baseline / エンジニアリングナビbaseline</strong><span class="route-warning">Schematic waypoint sequence only; planner path may differ / waypoint順の模式線のみ・実際のplanner経路とは異なる場合があります</span>
+            <strong>Goal navigation / 目標ナビゲーション</strong><span class="route-warning">The same route can drive either the engineered baseline or the goal-conditioned neural controller. Lines are schematic only. / 同じrouteを工学baselineまたは目標条件付き神経制御に入力します。線は模式表示です。</span>
             <label>route preset / routeプリセット <select id="navigation-preset"><option value="1,2,3,4,5">1 → 2 → 3 → 4 → 5</option><option value="1,5,3,4">1 → 5 → 3 → 4</option><option value="5,4,2,1">5 → 4 → 2 → 1</option></select></label>
             <label>custom IDs / custom ID <input id="navigation-custom" type="text" placeholder="1,2,3 (max 20)"></label>
-            <button id="navigation-start" class="small-button">Start巡回 / 開始</button><button id="navigation-hold" class="small-button warning">Avoid &amp; hold / 回避待機</button><button id="navigation-malecns" class="small-button">MaleCNS exploration / 神経探索</button>
+            <button id="navigation-start" class="small-button">Engineered巡回 / baseline開始</button><button id="navigation-neural-goal" class="small-button">Neural goal / 神経目標</button><button id="navigation-hold" class="small-button warning">Avoid &amp; hold / 回避待機</button><button id="navigation-malecns" class="small-button">MaleCNS exploration / 神経探索</button>
             <p id="navigation-status" class="muted">No navigation command / ナビコマンドなし</p>
-            <p class="muted">This is privileged geometry baseline, not camera perception or MaleCNS. Waypoint/hold rates of 0 mean the Brain is inactive, not silenced. / 特権的な幾何baselineであり、カメラ知覚やMaleCNSではありません。waypoint/hold時のrate 0はBrain非実行であり、抑制ではありません。</p>
+            <p class="muted">Engineered waypoint/hold uses privileged pose and geometry; its zero rates mean Brain inactive. Neural goal instead feeds egocentric goal features into the real MaleCNS-derived dynamics and has no engineered avoidance fallback. Neither mode is camera perception. / 工学waypoint/holdは特権的な姿勢・幾何を使い、rate 0はBrain非実行を意味します。Neural goalは自己中心目標入力を実MaleCNS由来動力学へ入れ、工学的回避fallbackはありません。どちらもカメラ知覚ではありません。</p>
           </div>
           <p id="command-status" class="muted" aria-live="polite">Live command channel ready when connected / 接続後にライブ操作可能</p>
         </article>

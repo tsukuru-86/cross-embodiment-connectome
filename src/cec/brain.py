@@ -113,16 +113,21 @@ class MaleCNSBrain:
         self.elapsed = 0.0
         self.vertical_tonic_drive = 0.0
 
-    def step(self, sensors: NeuralInput, dt: float) -> ActionIntent:
+    def _external_drive(self, sensors: NeuralInput):
         if sensors.names != FEATURE_NAMES or sensors.values.shape != (len(FEATURE_NAMES),):
             raise ValueError("Sensor feature contract mismatch")
-        if not np.isfinite(sensors.values).all() or not np.isfinite(dt) or dt <= 0:
-            raise ValueError("Neural input and positive dt must be finite")
+        if not np.isfinite(sensors.values).all():
+            raise ValueError("Neural input must be finite")
         x = sensors.values.astype(np.float32, copy=True)
         # Energy state modulates sensory salience inside the CNS model.
         # No position, target bearing or final-action rule is introduced.
         x[23:25] *= .25 + 2.0*x[22]**2
-        external = self.input_map @ x
+        return self.input_map @ x
+
+    def step(self, sensors: NeuralInput, dt: float) -> ActionIntent:
+        if not np.isfinite(dt) or dt <= 0:
+            raise ValueError("positive dt must be finite")
+        external = self._external_drive(sensors)
         count = max(1, int(np.ceil(dt/.01)))
         h = dt/count
         for _ in range(count):

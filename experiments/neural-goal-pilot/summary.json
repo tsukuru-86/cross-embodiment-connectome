@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "created_utc": "2026-09-16T04:54:57.497006+00:00",
+  "source": {
+    "recorded_utc": "2026-09-16T04:54:57Z",
+    "commit": "405625e7fc3e5a7d458209a142031ad4c6b75227",
+    "dirty": true,
+    "source_sha256": {
+      "brain.py": "8d8b5aeacd6922c43ee1a54bc46021606ecdab36911e1fd568a7dae85463390c",
+      "physics.py": "466ebc82e22c99164bc9e38e5ea44f0b1c8adbd675c80f2324e9a70013a73655",
+      "sensors.py": "f6a5200b2693e3a47c8fdb4e120af1be163d5ff6a60c8b092e550aaa35c52c1a",
+      "runner.py": "9e41b2ba843a902b3f1ad88d43915ba85cbc643787ec2d788dc211cce955d3ff",
+      "goal_brain.py": "e6592759b2fc3cb7ed05cc3cbff68df79da3d82cbd99b48992bb8292ed8e0280",
+      "goal_task.py": "b8dda652c876e69f749dfe3a4c0c10f4f29e8fa81db9696cf61c84601d11ec76",
+      "goal_experiment.py": "8f912ec0dd9b0d177ce0e4e63fe736e7a277b6bc2e20b52e3ac8de157d2cf9d7"
+    }
+  },
+  "checkpoint_sha256": "9d110bdbcdd81fa978c10cabe6724ac94a3c3a2bc58a79fedd5da16ec4af4822",
+  "disclosure": "One supervised calibration seed, paired evaluation environments; not independent training replicates or reward learning. All controllers get identical goal/31 sensor channels except explicit ablations. No oracle planner is used by any policy.",
+  "config": {
+    "seeds": [
+      11
+    ],
+    "horizon_s": 120.0,
+    "layouts": [
+      "clear"
+    ],
+    "conditions": [
+      "sensor_teacher",
+      "calibrated"
+    ],
+    "physics_dt": 0.005,
+    "control_dt": 0.05,
+    "flight_profile": "agile"
+  },
+  "trials": [
+    {
+      "condition": "sensor_teacher",
+      "seed": 11,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 71.44999999999808,
+      "position_error_m": 0.3954532369172923,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 42.306998438981694,
+      "ascent_m": 3.310351650828083,
+      "descent_m": 1.8990089148266913,
+      "explored_voxels_1m": 46,
+      "battery_consumption": 0.07108540455332635,
+      "wall_seconds": 2.17275129200425,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.3021747036176335,
+      "trace": "sensor_teacher_seed11_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 11,
+      "route": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "completed": true,
+      "duration_s": 89.44999999999706,
+      "position_error_m": 0.3957727157206165,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 43.578531711816105,
+      "ascent_m": 3.6090558463702425,
+      "descent_m": 2.114505135430097,
+      "explored_voxels_1m": 52,
+      "battery_consumption": 0.08899284169727095,
+      "wall_seconds": 11.45955991698429,
+      "neural_mean": 0.31888723236812166,
+      "dn_mean": 0.20592936579410825,
+      "mean_action_magnitude": 0.27595604771817345,
+      "trace": "calibrated_seed11_route1-2-3-4-5_clear.npz"
+    },
+    {
+      "condition": "sensor_teacher",
+      "seed": 11,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 49.09999999999935,
+      "position_error_m": 0.3959278528810883,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 29.8822485633977,
+      "ascent_m": 2.2446368541489194,
+      "descent_m": 1.8354192205547477,
+      "explored_voxels_1m": 29,
+      "battery_consumption": 0.04885488735794441,
+      "wall_seconds": 1.363471207965631,
+      "neural_mean": 0.0,
+      "dn_mean": 0.0,
+      "mean_action_magnitude": 0.31081978795245074,
+      "trace": "sensor_teacher_seed11_route1-5-3-4_clear.npz"
+    },
+    {
+      "condition": "calibrated",
+      "seed": 11,
+      "route": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "obstacles": false,
+      "waypoints": [
+        {
+          "id": 1,
+          "position": [
+            -5.0,
+            -5.0,
+            1.0
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            -5.0,
+            5.0,
+            2.2
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            5.0,
+            5.0,
+            3.4
+          ]
+        },
+        {
+          "id": 4,
+          "position": [
+            5.0,
+            -5.0,
+            1.5
+          ]
+        },
+        {
+          "id": 5,
+          "position": [
+            0.0,
+            0.0,
+            2.8
+          ]
+        }
+      ],
+      "reached": [
+        1,
+        5,
+        3,
+        4
+      ],
+      "completed": true,
+      "duration_s": 63.899999999998506,
+      "position_error_m": 0.38619681153727764,
+      "collision_count": 0,
+      "crashed": false,
+      "distance_m": 30.786808142151255,
+      "ascent_m": 2.56028879463355,
+      "descent_m": 2.1361320704038054,
+      "explored_voxels_1m": 37,
+      "battery_consumption": 0.06357284339515201,
+      "wall_seconds": 8.15323095896747,
+      "neural_mean": 0.3234410589336416,
+      "dn_mean": 0.20605151512673203,
+      "mean_action_magnitude": 0.2798393110403115,
+      "trace": "calibrated_seed11_route1-5-3-4_clear.npz"
+    }
+  ]
+}

@@ -101,3 +101,20 @@ claiming fair superiority over the distance-only neural controller.
 CEC3 adds driver, target and route progress to the time-aligned binary recording;
 CEC1/2 replay remains supported. Waypoint coordinates are episode metadata,
 route changes are audited commands. Viewer replay cannot drive the live worker.
+
+## Neural goal experiment
+
+The optional `neural_goal` driver has a separate GoalConditionedBrain and
+checkpoint. An external WaypointTask supplies a target; the sensor adapter
+converts ideal-localizer relative error into six sensory channels. Artificial
+CX electrodes feed the same fixed connectome, and individual DN activity feeds
+a supervised calibrated decoder. There is no direct target→action skip, A*,
+teacher execution or engineered avoidance fallback during neural evaluation.
+The `goal_experiment.py` teacher is used only offline for calibration and as an
+explicit sensor-matched evaluation condition. It is not imported by GoalBrain.
+This mode uses no online reward update; legacy exploration remains unchanged.
+
+CEC4 preserves existing packet layout and adds the six actual goal channels,
+with a distinct driver identifier. Dataset anatomy and active-neuron ordering
+stay identical. The viewer supports active-brain lesions, same-clock replay,
+and a locally served foundations reference with primary citations.

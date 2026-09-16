@@ -61,6 +61,29 @@ macOSでは自動的に同梱の `mjpython` を使用します。マウスで視
 学習ページの [14章](http://127.0.0.1:8765/learn#navigation)・[15章](http://127.0.0.1:8765/learn#evaluation)
 でも、仕組みと研究上の意味を初心者向けに説明しています。
 
+### 神経目標制御の実験
+
+`Neural goal / 神経目標` は、目標方向・距離の6入力をCX群へ入れ、
+**実際のMaleCNS活動→DN→ActionIntent**だけで巡回する別モードです。
+A*・教師制御・工学的回避を実行中の行動へ混ぜません。
+
+```bash
+# 1,314 DNの読み出しのみ教師あり校正し、5条件×2環境×3seed×2順序を評価
+./scripts/run_neural_goal.sh --calibrate --jobs 3
+
+# 起動中のViewerを停止してから、新規起動する場合
+./scripts/run_viewer.sh --driver neural_goal --route 1 5 3 4 --seconds 180 --repeat 20
+```
+
+これは報酬から自力で巡回を獲得した学習ではなく、**固定connectome＋教師ありDN読み出し校正**です。
+評価では神経回路自身が行動を出します。シミュレーターによる正確な目標方向の入力を使い、
+カメラ自己位置推定や実機の測位は未実装です。
+[実験方法・限界](docs/neural_goal_experiment.md)／[評価データ](experiments/neural-goal/summary.json)。
+
+MaleCNS・グラフ・神経ダイナミクス・reservoir・学習則・因果介入の基礎は、
+**[基礎リファレンス](http://127.0.0.1:8765/viewer/foundations.html)** にまとめました。
+検索・展開できる用語解説、数式の読み方、一次資料へのリンク付きです。
+
 ### 前方カメラと実機構成の検討
 
 前方カメラを搭載する方針です。初期案は **IMU＋下向きToF/optical flow＋前方低解像度カメラ＋前方8×8 ToF**。
