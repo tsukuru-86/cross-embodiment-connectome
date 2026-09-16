@@ -45,6 +45,7 @@
             <a href="#next"><span>10</span> 次の実験</a>
             <a href="#dictionary"><span>11</span> 用語辞典</a>
             <a href="#sources"><span>12</span> 一次資料</a>
+            <a href="#fly-drone"><span>13</span> ハエ回路とドローン搭載</a>
           </nav>
         </aside>
 
@@ -251,6 +252,61 @@ C  [ 0  2  0 ]</pre></div>
               <li><a href="https://doi.org/10.1093/cercor/bhl152" rel="noreferrer">Izhikevich (2007)</a> — dopamine-modulated STDPとdelayed reward。</li>
               <li><a href="https://pubmed.ncbi.nlm.nih.gov/17968583/" rel="noreferrer">Brunel &amp; van Rossum (2007)</a> — Lapicqueのintegrate-and-fire原典の英訳と解説。</li>
             </ol>
+          </section>
+          <section class="chapter" id="fly-drone">
+            <div class="chapter-heading"><span>13</span><div><p>FLY CIRCUITS · EVIDENCE &amp; PROBE</p><h2>ハエ回路を、小さな検証可能な部品として使う</h2></div></div>
+            <p>全脳を機上で回すことよりも、<strong>視覚特徴 → 選んだ回路 → 下行神経</strong>の各段階が本当に働くかを確かめます。2026-09-16に技術メモを一次資料と照合し、まずLC4/LPLC2からGFへの信号伝達試験を追加しました。既存の飛行controllerは変更していません。</p>
+            <div class="status-banner"><strong>OFFLINE PROBE / 神経回路のみの試験</strong><span>人工入力で実際のrateを計算します。画像のloom検出、spike再現、ドローンの回避成功を示す試験ではありません。ActionIntentは身体へ送っていません。</span></div>
+            <table>
+              <caption>生物学的知見と工学的割当を分ける</caption>
+              <thead><tr><th>部品 / Component</th><th>文献が示すこと</th><th>まだ仮説の部分</th></tr></thead>
+              <tbody>
+                <tr><td>LPLC2</td><td>放射状外向き運動への選択性</td><td>カメラからこの回路への特徴注入</td></tr>
+                <tr><td>LC4 + LPLC2 → GF</td><td>角速度・サイズに関係する逃避経路</td><td>GF activityを安全な回避方向へ変換</td></tr>
+                <tr><td>DNa02</td><td>歩行時の左右活動差と旋回</td><td>quadrotorのyaw/rollへの符号・ゲイン</td></tr>
+                <tr><td>Ventral optic flow / 腹側の視覚流</td><td>昆虫型飛行robotでの高度・速度調節</td><td>hover、低texture、段差での信頼性</td></tr>
+              </tbody>
+            </table>
+            <p>根拠：<a href="https://www.nature.com/articles/nature24626" rel="noreferrer">Klapoetke 2017</a>、<a href="https://www.janelia.org/publication/neural-basis-for-looming-size-and-velocity-encoding-in-the-drosophila-giant-fiber-escape" rel="noreferrer">Ache 2019</a>、<a href="https://elifesciences.org/articles/102230" rel="noreferrer">DNa02歩行研究</a>、<a href="https://doi.org/10.1016/j.cub.2006.12.032" rel="noreferrer">Franceschini 2007</a>。GFのハエ離陸に関する知見は、ドローンへ最大推力を出す指示ではありません。</p>
+            <h3>Actual subset / 現行データの実物を確認する</h3>
+            <p>LC4は126細胞、LPLC2は185細胞、DNp01（GF）は2細胞、DNa02は2細胞あります。LC4→GFは126接続ペア・6,362注釈シナプス、LPLC2→GFは185ペア・4,862シナプス。GFのIDは10001（R）/10010（L）です。</p>
+            <p class="note">T4/T5・HS/VS・LC10のprefixとLLPC1のexact typeは、この選択subsetにはありません。「MaleCNS全体にない」という意味ではありません。似た名前の細胞を代用品として扱っていません。</p>
+            <h3>Paired stimulation / 対応対照付き刺激試験</h3>
+            <p>8条件 × 3強度 = <strong>24条件</strong>。各条件で同じ抑制mask・再帰gain・seedの無刺激対照も実行（計48軌跡）。noise0・学習なし、1秒baseline → 0.4秒刺激 → 0.6秒回復を100Hzで記録します。基礎活動が変わるsilencingを、公平に比較するための設計です。</p>
+            <table>
+              <caption>入力強度0.4・両側刺激：GFの刺激中平均rate差（刺激−同条件の無刺激対照、無次元）</caption>
+              <thead><tr><th>条件 / Condition</th><th>GF R</th><th>GF L</th></tr></thead>
+              <tbody>
+                <tr><td>LC4 only / LC4のみ</td><td>+0.044998</td><td>+0.035158</td></tr>
+                <tr><td>LPLC2 only / LPLC2のみ</td><td>+0.053075</td><td>+0.029257</td></tr>
+                <tr><td>Both / 両方</td><td>+0.089756</td><td>+0.060303</td></tr>
+                <tr><td>Inputs silenced / 両入力を抑制</td><td>0</td><td>0</td></tr>
+                <tr><td>GF silenced / GFを抑制</td><td>0</td><td>0</td></tr>
+                <tr><td>Graph disconnected / 再帰接続なし</td><td>0</td><td>0</td></tr>
+              </tbody>
+            </table>
+            <p><strong>わかったこと：</strong>このrateモデルでは実配線を介してGFへ刺激の影響が届きます。<strong>未確認：</strong>カメラ入力の有用性、生理的な発火、回避能力、connectome固有の優位性。全接続offは信号経路の対照であって、配線shuffleや小型RNNとの性能比較ではありません。</p>
+            <pre><code>./scripts/validate_visual_circuit.sh
+# 再試験では未使用の出力先を指定（既存結果は上書きしない）
+./scripts/validate_visual_circuit.sh --side L --output experiments/visual-circuit-left</code></pre>
+            <p>ローカルの <code>experiments/visual-circuit/summary.json</code> にID・接続数・graph/code SHA256・commit・seed・UTC・結果を保存。各NPZには刺激と対照の実rate時系列があります。詳細な根拠表とロードマップは <code>docs/fly_drone_evidence.md</code> を参照してください。</p>
+            <h3>Reading claims / 数字を読むときの注意</h3>
+            <p><a href="https://arxiv.org/abs/2509.13827" rel="noreferrer">70KB・96.1%の報告</a>は、Colias<strong>地上ロボットの衝突検出</strong>に関するpreprintです。ドローン飛行成功率ではなく、本プロジェクトでも未再現です。<a href="https://arxiv.org/abs/2504.04477" rel="noreferrer">多ターゲットLPLC2</a>の映像評価も、閉ループ飛行の成功と同一視しません。</p>
+            <p><a href="https://pypi.org/project/flybrain/" rel="noreferrer">flybrain</a>は第三者実装です。CPU/RTXの掲載速度をM2へ転用せず、今回は導入していません。neurosightの15MB・45〜50FPSという値も今回の一次資料確認では検証できていません。デモやSNSは仮説の手掛かりとし、実証と分けます。</p>
+            <h3>Next experiment / 次に行う検証</h3>
+            <ol>
+              <li>実MuJoCo camera frameからflow/loomを推定。現FPVはgeometry previewのみで、現行のray距離微分とは別入力です。</li>
+              <li>接近・横切り・離反・自機回転・低texture・複数物体で誤検出と遅延を測る。IMU回転補償や時間積分を個別に比較。</li>
+              <li>同じsensor情報と制御制限で、軽量工学controllerとLC4/LPLC2→GF/DN読出しを比較。silencingと配線shuffleも加える。</li>
+              <li>機上は軽量encoder＋反応回路、全脳は研究companionという構成を性能計測して選ぶ。従来の姿勢制御と安全制約を残す。</li>
+            </ol>
+            <div class="dictionary">
+              <details class="term" id="term-looming" data-terms="looming loom 接近 拡大"><summary>Looming <span>接近による像の拡大</span></summary><p>画像内の模様が外へ広がる現象です。画像の動きだけで物体の実距離が直接わかるわけではありません。自機の運動でも似た変化が生じるため、誤反応の試験が必要です。</p></details>
+              <details class="term" id="term-optic-flow" data-terms="optic flow optical flow 視覚流 OCTAVE"><summary>Optic flow <span>画像上の動き・視覚流</span></summary><p>床模様の流れは概ね ω ≈ Vx/h。速いほど、また低いほど、速く流れます。ただしflowだけでは速度Vxと高さhを別々に一意に決められません。hoverや無地の床では情報が乏しいため、当面IMU＋下向き測距を残します。</p></details>
+              <details class="term" id="term-radial-opponency" data-terms="radial opponency LPLC2 放射 拮抗"><summary>Radial opponency <span>放射方向の拮抗</span></summary><p>外向きの運動を促進し、逆方向などの運動を抑制する計算です。単純な画像差分の大きさより、接近らしい動きの組合せを選びます。生物の回路と工学的近似の一致は別途評価します。</p></details>
+              <details class="term" id="term-shadow" data-terms="shadow mode active 並走 記録 操縦"><summary>Shadow mode <span>操縦せず並走記録するモード</span></summary><p>神経を動かしてログを取っても、身体へ出力しなければ神経が操縦した証拠にはなりません。active mode（実際に行動を出す状態）と明示的に分けます。今回のoffline probeには身体自体がありません。</p></details>
+              <details class="term" id="term-paired-control" data-terms="paired control 対応 対照 刺激"><summary>Paired control <span>条件を揃えた刺激あり・なし比較</span></summary><p>同じ初期状態・seed・細胞抑制・再帰gainで、入力刺激だけ有無を変えます。細胞を止めたことで基礎活動が変わった分を、刺激への応答と誤解しないためです。</p></details>
+            </div>
           </section>
           <nav class="next-nav" aria-label="関連ページ"><a href="/viewer/learn.html">実験全体の学習ガイドへ</a><a href="/">Brain Viewerで確認する →</a></nav>
         </article>

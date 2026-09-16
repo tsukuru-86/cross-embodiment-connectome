@@ -84,6 +84,11 @@ MaleCNS・グラフ・神経ダイナミクス・reservoir・学習則・因果�
 **[基礎リファレンス](http://127.0.0.1:8765/viewer/foundations.html)** にまとめました。
 検索・展開できる用語解説、数式の読み方、一次資料へのリンク付きです。
 
+ハエ由来loom/flow技術メモの[一次資料照合と搭載ロードマップ](docs/fly_drone_evidence.md)を追加しました。
+`./scripts/validate_visual_circuit.sh`でLC4/LPLC2→GFの24条件・対応対照付き神経刺激試験を実行できます。
+これは画像検出器や回避controllerではなく、実配線を使うoffline rate応答試験です。
+[解説ページの追加章](http://127.0.0.1:8765/viewer/foundations.html#fly-drone)にも結果と用語を掲載しています。
+
 ### 前方カメラと実機構成の検討
 
 前方カメラを搭載する方針です。初期案は **IMU＋下向きToF/optical flow＋前方低解像度カメラ＋前方8×8 ToF**。

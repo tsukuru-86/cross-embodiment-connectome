@@ -82,3 +82,19 @@ test("navigation links return to both existing learning surfaces", () => {
   assert.match(html, /href="\/viewer\/learn\.html"/);
   assert.match(html, /href="\/"/);
 });
+
+test("fly circuit chapter matches measured probe and labels its scope", () => {
+  const report = JSON.parse(fs.readFileSync(path.join(root, "experiments/visual-circuit/summary.json"), "utf8"));
+  assert.equal(report.trials.length, 24);
+  for (const condition of ["lc4", "lplc2", "both"]) {
+    const row = report.trials.find((item) => item.condition === condition && item.level === .4);
+    for (const value of row.gf_mean_evoked_during_stimulus) {
+      assert.ok(html.includes(`+${value.toFixed(6)}`), `missing measured response: ${condition}`);
+    }
+  }
+  assert.match(html, /id="fly-drone"/);
+  assert.match(html, /ActionIntentは身体へ送っていません/);
+  assert.match(html, /地上ロボットの衝突検出/);
+  assert.match(html, /T4\/T5[\s\S]*選択subsetにはありません/);
+  assert.match(html, /https:\/\/www.nature.com\/articles\/nature24626/);
+});

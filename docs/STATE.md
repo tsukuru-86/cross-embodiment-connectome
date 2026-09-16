@@ -37,12 +37,21 @@ DONE
 - /viewer/foundations.html Japanese searchable theoryreference withprimarysources;
   /learn#neural-goal + docs/neural_goal_experiment.md explain60trials/limitations.
 - agent.md user Token-Efficient Execution Policy added verbatim.
+- Fly/drone memo checked against primary papers; docs/fly_drone_evidence.md
+  and /viewer/foundations.html#fly-drone distinguish biology, engineering,
+  preprint claims, package uncertainty. No new dependencies/flight overrides.
+- Offline VisualCircuitProbeBrain: exact LC4/LPLC2 electrodes, unchanged rate
+  graph, matched zero-input controls; 8interventions×3amplitudes=24conditions.
+  GF/DNa02 real rate traces, graph/code hashes/IDs/seed/UTC. No images/body.
 - SensorLab offline realray assay:3profiles×5scenarios,explicitFOV/range/latency,
   seed42syntheticnoise/dropout; noechoToFnull + perrayvalid masks.
 - Real API smoke passed:speed ACK,DNsilence exactzero,restore,byte-identical replay,
   simulation progresses after client disconnect. See experiments/viewer-api-smoke.json.
 
 CURRENT
+- Visual-circuit + goalbrain targeted24Python tests passed; foundations8Node
+  tests passed. All24tracefiles/sourcehashes/9zero-response controls verified.
+  Updatedfoundations page HTTP200; browservisual QA remains user-owned.
 - Automated194tests passed; later targetedgoal-experiment/telemetry43passed.
   CEC1/2/3/4decoder+navigationstatic+foundations+glossaryJS passed.
   User owns browservisual QA; assistant did not operate a browser.
@@ -52,6 +61,12 @@ CURRENT
   Display run180s×20independently reset/labelled episodes,not one continuous success.
 
 RESULTS / AUTHORITATIVE ARTIFACTS
+- experiments/visual-circuit/summary.json:24conditions/48trajectories,seed11,
+  noise0,2s each,100Hz,14.48s wall. GF responds to LC4/LPLC2 stimulation;
+  both-input silence/GF silence/graph gain0 yield exactzero evokedGF atall3levels.
+  LC4:126cells→GF126pairs/6362synapses;LPLC2:185→185/4862;GF2,DNa02=2.
+  T4/T5/HS/VS/LC10prefix+LLPC1exact absent from THIS subset,not fullCNS.
+  Artificial current assay only,NOTloomencoding/physiology/flightavoidance.
 - experiments/experiment01-adaptive:current default,3replicate seeds×3heldout
   episodes/control. Fixed collisions .667;plastic .778;heuristic0;random.889.
   No learned avoidance improvement. See docs/results.md;negative results retained.
@@ -97,6 +112,9 @@ KNOWN LIMITS / NEXT
 - Latest UI visual correctness/clicks require user's manual check by request.
 - Currentbody1kg/.23marm,NOTmicrodronevalidation. HardwareforecastnotBOM.
 - Cameraimageperception/flow notimplemented; geometricFPVnotcalibratedimagery.
+- Next visual experiment:real MuJoCo camera frames→loom/flow + IMU rotation
+  controls; matched lightweight-vs-neural closedloop evaluation before anyFC.
+  70KB/96.1% preprint refers Colias groundrobot collisionDETECTION,notdroneflight.
 - Sensorlab modelszonecenterrays,notreflectivity/glass/ambient/rolling-shutterphysics.
 - Next:calibration+more independent seeds+shuffled graph/RNN controls,
   adaptive/gain ablation,then same Brain/ActionIntent on quadruped.

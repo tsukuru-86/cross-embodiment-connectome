@@ -180,6 +180,16 @@ full rates already retained for replay. Log seed/config/commit/UTC timestamp.
 
 ## Files / ownership
 
+Offline visual-circuit probe (`cec.visual_circuit`): NeuralInput.names =
+`("lc4_drive", "lplc2_drive")`, values float[2], finite [0,1], dimensionless
+artificial current, NOT optical flow/Hz. Exact LC4/LPLC2 type + optional L/R
+electrodes only; producer is paired_trial, consumer VisualCircuitProbeBrain.
+Output NPZ: time_s[T] interval-end seconds; inputs[T,2]; ids/types/sides[K];
+control_rates/stimulated_rates[T,K] dimensionless [0,1], K = DNp01 + DNa02.
+No body consumer; returned ActionIntent discarded. Eight interventions × three
+amplitudes, matched mask/gain/seed zero-input controls; no flight driver added.
+Summary records IDs/counts, graph/code SHA256, commit, UTC, config, response.
+
 Root: brain.py, anatomy.py, metadata, protocol architecture/integration.
 Backend agent: telemetry.py, dashboard.py, tests/test_telemetry.py,
 scripts/run_viewer.sh (server+worker), local recordings.
