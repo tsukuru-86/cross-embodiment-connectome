@@ -50,6 +50,29 @@ main { max-width: 1800px; margin: 0 auto; padding: 18px 24px 32px; }
 .camera-button:hover, .camera-button.active { color: var(--cyan); border-color: var(--cyan); }
 .world-metric-strip { display: flex; gap: 18px; padding: 8px 14px; border-top: 1px solid rgba(37,49,73,.55); color: var(--muted); font: 10px var(--mono); }
 .world-metric-strip strong { color: var(--text); font-weight: 500; }
+.interactive-panel { border-top: 1px solid var(--line); background: rgba(11,17,27,.72); }
+.interactive-heading { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 9px 14px 6px; color: var(--text); font-size: 11px; }
+.interactive-heading .muted { padding: 0; font: 9px var(--mono); }
+.interactive-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 5px 14px 3px; }
+.interactive-controls label { display: inline-flex; align-items: center; gap: 5px; }
+.interactive-controls input[type=range] { width: 110px; }
+.interactive-panel > p { padding-left: 14px; padding-right: 14px; }
+.interactive-panel .mono { padding-top: 3px; padding-bottom: 5px; color: var(--amber); font-size: 10px; }
+.sensor-table-wrap { max-height: 190px; overflow: auto; margin: 0 14px 5px; border: 1px solid var(--line); border-radius: 5px; }
+.sensor-table { width: 100%; border-collapse: collapse; font: 10px var(--mono); }
+.sensor-table th, .sensor-table td { padding: 3px 7px; border-bottom: 1px solid rgba(37,49,73,.55); text-align: right; }
+.sensor-table tr:last-child th, .sensor-table tr:last-child td { border-bottom: 0; }
+.sensor-table th:first-child { color: var(--muted); text-align: left; font-weight: 500; }
+.sensor-table td { color: var(--text); }
+.sensor-disclaimer { padding-bottom: 9px !important; font-size: 10px; }
+.fpv-panel { border-top: 1px solid var(--line); background: #080d16; }
+.fpv-host { position: relative; width: 320px; height: 240px; max-width: calc(100% - 28px); margin: 0 14px 7px; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: #05080d; }
+.fpv-host canvas { display: block; width: 100%; height: 100%; }
+.fpv-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; color: var(--muted); font-size: 10px; text-align: center; pointer-events: none; }
+.fpv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 2px 14px 5px; }
+.fpv-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.fpv-controls .muted { padding: 0; }
+.fpv-note { padding-bottom: 10px !important; }
 .dashboard-grid { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(350px, 1.25fr) minmax(320px, 1.1fr); gap: 14px; margin-top: 14px; }
 .panel { min-height: 180px; }
 .inspector-panel { grid-row: span 2; }

@@ -1,0 +1,169 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "controls_restored": {
+    "descending": true,
+    "obstacle": true,
+    "speed": true
+  },
+  "descending_enable_ack": {
+    "command": {
+      "disabled": false,
+      "population": "descending",
+      "type": "silence"
+    },
+    "id": "smoke-db3fcc60676644049b37ad66f6c6c4c4",
+    "timestamp": 36.90000000000004,
+    "type": "ack"
+  },
+  "descending_neurons": 1314,
+  "descending_silence": {
+    "ack": {
+      "command": {
+        "disabled": true,
+        "population": "descending",
+        "type": "silence"
+      },
+      "id": "smoke-b4c09c812bdb46aba2af99f356d2bcba",
+      "timestamp": 36.850000000000044,
+      "type": "ack"
+    },
+    "actions_zero": true,
+    "rates_zero": true,
+    "zero_frame_sequence": 368
+  },
+  "disconnect_independence": {
+    "advanced": true,
+    "after_simulation_time": 37.99999999999998,
+    "alive": true,
+    "before_simulation_time": 36.90000000000004
+  },
+  "finished_utc": "2026-09-16T03:55:37.423583+00:00",
+  "hello": {
+    "episode_index": 1,
+    "graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+    "n": 6033,
+    "recording": "20260916T035459Z_seed12_926000",
+    "seed": 12
+  },
+  "interactive_obstacle": {
+    "ack": {
+      "command": {
+        "position": [
+          -8.0,
+          -8.0,
+          4.0
+        ],
+        "type": "obstacle_target"
+      },
+      "id": "smoke-794773fd43884a30b9ccad731105b55b",
+      "timestamp": 36.60000000000006,
+      "type": "ack"
+    },
+    "frame_sequence": 366,
+    "initial_position": [
+      6.0,
+      0.0,
+      1.2
+    ],
+    "observed_position": [
+      5.871683597564697,
+      -0.073323555290699,
+      1.2256633043289185
+    ],
+    "ray_distances": [
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      5.827492713928223,
+      3.114675521850586,
+      1.8887054920196533,
+      8.0
+    ],
+    "target": [
+      -8.0,
+      -8.0,
+      4.0
+    ]
+  },
+  "live_frames": {
+    "action_changed": true,
+    "activity_changed": true,
+    "sequences": [
+      360,
+      361,
+      362,
+      363,
+      364,
+      365
+    ],
+    "timestamps": [
+      36.10000000000009,
+      36.20000000000008,
+      36.300000000000075,
+      36.40000000000007,
+      36.500000000000064,
+      36.60000000000006
+    ]
+  },
+  "obstacle_restore_ack": {
+    "command": {
+      "position": [
+        6.0,
+        0.0,
+        1.2
+      ],
+      "type": "obstacle_target"
+    },
+    "id": "smoke-b31d3faa209741088d80d90341c5cfa7",
+    "timestamp": 36.70000000000005,
+    "type": "ack"
+  },
+  "passed": true,
+  "recording_replay": {
+    "binary_equal_on_repeat_fetch": true,
+    "frame_bytes": 12310,
+    "frame_index": 349,
+    "frames_in_index": 350,
+    "recording": "20260916T035459Z_seed12_926000",
+    "sequence": 349,
+    "timestamp_equal_to_index": true
+  },
+  "schema": "cec-viewer-api-smoke-v1",
+  "speed_1_25": {
+    "ack": {
+      "command": {
+        "type": "speed",
+        "value": 1.25
+      },
+      "id": "smoke-0468fe9cd7914efea20598b548d73083",
+      "timestamp": 36.75000000000005,
+      "type": "ack"
+    },
+    "observed_in_frame": true
+  },
+  "speed_restore_ack": {
+    "command": {
+      "type": "speed",
+      "value": 1.0
+    },
+    "id": "smoke-6cc005bb27354991b58e1f76f86bf496",
+    "timestamp": 36.80000000000005,
+    "type": "ack"
+  },
+  "started_utc": "2026-09-16T03:55:35.379576+00:00",
+  "status_before_connect": {
+    "alive": true,
+    "battery": 0.9641766596059508,
+    "clients": 2,
+    "collisions": 0,
+    "dropped": 0,
+    "episode_index": 1,
+    "recording": "20260916T035459Z_seed12_926000",
+    "sequence": 359,
+    "server_pid": 90335,
+    "simulation_time": 36.00000000000009,
+    "websocket_dropped": 0,
+    "worker_pid": 90343
+  }
+}

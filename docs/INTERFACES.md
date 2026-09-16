@@ -87,6 +87,32 @@ decision boundaries and logs {timestamp,command}. Replies JSON
 {type:"ack",command,...} after applied; unknown/nonfinite/out-of-range rejected.
 No Python evaluation/file path from clients. Replays disable all live controls.
 
+## CEC2 moving-object extension (backward compatible)
+
+Current dashboard emits magic `CEC2`, hello.telemetry_version=2. Old CEC1
+recordings remain readable. CEC2 keeps all offsets above and appends48bytes
+at base=96+2*N+4*25: obstacle_position float32[3] atbase; actual ray_distances
+float32[8] atbase+12; interactive_enabled uint32(0|1) atbase+44.
+For6033neurons frame size12310bytes. Ray/pose timestamp is post-transition t;
+neural input/activity/action is from decision t-control_dt. UI labels the offset.
+Recordings save the frame version and all actual poses, no command-driven fake replay.
+
+WS {type:"obstacle_target",position:[x,y,z]} sets a kinematic sphere target;
+x/y∈[-9,9]m,z∈[.5,4.5]m,finite numbers only. ACK follows boundary application.
+`DroneEnvironment(interactive_obstacle=False)` defaults OFF for headless studies;
+dashboard opts in. `interactive_obstacle_state` returns enabled,position,target,
+radius. `set_obstacle_target(position)` validates and sets target; MuJoCo physics
+moves the mocap sphere at at most1.5m/s. Brain never receives target or sphere
+coordinates. Actual raycasting/contact use the same collidable sphere.
+
+## Sensor hardware design preview
+
+GET /sensor-lab/scenarios.json is an offline, seeded MuJoCo raycast assay;
+notliveBrain data and not a camera object detector. Front-ToF/6direction/legacy8
+profiles encode explicit FOV/range/rate/latency/noise assumptions, validity and
+sampleage; target-hit IDs are evaluation ground truth only. Browser compares
+coverage, not avoidance success. /viewer/sensor-lab.html is its standalone UI.
+
 ## Isolation / recording
 
 Simulation subprocess owns brain/environment. Nonblocking bounded telemetry

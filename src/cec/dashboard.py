@@ -12,6 +12,7 @@ import multiprocessing as mp
 import os
 from pathlib import Path
 import queue
+import signal
 import subprocess
 import time
 from typing import Any, Mapping
@@ -55,6 +56,7 @@ class SimulationConfig:
     connectome: str = "data/processed/malecns_v1.npz"
     plasticity: bool = False
     full_activity: bool = False
+    interactive_obstacle: bool = True
     recordings_dir: str = "recordings"
     repeat: int = 1
     episode_index: int = 0
@@ -76,6 +78,8 @@ class SimulationConfig:
             raise ValueError("repeat must be a positive integer")
         if not np.isfinite(self.battery) or not 0 <= self.battery <= 1:
             raise ValueError("battery must be in [0, 1]")
+        if not isinstance(self.interactive_obstacle, bool):
+            raise ValueError("interactive_obstacle must be boolean")
 
 
 def _commit() -> str:
@@ -162,6 +166,16 @@ def _queue_event(event_queue, value: Mapping[str, Any]) -> None:
         pass
 
 
+def _interactive_state(environment: DroneEnvironment) -> dict[str, Any]:
+    state = environment.interactive_obstacle_state
+    return {
+        "enabled": bool(state["enabled"]),
+        "position": np.asarray(state["position"], dtype=float).tolist(),
+        "target": np.asarray(state["target"], dtype=float).tolist(),
+        "radius": float(state["radius"]),
+    }
+
+
 def _single_episode_worker(
     config: SimulationConfig,
     telemetry_queue,
@@ -193,6 +207,7 @@ def _single_episode_worker(
             layout=config.layout,
             obstacle_count=config.obstacle_count,
             flight_profile=config.flight_profile,
+            interactive_obstacle=config.interactive_obstacle,
         )
         adapter = DistanceSensorAdapter()
         adapter.reset()
@@ -200,6 +215,7 @@ def _single_episode_worker(
         recording_directory = _recording_directory(config)
         hello = {
             "type": "hello",
+            "telemetry_version": 2,
             "n": int(len(brain.ids)),
             "dt": float(config.control_dt),
             "telemetry_hz": float(config.telemetry_hz),
@@ -210,6 +226,7 @@ def _single_episode_worker(
                 "dock_position": env.dock_position.tolist(),
                 "flight_profile": env.flight_profile,
                 "model_xml": env.model_xml,
+                "interactive_obstacle": _interactive_state(env),
             },
             "recording": recording_directory.name,
             "seed": int(config.seed),
@@ -310,12 +327,16 @@ def _single_episode_worker(
                     "battery": outcome.battery,
                     "beacon_strength": outcome.beacon_strength,
                     "collision": outcome.collision,
+                    "interactive_obstacle_position": _interactive_state(env)["position"],
+                    "interactive_obstacle_target": _interactive_state(env)["target"],
+                    "raw_ray_distances": outcome.distances,
                 }
             )
 
             if elapsed + 1e-9 >= next_telemetry:
                 disabled = np.asarray(brain.disabled_neuron_mask, dtype=bool)
                 rates = np.asarray(brain.rates, dtype=np.float32).copy()
+                interactive = _interactive_state(env)
                 packet = TelemetryFrame(
                     sequence=sequence,
                     timestamp=float(outcome.time),
@@ -331,6 +352,10 @@ def _single_episode_worker(
                     rates=rates,
                     disabled=disabled,
                     sensors=neural_input.values,
+                    version=2,
+                    obstacle_position=interactive["position"],
+                    ray_distances=outcome.distances,
+                    interactive_enabled=interactive["enabled"],
                 ).pack()
                 dropped += put_latest(telemetry_queue, packet)
                 writer.append(packet)
@@ -398,6 +423,11 @@ def simulation_worker(
     """Run one or more independently labelled/reset research episodes."""
 
     config.validate()
+    if mp.current_process().name != "MainProcess":
+        # An explicit operator stop of this worker flushes its recording.
+        # Closing a browser/server never sends either signal to the worker.
+        signal.signal(signal.SIGTERM, lambda *_: stop_event.set())
+        signal.signal(signal.SIGINT, lambda *_: stop_event.set())
     for episode_index in range(config.repeat):
         if stop_event.is_set():
             break
@@ -764,6 +794,9 @@ def create_app(worker, telemetry_queue, status_queue, command_queue, event_queue
         app.router.add_static("/viewer/", viewer, show_index=False)
     if brain.is_dir():
         app.router.add_static("/brain/", brain, show_index=False)
+    sensor_lab = ROOT / "assets/sensor_lab"
+    if sensor_lab.is_dir():
+        app.router.add_static("/sensor-lab/", sensor_lab, show_index=False)
     app.on_startup.append(_startup)
     app.on_cleanup.append(_cleanup)
     return app

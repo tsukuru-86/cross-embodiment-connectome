@@ -25,7 +25,7 @@ from cec.telemetry import (
 )
 
 
-def sample_frame(sequence=3, neuron_count=7):
+def sample_frame(sequence=3, neuron_count=7, version=1):
     return TelemetryFrame(
         sequence=sequence,
         timestamp=12.75,
@@ -41,6 +41,10 @@ def sample_frame(sequence=3, neuron_count=7):
         rates=np.linspace(0.0, 1.0, neuron_count, dtype=np.float32),
         disabled=np.arange(neuron_count) % 2 == 0,
         sensors=np.linspace(-1.0, 1.0, 25, dtype=np.float32),
+        version=version,
+        obstacle_position=np.array([2.0, -3.0, 1.25]) if version == 2 else None,
+        ray_distances=np.linspace(0.25, 8.0, 8) if version == 2 else None,
+        interactive_enabled=version == 2,
     )
 
 
@@ -82,6 +86,31 @@ def test_packet_rejects_wrong_size_magic_and_invalid_rates():
         invalid.pack()
 
 
+def test_cec2_appends_interactive_obstacle_extension_and_auto_detects_version():
+    source = sample_frame(version=2)
+    packet = source.pack()
+    base = telemetry_frame_bytes(7, version=1)
+    assert packet[:4] == b"CEC2"
+    assert len(packet) == telemetry_frame_bytes(7, version=2) == base + 48
+    assert struct.unpack_from("<3f", packet, base) == pytest.approx([2.0, -3.0, 1.25])
+    assert struct.unpack_from("<8f", packet, base + 12) == pytest.approx(
+        np.linspace(0.25, 8.0, 8)
+    )
+    assert struct.unpack_from("<I", packet, base + 44)[0] == 1
+
+    restored = TelemetryFrame.unpack(packet, 7)
+    assert restored.version == 2
+    assert restored.obstacle_position == pytest.approx(source.obstacle_position)
+    assert restored.ray_distances == pytest.approx(source.ray_distances)
+    assert restored.interactive_enabled is True
+
+    legacy = TelemetryFrame.unpack(sample_frame(version=1).pack(), 7)
+    assert legacy.version == 1
+    assert legacy.obstacle_position is None
+    assert legacy.ray_distances is None
+    assert legacy.interactive_enabled is False
+
+
 def test_latest_queue_never_stalls_when_consumer_disconnects():
     output = queue.Queue(maxsize=2)
     started = time.perf_counter()
@@ -103,6 +132,12 @@ def test_latest_queue_never_stalls_when_consumer_disconnects():
         {"type": "silence", "indices": [0], "population": "visual", "disabled": True},
         {"type": "silence", "indices": [10], "disabled": True},
         {"type": "silence", "population": "motor", "disabled": True},
+        {"type": "obstacle_target", "position": [0, 1]},
+        {"type": "obstacle_target", "position": [0, 1, True]},
+        {"type": "obstacle_target", "position": [float("nan"), 1, 2]},
+        {"type": "obstacle_target", "position": [9.01, 0, 2]},
+        {"type": "obstacle_target", "position": [0, -9.01, 2]},
+        {"type": "obstacle_target", "position": [0, 0, 4.51]},
     ],
 )
 def test_command_validation_rejects_unsafe_values(payload):
@@ -126,6 +161,12 @@ def test_command_validation_normalizes_and_applies_at_boundary():
     class Environment:
         adapter = Adapter()
 
+        def __init__(self):
+            self.obstacle_targets = []
+
+        def set_obstacle_target(self, position):
+            self.obstacle_targets.append(list(position))
+
     brain, environment = Brain(), Environment()
     command = validate_command(
         {"type": "silence", "indices": [2, 1, 2], "disabled": True}, 3
@@ -135,6 +176,21 @@ def test_command_validation_normalizes_and_applies_at_boundary():
     assert brain.calls == [([1, 2], True)]
     apply_command(brain, environment, validate_command({"type": "speed", "value": 0.5}, 3))
     assert environment.adapter.speed_multiplier == 0.5
+    obstacle = validate_command({"type": "obstacle_target", "position": [-9, 2.5, 4.5]}, 3)
+    assert obstacle == {"type": "obstacle_target", "position": [-9.0, 2.5, 4.5]}
+    apply_command(brain, environment, obstacle)
+    assert environment.obstacle_targets == [[-9.0, 2.5, 4.5]]
+
+
+def test_recording_writer_selects_cec2_size_from_hello(tmp_path):
+    directory = tmp_path / "recording_cec2"
+    hello = {"type": "hello", "n": 7, "telemetry_version": 2, "scene": {}}
+    packet = sample_frame(version=2).pack()
+    with RecordingWriter(directory, hello, neuron_count=7, flush_every=1) as writer:
+        writer.append(packet)
+    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    assert index["frame_bytes"] == telemetry_frame_bytes(7, version=2)
+    assert read_recording_frame(directory, 0) == packet
 
 
 def test_recording_index_and_binary_frame_replay_are_exact(tmp_path):
@@ -205,7 +261,7 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
     project_root = Path(__file__).resolve().parents[1]
     config = SimulationConfig(
         seed=91,
-        seconds=0.8,
+        seconds=1.5,
         control_dt=0.05,
         telemetry_hz=10.0,
         realtime_factor=1.0,
@@ -245,7 +301,36 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
             async with session.ws_connect(f"http://127.0.0.1:{port}/ws") as socket:
                 hello = await socket.receive_json(timeout=3.0)
                 assert hello["type"] == "hello"
+                assert hello["telemetry_version"] == 2
                 assert len(hello["active_ids"]) == hello["n"]
+                initial_obstacle = np.asarray(
+                    hello["scene"]["interactive_obstacle"]["position"], dtype=float
+                )
+                target = [
+                    -8.0 if initial_obstacle[0] >= 0 else 8.0,
+                    -8.0 if initial_obstacle[1] >= 0 else 8.0,
+                    4.0 if initial_obstacle[2] < 2.5 else 0.6,
+                ]
+                await socket.send_json(
+                    {"type": "obstacle_target", "position": target, "id": "move-obstacle"}
+                )
+                move_acknowledged = False
+                obstacle_moved = False
+                for _ in range(30):
+                    message = await socket.receive(timeout=2.0)
+                    if message.type.name == "TEXT":
+                        payload = json.loads(message.data)
+                        if payload.get("type") == "ack" and payload.get("id") == "move-obstacle":
+                            move_acknowledged = True
+                    elif message.type.name == "BINARY" and move_acknowledged:
+                        telemetry = TelemetryFrame.unpack(message.data, hello["n"])
+                        assert telemetry.version == 2
+                        assert telemetry.interactive_enabled
+                        if not np.allclose(telemetry.obstacle_position, initial_obstacle):
+                            obstacle_moved = True
+                            break
+                assert move_acknowledged
+                assert obstacle_moved
                 await socket.send_json(
                     {"type": "silence", "indices": [0], "disabled": True, "id": "lesion-0"}
                 )
@@ -278,4 +363,7 @@ def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
     assert index["initial_model_xml"].startswith("\n<mujoco")
     assert index["final_model_xml"] == index["initial_model_xml"]
     with np.load(indexes[0].parent / "trace.npz", allow_pickle=False) as trace:
-        assert trace["decision_time"].shape == (16,)
+        assert trace["decision_time"].shape == (30,)
+        assert trace["interactive_obstacle_position"].shape == (30, 3)
+        assert trace["interactive_obstacle_target"].shape == (30, 3)
+        assert trace["raw_ray_distances"].shape == (30, 8)

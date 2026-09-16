@@ -1,0 +1,134 @@
+{
+  "provenance": {
+    "recorded_utc": "2026-09-16T03:47:32Z",
+    "commit": "9ab1b203fcfe55cb4b47f12083289e39591c4f7d",
+    "dirty": true,
+    "source_sha256": {
+      "brain.py": "1588d32ccac2d83ffee582c8b1c49a86824ed6abf95d391442f88b00fe175808",
+      "physics.py": "466ebc82e22c99164bc9e38e5ea44f0b1c8adbd675c80f2324e9a70013a73655",
+      "sensors.py": "f6a5200b2693e3a47c8fdb4e120af1be163d5ff6a60c8b092e550aaa35c52c1a",
+      "runner.py": "9e41b2ba843a902b3f1ad88d43915ba85cbc643787ec2d788dc211cce955d3ff"
+    }
+  },
+  "assay": "Body held by zero intent; real moving MuJoCo sphere/raycast; offline paired neural responses",
+  "interpretation": "Activity/output sensitivity does not prove learned or directed avoidance",
+  "sphere_radius_m": 0.45,
+  "target": [
+    0.9,
+    0.0,
+    1.2
+  ],
+  "speed_limit_m_s": 1.5,
+  "front_distance_start_m": 5.549999999999999,
+  "front_distance_end_m": 0.4500000000000007,
+  "peak_front_looming": 1.0,
+  "causal_probes": [
+    {
+      "seed": 11,
+      "max_action_delta_norm": 0.12915815116497142,
+      "max_dn_delta_norm": 0.3883327841758728,
+      "visual_lesion_max_action_delta": 0.0,
+      "looming_ablation_max_action_delta": 0.02884034812450409
+    },
+    {
+      "seed": 22,
+      "max_action_delta_norm": 0.12838771584103661,
+      "max_dn_delta_norm": 0.4009861350059509,
+      "visual_lesion_max_action_delta": 0.0,
+      "looming_ablation_max_action_delta": 0.035111136734485626
+    },
+    {
+      "seed": 33,
+      "max_action_delta_norm": 0.13286086801375976,
+      "max_dn_delta_norm": 0.4014485478401184,
+      "visual_lesion_max_action_delta": 0.0,
+      "looming_ablation_max_action_delta": 0.03261852636933327
+    }
+  ],
+  "free_flight": [
+    {
+      "seed": 11,
+      "moving": false,
+      "time": 7.99999999999998,
+      "collision_events": 0,
+      "crashed": false,
+      "minimum_centre_to_sphere_surface_m": 4.016696452090116,
+      "distance_travelled_m": 2.1937837070397523,
+      "final_position": [
+        1.5845121407582756,
+        0.6552735559334991,
+        1.3595641779900052
+      ]
+    },
+    {
+      "seed": 11,
+      "moving": true,
+      "time": 7.99999999999998,
+      "collision_events": 1,
+      "crashed": false,
+      "minimum_centre_to_sphere_surface_m": 0.18903844302184253,
+      "distance_travelled_m": 3.3657332592446108,
+      "final_position": [
+        0.931118267638637,
+        0.7186096169538473,
+        1.5523569623678335
+      ]
+    },
+    {
+      "seed": 22,
+      "moving": false,
+      "time": 7.99999999999998,
+      "collision_events": 0,
+      "crashed": false,
+      "minimum_centre_to_sphere_surface_m": 3.8955258926708183,
+      "distance_travelled_m": 2.435372478806475,
+      "final_position": [
+        1.849677550965256,
+        1.2712057604895874,
+        1.4060455469279716
+      ]
+    },
+    {
+      "seed": 22,
+      "moving": true,
+      "time": 7.99999999999998,
+      "collision_events": 1,
+      "crashed": false,
+      "minimum_centre_to_sphere_surface_m": 0.21058097353107968,
+      "distance_travelled_m": 2.650724643436356,
+      "final_position": [
+        1.3469988299185918,
+        1.4897496517407225,
+        1.4867448726965795
+      ]
+    },
+    {
+      "seed": 33,
+      "moving": false,
+      "time": 7.99999999999998,
+      "collision_events": 0,
+      "crashed": false,
+      "minimum_centre_to_sphere_surface_m": 4.604505043002126,
+      "distance_travelled_m": 3.2442518266084535,
+      "final_position": [
+        0.9346441462323138,
+        1.9281473739768151,
+        1.6409133002107659
+      ]
+    },
+    {
+      "seed": 33,
+      "moving": true,
+      "time": 7.99999999999998,
+      "collision_events": 0,
+      "crashed": false,
+      "minimum_centre_to_sphere_surface_m": 0.4739415734847779,
+      "distance_travelled_m": 3.2166090859570344,
+      "final_position": [
+        0.8884673029353563,
+        1.9432814701129026,
+        1.6554500700901595
+      ]
+    }
+  ]
+}

@@ -15,17 +15,22 @@ import numpy as np
 
 
 MAGIC = b"CEC1"
+MAGIC_V2 = b"CEC2"
 SCHEMA_VERSION = 1
 HEADER_BYTES = 96
 SENSOR_COUNT = 25
+CEC2_EXTENSION_BYTES = 48
 POPULATIONS = frozenset({"navigation", "visual", "intermediate", "descending"})
 MAX_CONNECTION_EDGES = 2000
 
 
-def telemetry_frame_bytes(neuron_count: int) -> int:
+def telemetry_frame_bytes(neuron_count: int, version: int = 1) -> int:
     if isinstance(neuron_count, bool) or int(neuron_count) != neuron_count or neuron_count < 0:
         raise ValueError("neuron_count must be a non-negative integer")
-    return HEADER_BYTES + 2 * int(neuron_count) + 4 * SENSOR_COUNT
+    if isinstance(version, bool) or version not in {1, 2}:
+        raise ValueError("telemetry version must be 1 or 2")
+    base = HEADER_BYTES + 2 * int(neuron_count) + 4 * SENSOR_COUNT
+    return base + (CEC2_EXTENSION_BYTES if version == 2 else 0)
 
 
 def _vector(value: Any, length: int, name: str, dtype=np.float32) -> np.ndarray:
@@ -51,6 +56,10 @@ class TelemetryFrame:
     rates: np.ndarray
     disabled: np.ndarray
     sensors: np.ndarray
+    version: int = 1
+    obstacle_position: np.ndarray | None = None
+    ray_distances: np.ndarray | None = None
+    interactive_enabled: bool = False
 
     @property
     def neuron_count(self) -> int:
@@ -78,8 +87,10 @@ class TelemetryFrame:
         if not np.all((rates >= 0.0) & (rates <= 1.0)):
             raise ValueError("rates must be in [0, 1]")
 
-        result = bytearray(telemetry_frame_bytes(len(rates)))
-        struct.pack_into("<4sI", result, 0, MAGIC, int(self.sequence))
+        if self.version not in {1, 2}:
+            raise ValueError("telemetry version must be 1 or 2")
+        result = bytearray(telemetry_frame_bytes(len(rates), self.version))
+        struct.pack_into("<4sI", result, 0, MAGIC_V2 if self.version == 2 else MAGIC, int(self.sequence))
         struct.pack_into("<d", result, 8, float(self.timestamp))
         struct.pack_into("<3f", result, 16, *position)
         struct.pack_into("<4f", result, 28, *orientation)
@@ -93,18 +104,34 @@ class TelemetryFrame:
         n = len(rates)
         result[96 : 96 + n] = rate_bytes.tobytes()
         result[96 + n : 96 + 2 * n] = disabled_bytes.tobytes()
-        result[96 + 2 * n :] = sensors.astype("<f4", copy=False).tobytes()
+        base = telemetry_frame_bytes(n, 1)
+        result[96 + 2 * n : base] = sensors.astype("<f4", copy=False).tobytes()
+        if self.version == 2:
+            obstacle_position = _vector(self.obstacle_position, 3, "obstacle_position")
+            ray_distances = _vector(self.ray_distances, 8, "ray_distances")
+            if not isinstance(self.interactive_enabled, (bool, np.bool_)):
+                raise ValueError("interactive_enabled must be boolean")
+            struct.pack_into("<3f", result, base, *obstacle_position)
+            struct.pack_into("<8f", result, base + 12, *ray_distances)
+            struct.pack_into("<I", result, base + 44, int(self.interactive_enabled))
         return bytes(result)
 
     @classmethod
     def unpack(cls, packet: bytes | bytearray | memoryview, neuron_count: int) -> "TelemetryFrame":
-        expected = telemetry_frame_bytes(neuron_count)
         view = memoryview(packet)
+        if len(view) < 4:
+            raise ValueError("telemetry packet is too short")
+        magic = bytes(view[:4])
+        if magic == MAGIC:
+            version = 1
+        elif magic == MAGIC_V2:
+            version = 2
+        else:
+            raise ValueError("invalid telemetry magic")
+        expected = telemetry_frame_bytes(neuron_count, version)
         if len(view) != expected:
             raise ValueError(f"telemetry packet is {len(view)} bytes, expected {expected}")
         magic, sequence = struct.unpack_from("<4sI", view, 0)
-        if magic != MAGIC:
-            raise ValueError("invalid telemetry magic")
         timestamp = struct.unpack_from("<d", view, 8)[0]
         position = np.array(struct.unpack_from("<3f", view, 16), dtype=np.float32)
         orientation = np.array(struct.unpack_from("<4f", view, 28), dtype=np.float32)
@@ -116,7 +143,17 @@ class TelemetryFrame:
         n = int(neuron_count)
         rate_bytes = np.frombuffer(view[96 : 96 + n], dtype=np.uint8).copy()
         disabled = np.frombuffer(view[96 + n : 96 + 2 * n], dtype=np.uint8).astype(bool)
-        sensors = np.frombuffer(view[96 + 2 * n :], dtype="<f4").astype(np.float32, copy=True)
+        base = telemetry_frame_bytes(n, 1)
+        sensors = np.frombuffer(view[96 + 2 * n : base], dtype="<f4").astype(np.float32, copy=True)
+        obstacle_position = ray_distances = None
+        interactive_enabled = False
+        if version == 2:
+            obstacle_position = np.array(struct.unpack_from("<3f", view, base), dtype=np.float32)
+            ray_distances = np.array(struct.unpack_from("<8f", view, base + 12), dtype=np.float32)
+            enabled = struct.unpack_from("<I", view, base + 44)[0]
+            if enabled not in {0, 1}:
+                raise ValueError("invalid interactive obstacle enabled flag")
+            interactive_enabled = bool(enabled)
         return cls(
             sequence=sequence,
             timestamp=timestamp,
@@ -132,6 +169,10 @@ class TelemetryFrame:
             rates=rate_bytes.astype(np.float32) / 255.0,
             disabled=disabled,
             sensors=sensors,
+            version=version,
+            obstacle_position=obstacle_position,
+            ray_distances=ray_distances,
+            interactive_enabled=interactive_enabled,
         )
 
 
@@ -169,6 +210,20 @@ def validate_command(payload: Any, neuron_count: int) -> dict[str, Any]:
         if not math.isfinite(value) or not 0.25 <= value <= 1.5:
             raise ValueError("speed value must be finite and in [0.25, 1.5]")
         return {"type": "speed", "value": value}
+    if command_type == "obstacle_target":
+        position = payload.get("position")
+        if not isinstance(position, list) or len(position) != 3:
+            raise ValueError("obstacle target position must be a JSON array of length 3")
+        normalized = []
+        bounds = ((-9.0, 9.0), (-9.0, 9.0), (0.5, 4.5))
+        for value, (lower, upper) in zip(position, bounds):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError("obstacle target coordinates must be numeric")
+            value = float(value)
+            if not math.isfinite(value) or not lower <= value <= upper:
+                raise ValueError("obstacle target position is outside arena bounds")
+            normalized.append(value)
+        return {"type": "obstacle_target", "position": normalized}
     if command_type == "silence":
         disabled = payload.get("disabled")
         if not isinstance(disabled, bool):
@@ -199,6 +254,8 @@ def apply_command(brain, environment, command: Mapping[str, Any]) -> dict[str, A
 
     if command["type"] == "speed":
         environment.adapter.speed_multiplier = float(command["value"])
+    elif command["type"] == "obstacle_target":
+        environment.set_obstacle_target(command["position"])
     elif "population" in command:
         indices = np.flatnonzero(np.asarray(brain.groups) == command["population"])
         brain.set_disabled(indices, bool(command["disabled"]))
@@ -225,7 +282,8 @@ class RecordingWriter:
         self.recording_id = self.directory.name
         self.hello = json.loads(json.dumps(dict(hello)))
         self.neuron_count = int(neuron_count)
-        self.frame_bytes = telemetry_frame_bytes(self.neuron_count)
+        self.telemetry_version = int(self.hello.get("telemetry_version", 1))
+        self.frame_bytes = telemetry_frame_bytes(self.neuron_count, self.telemetry_version)
         self.full_activity = bool(full_activity)
         if self.full_activity:
             self.selected_indices = np.arange(self.neuron_count, dtype=np.int32)
@@ -351,6 +409,8 @@ def make_recording_id(seed: int) -> str:
 __all__ = [
     "HEADER_BYTES",
     "MAGIC",
+    "MAGIC_V2",
+    "CEC2_EXTENSION_BYTES",
     "MAX_CONNECTION_EDGES",
     "POPULATIONS",
     "RecordingWriter",

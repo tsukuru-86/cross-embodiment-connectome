@@ -2,6 +2,10 @@
 
 Web版は `/viewer/learn.html`、ライブダッシュボードは `/` で開く。
 
+追加解説: [障害物の検知・反応・回避とマウス操作](obstacle_sensing.md)。
+カメラではなく8方向・最大8m・20Hzの仮想測距を使い、近さと接近指標をBrainへ入力する。
+動かせる球は実際のMuJoCo測距・接触対象で、マウス位置はBrainへ渡さない。
+
 > Can an evolved biological connectome learn to inhabit and control an
 > artificial body that it never evolved to possess?
 
@@ -162,6 +166,31 @@ Visual silenceで挙動が変わることは現在の経路への因果的関与
 - **ActionIntent**: body-independentを目指す5次元の行動意図。
 - **Plasticity**: 現在は5×33 DN-to-intent readoutのみのreward-modulated更新。
 - **Replay**: 保存済みtelemetryの再生。live simulationを変更しない。
+
+Web版にはIMU、gyro、accelerometer、ToF、FOV、optical flow、latency、Hz、resolution、
+monocular/stereo、occlusion、ground truth、sensor fusion、connectome、rate、DN、readout、
+plasticity、TTC、dropout、ego rotation、ActionIntentの検索可能な初心者用語集がある。
+各項目は例、単位、よくある誤解、このprojectでの意味を分けて説明する。
+
+## 12. 実機センサーへの移行
+
+推奨する最初の屋内構成は、flight-controller IMU、down ToF、down optical flow、front
+low-resolution monocular camera、front 8×8 multizone ToFである。cameraは記録と将来の
+wide-field/appearance入力に含めるが、現行Brainは画像を入力していない。幾何previewも
+画像認識の検証ではない。
+
+front-onlyでは、back/lateral/upも出せる現Brainの全運動を監視できない。rear / side / up
+sensingを足すか、未観測方向へのmotion constraintを検証する。欠測をclearと扱わず、
+`valid`、`quality`、`timestamp`、`age`をSensor Adapterより前で保持する。
+
+Brain Coreは現在Macで動作し、小型MCUでの性能を未測定である。初期実機はonboard flight
+controllerが高速安定化とfailsafeを担当し、Mac Brainをoffboard接続する。全onboard化は
+CPU/RAM/latency/power profile後の課題とする。
+
+現MuJoCo bodyは1kg、arm 0.23mで、20–50g級microdroneの実現性を検証していない。
+mass、inertia、thrust、payload、powerを実機ごとに再計算する。具体的候補、一次資料、
+rolling-shutter camera、ToF環境光、停止距離、AI-deck tooling注意は
+[hardware_sensors.md](hardware_sensors.md)を参照する。
 
 ## Sources
 

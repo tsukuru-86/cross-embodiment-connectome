@@ -18,11 +18,18 @@ DONE
 - 20Hz decision recording+10Hz binary replay,exact MJCF,hashes/config/seeds.
 - Bilingual dashboard,solid floor,height ruler/projection,side/top/ISO views.
 - /learn educational Japanese-first whitepaper,printable,glossary/limitations.
+- Expanded glossary23 searchable/detail terms + official-source hardware proposal.
+- User chose frontcamera: IMU/downToF/flow+frontcamera+front8x8ToF proposed.
+  CameraFPV is Three.js geometry/FOV preview ONLY,notcameraBraininput.
+- Optional actualMuJoCo moving sphere .45m,mouseXY/height,target speedlimit1.5m/s.
+  CEC2 appends exactspherepose/8rawrays; oldCEC1 replay retained.
+- SensorLab offline realray assay:3profiles×5scenarios,explicitFOV/range/latency,
+  seed42syntheticnoise/dropout; noechoToFnull + perrayvalid masks.
 - Real API smoke passed:speed ACK,DNsilence exactzero,restore,byte-identical replay,
   simulation progresses after client disconnect. See experiments/viewer-api-smoke.json.
 
 CURRENT
-- Automated suite98passed;JS protocol decoder passed;API smoke passed.
+- Automated147tests passed,CEC1/CEC2decoder+glossaryJS passed;user owns browservisual QA.
 - User requested NO assistant browser操作. User performs visible UI checks;
   automated protocol/API/static/physics tests remain permitted.
 - Viewer server127.0.0.1:8765; /learn educational page.
@@ -37,6 +44,10 @@ RESULTS / AUTHORITATIVE ARTIFACTS
 - experiments/benchmark-adaptive:60s in7.94s (~7.56x),worker peak106MiB.
 - experiments/experiment01 and experiments/lesion are LEGACY readout history.
 - experiments/comparison is older sparse-scene development;do not cite as current.
+- experiments/moving-obstacle:real sphere5.55→.45m raydistance,3seeds neuralresponse;
+  visualsilence response difference0. Freeflight2/3approach trials touched sphere.
+  Reactive input path confirmed,successful moving-object avoidanceNOTachieved.
+- experiments/viewer-api-smoke-cec2.json:liveCEC2 obstacleACK/motion/rays/replay passed.
 
 KNOWN LIMITS / NEXT
 - Dimensionless rate model,not spikes/membrane potential/actual firing Hz.
@@ -45,6 +56,9 @@ KNOWN LIMITS / NEXT
 - Eight rays have blind spots;collisions remain in heldout environments.
 - Up/down filter and gain changed together;separate ablation is future work.
 - Latest UI visual correctness/clicks require user's manual check by request.
+- Currentbody1kg/.23marm,NOTmicrodronevalidation. HardwareforecastnotBOM.
+- Cameraimageperception/flow notimplemented; geometricFPVnotcalibratedimagery.
+- Sensorlab modelszonecenterrays,notreflectivity/glass/ambient/rolling-shutterphysics.
 - Next:calibration+more independent seeds+shuffled graph/RNN controls,
   adaptive/gain ablation,then same Brain/ActionIntent on quadruped.
 

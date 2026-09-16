@@ -64,7 +64,7 @@ async def smoke(base_url: str) -> dict:
     ws_url = ("ws://" + base_url[7:] if base_url.startswith("http://") else base_url) + "/ws"
     started = datetime.now(timezone.utc).isoformat()
     socket = None
-    restored: dict[str, bool] = {"speed": False, "descending": False}
+    restored: dict[str, bool] = {"speed": False, "descending": False, "obstacle": False}
     results: dict = {"schema": "cec-viewer-api-smoke-v1", "started_utc": started, "base_url": base_url}
 
     timeout = __import__("aiohttp").ClientTimeout(total=20.0)
@@ -93,8 +93,12 @@ async def smoke(base_url: str) -> dict:
                     hello = candidate
             neuron_count = int(hello["n"])
             assert neuron_count == 6033
+            assert hello.get("telemetry_version") == 2
             assert len(hello["active_ids"]) == neuron_count
-            assert telemetry_frame_bytes(neuron_count) == 96 + 2 * neuron_count + 4 * 25
+            assert telemetry_frame_bytes(neuron_count, version=2) == 144 + 2 * neuron_count + 4 * 25
+            initial_obstacle = np.asarray(
+                hello["scene"]["interactive_obstacle"]["position"], dtype=float
+            )
             results["hello"] = {
                 "n": neuron_count,
                 "recording": hello["recording"],
@@ -126,6 +130,42 @@ async def smoke(base_url: str) -> dict:
                 "activity_changed": activity_changed,
                 "action_changed": action_changed,
             }
+
+            obstacle_target = [
+                -8.0 if initial_obstacle[0] >= 0 else 8.0,
+                -8.0 if initial_obstacle[1] >= 0 else 8.0,
+                4.0 if initial_obstacle[2] < 2.5 else 0.6,
+            ]
+            obstacle_ack = await _command(
+                socket,
+                neuron_count,
+                {"type": "obstacle_target", "position": obstacle_target},
+            )
+            obstacle_frame = None
+            for _ in range(20):
+                frame, _ = await _next_frame(socket, neuron_count)
+                assert frame.version == 2
+                assert frame.ray_distances is not None and frame.ray_distances.shape == (8,)
+                if not np.allclose(frame.obstacle_position, initial_obstacle):
+                    obstacle_frame = frame
+                    break
+            assert obstacle_frame is not None, "interactive obstacle did not move"
+            results["interactive_obstacle"] = {
+                "ack": obstacle_ack,
+                "initial_position": initial_obstacle.tolist(),
+                "target": obstacle_target,
+                "observed_position": obstacle_frame.obstacle_position.tolist(),
+                "frame_sequence": obstacle_frame.sequence,
+                "ray_distances": obstacle_frame.ray_distances.tolist(),
+            }
+
+            obstacle_restore_ack = await _command(
+                socket,
+                neuron_count,
+                {"type": "obstacle_target", "position": initial_obstacle.tolist()},
+            )
+            restored["obstacle"] = True
+            results["obstacle_restore_ack"] = obstacle_restore_ack
 
             speed_ack = await _command(socket, neuron_count, {"type": "speed", "value": 1.25})
             speed_observed = False
@@ -207,6 +247,17 @@ async def smoke(base_url: str) -> dict:
             # other. Commands are idempotent and remain safe if the test failed
             # before applying the corresponding intervention.
             if socket is not None and not socket.closed and neuron_count:
+                if not restored["obstacle"] and hello is not None:
+                    try:
+                        initial = hello["scene"]["interactive_obstacle"]["position"]
+                        await _command(
+                            socket,
+                            neuron_count,
+                            {"type": "obstacle_target", "position": initial},
+                        )
+                        restored["obstacle"] = True
+                    except Exception as error:
+                        results["obstacle_restore_error"] = repr(error)
                 if not restored["descending"]:
                     try:
                         await _command(

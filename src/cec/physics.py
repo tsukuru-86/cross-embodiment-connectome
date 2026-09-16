@@ -220,6 +220,9 @@ class DroneEnvironment:
     room_size = (20.0, 20.0, 5.0)
     ray_range = 8.0
     collision_separation_debounce = 0.25
+    interactive_obstacle_radius = 0.45
+    interactive_obstacle_speed = 1.5
+    interactive_obstacle_initial = np.array([6.0, 0.0, 1.2])
     start_position = np.array([0.0, 0.0, 1.2])
     dock_position = np.array([-7.2, -7.2, 0.035])
 
@@ -232,6 +235,7 @@ class DroneEnvironment:
         layout: str = "mixed",
         obstacle_count: int = 24,
         flight_profile: str = "standard",
+        interactive_obstacle: bool = False,
     ) -> None:
         if physics_dt <= 0 or not np.isfinite(physics_dt):
             raise ValueError("physics_dt must be finite and positive")
@@ -248,6 +252,12 @@ class DroneEnvironment:
         self.layout = str(layout)
         self.obstacle_count = int(obstacle_count)
         self.flight_profile = str(flight_profile)
+        self.interactive_obstacle = bool(interactive_obstacle)
+        self._interactive_obstacle_target = (
+            self.interactive_obstacle_initial.astype(float, copy=True)
+            if self.interactive_obstacle else np.zeros(3, dtype=float)
+        )
+        self._interactive_mocap_id = -1
         self._initial_battery = float(battery)
         self._seed = int(seed)
         self._rng = np.random.default_rng(self._seed)
@@ -287,6 +297,42 @@ class DroneEnvironment:
     @property
     def velocity(self) -> np.ndarray:
         return self.data.qvel[:3].copy()
+
+    @property
+    def interactive_obstacle_state(self) -> dict[str, object]:
+        if not self.interactive_obstacle:
+            return {
+                "enabled": False,
+                "position": [0.0, 0.0, 0.0],
+                "target": [0.0, 0.0, 0.0],
+                "radius": self.interactive_obstacle_radius,
+            }
+        return {
+            "enabled": True,
+            "position": self.data.mocap_pos[self._interactive_mocap_id].astype(float).tolist(),
+            "target": self._interactive_obstacle_target.astype(float).tolist(),
+            "radius": self.interactive_obstacle_radius,
+        }
+
+    def set_obstacle_target(self, position) -> None:
+        raw = np.asarray(position, dtype=object)
+        if raw.shape != (3,) or any(
+            isinstance(value, (bool, np.bool_))
+            or not isinstance(value, (int, float, np.integer, np.floating))
+            for value in raw
+        ):
+            raise ValueError("obstacle target must contain three non-boolean finite numbers")
+        try:
+            target = raw.astype(float)
+        except (TypeError, ValueError) as error:
+            raise ValueError("obstacle target must contain three non-boolean finite numbers") from error
+        if not np.all(np.isfinite(target)):
+            raise ValueError("obstacle target must contain three non-boolean finite numbers")
+        if not (-9.0 <= target[0] <= 9.0 and -9.0 <= target[1] <= 9.0 and 0.5 <= target[2] <= 4.5):
+            raise ValueError("obstacle target must be within x/y [-9,9] and z [0.5,4.5]")
+        if not self.interactive_obstacle:
+            raise RuntimeError("interactive obstacle is disabled")
+        self._interactive_obstacle_target = target.copy()
 
     def _sample_obstacles(self) -> tuple[Obstacle, ...]:
         if not self._obstacles_enabled:
@@ -462,6 +508,14 @@ class DroneEnvironment:
                 f'rgba="{rgba}" friction="0.8 0.02 0.002"/>'
             )
         obstacles = "\n".join(obstacle_xml)
+        interactive_obstacle = ""
+        if self.interactive_obstacle:
+            initial = " ".join(f"{value:.8g}" for value in self.interactive_obstacle_initial)
+            interactive_obstacle = f"""
+    <body name="interactive_obstacle" mocap="true" pos="{initial}">
+      <geom name="interactive_obstacle_geom" type="sphere" size="{self.interactive_obstacle_radius:.8g}"
+            rgba="1.0 0.30 0.62 1" friction="0.8 0.02 0.002"/>
+    </body>"""
         return f"""
 <mujoco model="cross_embodiment_quadrotor">
   <compiler angle="radian" inertiafromgeom="false"/>
@@ -485,7 +539,7 @@ class DroneEnvironment:
     <geom name="wall_south" type="box" pos="0 -10.05 2.5" size="10 0.05 2.5" rgba="0.72 0.76 0.82 1"/>
     <geom name="dock" type="cylinder" pos="{self.dock_position[0]} {self.dock_position[1]} 0.025"
           size="0.72 0.025" rgba="0.15 0.65 0.35 1" friction="1.0 0.02 0.002"/>
-    {obstacles}
+    {obstacles}{interactive_obstacle}
     <body name="drone" pos="0 0 1.2">
       <freejoint name="drone_free"/>
       <inertial pos="0 0 0" mass="1" diaginertia="0.018 0.018 0.032"/>
@@ -524,6 +578,18 @@ class DroneEnvironment:
         self.model = mujoco.MjModel.from_xml_string(self.model_xml)
         self.data = mujoco.MjData(self.model)
         mujoco.mj_forward(self.model, self.data)
+        self._interactive_obstacle_target = (
+            self.interactive_obstacle_initial.astype(float, copy=True)
+            if self.interactive_obstacle else np.zeros(3, dtype=float)
+        )
+        if self.interactive_obstacle:
+            obstacle_body_id = mujoco.mj_name2id(
+                self.model, mujoco.mjtObj.mjOBJ_BODY, "interactive_obstacle"
+            )
+            self._interactive_mocap_id = int(self.model.body_mocapid[obstacle_body_id])
+            self.data.mocap_pos[self._interactive_mocap_id] = self.interactive_obstacle_initial
+        else:
+            self._interactive_mocap_id = -1
         self._drone_body_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "drone")
         self._drone_geom_ids = {
             geom_id for geom_id in range(self.model.ngeom) if int(self.model.geom_bodyid[geom_id]) == self._drone_body_id
@@ -645,6 +711,16 @@ class DroneEnvironment:
         )
 
     def _physics_step(self, command: DroneCommand, dt: float) -> None:
+        if self.interactive_obstacle:
+            current = self.data.mocap_pos[self._interactive_mocap_id]
+            displacement = self._interactive_obstacle_target - current
+            distance = float(np.linalg.norm(displacement))
+            maximum_step = self.interactive_obstacle_speed * dt
+            if distance > 0.0:
+                current += displacement * (min(distance, maximum_step) / distance)
+                # Synchronize mocap geometry before ray/contact/controller state
+                # is consumed; mj_step then applies its real contact forces.
+                mujoco.mj_forward(self.model, self.data)
         rotation = self._rotation()
         if self.battery > 0.0:
             thrusts = self.controller.motor_thrusts(

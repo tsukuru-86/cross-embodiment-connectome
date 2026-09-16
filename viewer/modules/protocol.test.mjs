@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { decodeTelemetryFrame, expectedFrameBytes } from "./protocol.js";
+import { decodeTelemetryFrame, expectedFrameBytes, expectedExtendedFrameBytes } from "./protocol.js";
 
 const n = 3;
 const buffer = new ArrayBuffer(expectedFrameBytes(n));
@@ -30,4 +30,20 @@ assert.equal(frame.sensors[0], 0);
 assert.ok(Math.abs(frame.sensors[24] - 2.4) < 1e-6);
 assert.throws(() => decodeTelemetryFrame(buffer.slice(0, -1), n), /size/);
 assert.throws(() => decodeTelemetryFrame(buffer, 4), /size/);
+
+const extended = new ArrayBuffer(expectedExtendedFrameBytes(n));
+new Uint8Array(extended).set(new Uint8Array(buffer));
+new Uint8Array(extended).set([67, 69, 67, 50]); // CEC2
+const extendedView = new DataView(extended);
+const extra = expectedFrameBytes(n);
+extendedView.setFloat32(extra, 2.5, true);
+extendedView.setFloat32(extra + 4, -1.25, true);
+extendedView.setFloat32(extra + 8, 3.75, true);
+for (let i = 0; i < 8; i += 1) extendedView.setFloat32(extra + 12 + i * 4, i + 0.5, true);
+extendedView.setUint32(extra + 44, 1, true);
+const extendedFrame = decodeTelemetryFrame(extended, n);
+assert.equal(extendedFrame.protocolVersion, 2);
+assert.deepEqual([...extendedFrame.obstaclePosition], [2.5, -1.25, 3.75]);
+assert.deepEqual([...extendedFrame.rayDistances], [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]);
+assert.equal(extendedFrame.interactiveEnabled, true);
 console.log("protocol decoder: ok");

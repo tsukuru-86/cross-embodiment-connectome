@@ -75,6 +75,13 @@ timestamps. Browser replay never seeks live physics. A Three.js world displays
 MuJoCo poses, not an independently simulated second body. `/learn` provides the
 educational paper; `/` provides the bilingual interactive dashboard.
 
+An opt-in mocap sphere provides interactive moving-obstacle interventions.
+Validated mouse targets go to the simulation worker, never the brain; actual
+geometry moves with a speed limit. CEC2 includes measured position and raw rays
+for faithful replay, with CEC1 compatibility. The headless comparison default
+remains unchanged (no sphere). The sensor-lab preview is a distinct offline
+fixed-body MuJoCo coverage assay, not learned behavior or camera perception.
+
 Safety scope: software simulation only, no hardware transport, credential,
 external service, telemetry, CUDA or global package dependency. Shell wrappers
 put caches, temporary data and virtual environments inside this repository.

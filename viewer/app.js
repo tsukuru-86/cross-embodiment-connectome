@@ -25,6 +25,12 @@ const state = {
   mappingError: "",
   statusSerial: 0,
   graphStats: null,
+  interactiveAvailable: false,
+  interactiveEnabled: false,
+  desiredObstacleTarget: null,
+  obstacleEditPending: false,
+  obstacleCommandTimer: null,
+  obstacleLastSent: null,
 };
 
 const fmt = (value, digits = 3) => Number.isFinite(value) ? Number(value).toFixed(digits) : "—";
@@ -108,6 +114,46 @@ class WorldView {
     this.scene.add(this.staticGroup);
     this.telemetryGroup = new THREE.Group();
     this.scene.add(this.telemetryGroup);
+    this.interactiveRadius = 0.45;
+    this.interactiveObstacle = new THREE.Mesh(
+      new THREE.SphereGeometry(this.interactiveRadius, 24, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf06d74, emissive: 0x351419, emissiveIntensity: 0.65, roughness: 0.42, transparent: true, opacity: 0.9 }),
+    );
+    this.interactiveObstacle.visible = false;
+    this.telemetryGroup.add(this.interactiveObstacle);
+    this.obstacleGhost = new THREE.Mesh(
+      new THREE.SphereGeometry(this.interactiveRadius, 20, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffc857, wireframe: true, transparent: true, opacity: 0.75 }),
+    );
+    this.obstacleGhost.visible = false;
+    this.telemetryGroup.add(this.obstacleGhost);
+    this.rayGroup = new THREE.Group();
+    this.telemetryGroup.add(this.rayGroup);
+    this.rayDirections = [
+      new THREE.Vector3(1, 0, 0), new THREE.Vector3(Math.SQRT1_2, Math.SQRT1_2, 0),
+      new THREE.Vector3(Math.SQRT1_2, -Math.SQRT1_2, 0), new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0),
+    ];
+    this.rayLines = this.rayDirections.map((direction, index) => {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, direction.x, direction.y, direction.z], 3));
+      const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: [0x64d8cb, 0x7cc9ff, 0x7cc9ff, 0x7de2a4, 0x7de2a4, 0xc8a6ff, 0xffa6c8, 0xffcf70][index], transparent: true, opacity: 0.75 }));
+      line.visible = false;
+      this.rayGroup.add(line);
+      return line;
+    });
+    this.showRays = true;
+    this.editing = false;
+    this.editHeight = 1.2;
+    this.editCallback = null;
+    this.editPointerId = null;
+    this.raycaster = new THREE.Raycaster();
+    this.editPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -this.editHeight);
+    this.renderer.domElement.addEventListener("pointerdown", (event) => this.handleEditPointerDown(event));
+    this.renderer.domElement.addEventListener("pointermove", (event) => this.handleEditPointerMove(event));
+    this.renderer.domElement.addEventListener("pointerup", (event) => this.handleEditPointerUp(event));
+    this.renderer.domElement.addEventListener("pointercancel", (event) => this.handleEditPointerUp(event));
     this.altitudeLineGeometry = new THREE.BufferGeometry();
     this.altitudeLineGeometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3));
     this.altitudeLine = new THREE.Line(this.altitudeLineGeometry, new THREE.LineBasicMaterial({ color: 0x69d6e8, transparent: true, opacity: 0.8 }));
@@ -179,9 +225,23 @@ class WorldView {
       dockMesh.position.fromArray(dock);
       this.staticGroup.add(dockMesh);
     }
+    const interactive = sceneData?.interactive_obstacle;
+    this.interactiveEnabled = Boolean(interactive?.enabled);
+    state.interactiveAvailable = Boolean(interactive?.enabled);
+    if (Number.isFinite(Number(interactive?.radius)) && Number(interactive.radius) > 0) {
+      this.interactiveRadius = Number(interactive.radius);
+      this.interactiveObstacle.geometry.dispose();
+      this.interactiveObstacle.geometry = new THREE.SphereGeometry(this.interactiveRadius, 24, 16);
+      this.obstacleGhost.geometry.dispose();
+      this.obstacleGhost.geometry = new THREE.SphereGeometry(this.interactiveRadius, 20, 12);
+    }
+    if (Array.isArray(interactive?.target) && interactive.target.length >= 3) this.setDesiredTarget(interactive.target, "desired");
+    else this.setDesiredTarget(null);
+    updateInteractiveAvailability();
   }
 
   setFrame(frame) {
+    this.currentRayFrame = frame;
     this.drone.visible = true;
     this.drone.position.fromArray(frame.position);
     const q = frame.orientation;
@@ -194,6 +254,87 @@ class WorldView {
     this.altitudeLine.visible = true;
     this.groundMarker.position.set(frame.position[0], frame.position[1], 0.006);
     this.groundMarker.visible = true;
+    const hasInteractive = frame.protocolVersion === 2 && frame.interactiveEnabled && frame.obstaclePosition && frame.obstaclePosition.length >= 3;
+    this.interactiveObstacle.visible = hasInteractive;
+    if (hasInteractive) this.interactiveObstacle.position.fromArray(frame.obstaclePosition);
+    if (frame.protocolVersion !== 2) this.obstacleGhost.visible = false;
+    else if (!this.editing && !state.obstacleEditPending && state.desiredObstacleTarget) this.obstacleGhost.visible = true;
+    const hasRays = frame.protocolVersion === 2 && frame.interactiveEnabled && frame.rayDistances;
+    for (let index = 0; index < this.rayLines.length; index += 1) {
+      const line = this.rayLines[index];
+      line.visible = Boolean(hasRays && this.showRays);
+      if (!line.visible) continue;
+      const direction = this.rayDirections[index].clone().applyQuaternion(this.drone.quaternion).normalize();
+      const distance = clamp(Number(frame.rayDistances[index]), 0, 8);
+      const positions = line.geometry.getAttribute("position");
+      positions.setXYZ(0, frame.position[0], frame.position[1], frame.position[2]);
+      positions.setXYZ(1, frame.position[0] + direction.x * distance, frame.position[1] + direction.y * distance, frame.position[2] + direction.z * distance);
+      positions.needsUpdate = true;
+    }
+  }
+
+  setRaysVisible(visible) {
+    this.showRays = Boolean(visible);
+    if (!this.currentRayFrame) return;
+    this.setFrame(this.currentRayFrame);
+  }
+
+  setDesiredTarget(target, status = "desired") {
+    if (!target || target.length < 3 || !Array.from(target).slice(0, 3).every(Number.isFinite)) {
+      this.obstacleGhost.visible = false;
+      state.desiredObstacleTarget = null;
+      return;
+    }
+    state.desiredObstacleTarget = target.slice(0, 3);
+    this.obstacleGhost.position.fromArray(state.desiredObstacleTarget);
+    this.obstacleGhost.visible = this.editing || status === "pending" || (status === "desired" && state.mode === "live");
+  }
+
+  setEditMode(enabled, height, callback) {
+    this.editing = Boolean(enabled);
+    this.editHeight = clamp(Number(height) || 1.2, 0.5, 4.5);
+    this.editPlane.constant = -this.editHeight;
+    this.editCallback = callback || null;
+    this.controls.enabled = !this.editing;
+    if (!this.editing) this.obstacleGhost.visible = false;
+    else if (state.desiredObstacleTarget) this.obstacleGhost.visible = true;
+  }
+
+  setEditHeight(height) {
+    this.editHeight = clamp(Number(height) || 1.2, 0.5, 4.5);
+    this.editPlane.constant = -this.editHeight;
+  }
+
+  editPoint(event) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const pointer = new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+    this.raycaster.setFromCamera(pointer, this.camera);
+    const hit = new THREE.Vector3();
+    if (!this.raycaster.ray.intersectPlane(this.editPlane, hit)) return null;
+    hit.x = clamp(hit.x, -9, 9); hit.y = clamp(hit.y, -9, 9); hit.z = this.editHeight;
+    return [hit.x, hit.y, hit.z];
+  }
+
+  handleEditPointerDown(event) {
+    if (!this.editing || event.button !== 0) return;
+    const target = this.editPoint(event);
+    if (!target) return;
+    this.editPointerId = event.pointerId;
+    this.renderer.domElement.setPointerCapture?.(event.pointerId);
+    this.editCallback?.(target, true);
+    event.preventDefault();
+  }
+
+  handleEditPointerMove(event) {
+    if (!this.editing || this.editPointerId !== event.pointerId) return;
+    const target = this.editPoint(event);
+    if (target) this.editCallback?.(target, false);
+  }
+
+  handleEditPointerUp(event) {
+    if (this.editPointerId !== event.pointerId) return;
+    this.editPointerId = null;
+    this.renderer.domElement.releasePointerCapture?.(event.pointerId);
   }
 
   setCameraPreset(preset) {
@@ -225,6 +366,83 @@ class WorldView {
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     requestAnimationFrame(this.animate);
+  }
+}
+
+class FpvView {
+  constructor(container, world) {
+    this.container = container;
+    this.world = world;
+    world.fpvView = this;
+    this.scene = world.scene;
+    this.camera = new THREE.PerspectiveCamera(50, 4 / 3, 0.03, 60);
+    this.horizontalFov = 90;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.appendChild(this.renderer.domElement);
+    this.latestFrame = null;
+    this.lastRenderedAt = 0;
+    this.rendering = false;
+    this.hiddenObjects = [world.grid, world.axis, world.altitudeLine, world.groundMarker, world.rayGroup, world.obstacleGhost, world.drone];
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+    this.resize();
+    this.tick = this.tick.bind(this);
+    requestAnimationFrame(this.tick);
+  }
+
+  setFov(degrees) {
+    this.horizontalFov = clamp(Number(degrees) || 90, 60, 120);
+    this.updateProjection();
+  }
+
+  setFrame(frame) {
+    this.latestFrame = frame;
+  }
+
+  updateProjection() {
+    const aspect = Math.max(0.1, this.container.clientWidth / Math.max(1, this.container.clientHeight));
+    this.camera.aspect = aspect;
+    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.horizontalFov) / 2) / aspect));
+    this.camera.updateProjectionMatrix();
+  }
+
+  resize() {
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
+    this.renderer.setSize(width, height, false);
+    this.updateProjection();
+  }
+
+  renderLatest(now) {
+    const frame = this.latestFrame;
+    if (!frame || now - this.lastRenderedAt < 95) return;
+    this.lastRenderedAt = now;
+    const position = new THREE.Vector3().fromArray(frame.position);
+    const q = frame.orientation;
+    const norm = Math.hypot(q[0], q[1], q[2], q[3]);
+    if (norm <= 1e-6) return;
+    const orientation = new THREE.Quaternion(q[1] / norm, q[2] / norm, q[3] / norm, q[0] / norm);
+    const forward = new THREE.Vector3(1, 0, 0).applyQuaternion(orientation).normalize();
+    const up = new THREE.Vector3(0, 0, 1).applyQuaternion(orientation).normalize();
+    this.camera.position.copy(position);
+    this.camera.up.copy(up);
+    this.camera.lookAt(position.clone().add(forward));
+    const previous = this.hiddenObjects.map((object) => object.visible);
+    this.hiddenObjects.forEach((object) => { object.visible = false; });
+    this.rendering = true;
+    try {
+      this.renderer.render(this.scene, this.camera);
+    } finally {
+      this.rendering = false;
+      this.hiddenObjects.forEach((object, index) => { object.visible = previous[index]; });
+    }
+    $("fpv-status").textContent = `${bi("geometry preview", "形状プレビュー")} · t ${fmt(frame.timestamp, 2)} s · FOV ${this.horizontalFov.toFixed(0)}°`;
+  }
+
+  tick(now) {
+    this.renderLatest(now);
+    requestAnimationFrame(this.tick);
   }
 }
 
@@ -455,6 +673,49 @@ class AnatomyView {
 
 let worldView;
 let anatomyView;
+let fpvView;
+const RAY_NAMES = ["front", "front-left", "front-right", "left", "right", "up", "down", "back"];
+
+function populateSensorRows() {
+  const body = $("sensor-rows");
+  if (!body) return;
+  body.innerHTML = RAY_NAMES.map((name, index) => `<tr><th>${name}</th><td id="sensor-dist-${index}">—</td><td id="sensor-loom-${index}">—</td></tr>`).join("");
+}
+
+function updateInteractiveAvailability() {
+  const frameAvailable = state.currentFrame?.protocolVersion === 2 && state.currentFrame.interactiveEnabled;
+  const available = frameAvailable || (state.mode === "live" && state.interactiveAvailable);
+  const protocol = $("obstacle-protocol");
+  if (protocol) protocol.textContent = available
+    ? bi("CEC2 obstacle + ray telemetry", "CEC2障害物・rayテレメトリ")
+    : bi("CEC1: obstacle/rays unavailable", "CEC1: 障害物・ray情報なし");
+  const toggle = $("obstacle-edit-toggle");
+  if (toggle && state.mode === "live") toggle.disabled = !available;
+  const rayToggle = $("ray-toggle");
+  if (rayToggle) rayToggle.disabled = state.mode !== "live" || !available;
+  if (!available && toggle) {
+    toggle.checked = false;
+    worldView?.setEditMode(false, Number($("obstacle-height")?.value || 1.2));
+  }
+}
+
+function updateSensorReadout(frame) {
+  const hasRays = frame?.protocolVersion === 2 && frame.rayDistances && frame.rayDistances.length >= 8;
+  const loomingOffset = 8;
+  for (let index = 0; index < 8; index += 1) {
+    const distance = hasRays ? Number(frame.rayDistances[index]) : NaN;
+    const looming = frame?.sensors?.length > loomingOffset + index ? Number(frame.sensors[loomingOffset + index]) : NaN;
+    $(`sensor-dist-${index}`)?.replaceChildren(document.createTextNode(Number.isFinite(distance) ? `${fmt(distance, 2)} m` : "—"));
+    $(`sensor-loom-${index}`)?.replaceChildren(document.createTextNode(Number.isFinite(looming) ? fmt(looming, 3) : "—"));
+  }
+  state.interactiveEnabled = Boolean(hasRays && frame.interactiveEnabled);
+  updateInteractiveAvailability();
+  const interactiveInfo = frame?.protocolVersion === 2 || (state.mode === "live" && state.interactiveAvailable);
+  const actual = interactiveInfo && frame?.obstaclePosition?.length >= 3 ? `${fmt(frame.obstaclePosition[0], 2)}, ${fmt(frame.obstaclePosition[1], 2)}, ${fmt(frame.obstaclePosition[2], 2)} m` : "—";
+  const desired = interactiveInfo && state.desiredObstacleTarget ? `${state.desiredObstacleTarget.map((value) => fmt(value, 2)).join(", ")} m` : "—";
+  const suffix = state.obstacleEditPending ? bi(" · Pending / 送信待ち", " · Pending / 送信待ち") : "";
+  $("obstacle-target-label").textContent = `${bi("Actual", "実位置")}: ${actual} · ${bi("Desired", "目標")}: ${desired}${suffix}`;
+}
 
 function buildContextMaps(metadata) {
   state.contextToActive = new Map();
@@ -597,6 +858,8 @@ function applyFrame(frame, source = "live") {
   if (!state.runningMean || state.runningMean.length !== frame.rates.length) state.runningMean = new Float32Array(frame.rates.length);
   for (let index = 0; index < frame.rates.length; index += 1) state.runningMean[index] += 0.08 * (frame.rates[index] / 255 - state.runningMean[index]);
   worldView.setFrame(frame);
+  fpvView?.setFrame(frame);
+  updateSensorReadout(frame);
   anatomyView.updateActivity(frame);
   $("world-state").textContent = bi(`t ${fmt(frame.timestamp, 2)} s · seq ${frame.sequence}`, `時刻 ${fmt(frame.timestamp, 2)}秒・seq ${frame.sequence}`);
   $("telemetry-sequence").textContent = `#${frame.sequence}`;
@@ -702,6 +965,24 @@ function sendCommand(command) {
   $("command-status").textContent = bi(`Sent ${command.type}; waiting for ACK…`, `${command.type}送信・ACK待機中…`);
 }
 
+function queueObstacleTarget(target) {
+  const available = state.interactiveAvailable || (state.currentFrame?.protocolVersion === 2 && state.currentFrame.interactiveEnabled);
+  if (state.mode !== "live" || !available) return;
+  state.desiredObstacleTarget = target.slice(0, 3);
+  state.obstacleEditPending = true;
+  worldView.setDesiredTarget(state.desiredObstacleTarget, "pending");
+  updateSensorReadout(state.currentFrame);
+  if (state.obstacleCommandTimer !== null) return;
+  if (state.mode !== "live" || !state.desiredObstacleTarget) return;
+  const targetCopy = state.desiredObstacleTarget.slice(0, 3);
+  state.obstacleLastSent = targetCopy;
+  sendCommand({ type: "obstacle_target", position: targetCopy });
+  state.obstacleCommandTimer = window.setTimeout(() => {
+    state.obstacleCommandTimer = null;
+    if (state.mode === "live" && state.desiredObstacleTarget && JSON.stringify(state.desiredObstacleTarget) !== JSON.stringify(state.obstacleLastSent)) queueObstacleTarget(state.desiredObstacleTarget);
+  }, 100);
+}
+
 function selectedSilence(disabled) {
   if (!state.mappingValid) { $("command-status").textContent = state.mappingError; return; }
   const target = $("silence-target").value;
@@ -755,7 +1036,12 @@ function connectLive() {
       try {
         const message = JSON.parse(event.data);
         if (message.type === "hello") handleHello(message);
-        else if (message.type === "ack" && state.mode === "live") $("command-status").textContent = bi(`ACK ${message.command?.type || message.command || "command"}`, `ACK ${message.command?.type || message.command || "command"}`);
+        else if (message.type === "ack" && state.mode === "live") {
+          const commandType = message.command?.type || message.command || "command";
+          if (commandType === "obstacle_target") state.obstacleEditPending = false;
+          $("command-status").textContent = bi(`ACK ${commandType}`, `ACK ${commandType}`);
+          updateSensorReadout(state.currentFrame);
+        }
         else if (message.type === "status" || message.type === "error") handleBackendStatus(message);
       } catch (error) { $("command-status").textContent = bi(`Protocol message error: ${error.message}`, `プロトコルメッセージエラー: ${error.message}`); }
       return;
@@ -788,6 +1074,11 @@ function setLiveControls(enabled, modeLabel = enabled ? bi("LIVE", "ライブ") 
   $("replay-play").disabled = enabled || !state.replay;
   $("replay-step").disabled = enabled || !state.replay;
   $("replay-slider").disabled = enabled || !state.replay;
+  if (!enabled && worldView?.editing) {
+    $("obstacle-edit-toggle").checked = false;
+    worldView.setEditMode(false, Number($("obstacle-height")?.value || 1.2));
+  }
+  updateInteractiveAvailability();
 }
 
 async function refreshRecordings() {
@@ -882,6 +1173,7 @@ function exitReplay() {
 }
 
 function wireControls() {
+  populateSensorRows();
   $("camera-iso").addEventListener("click", () => worldView.setCameraPreset("iso"));
   $("camera-top").addEventListener("click", () => worldView.setCameraPreset("top"));
   $("camera-side").addEventListener("click", () => worldView.setCameraPreset("side"));
@@ -899,12 +1191,41 @@ function wireControls() {
   $("replay-step").addEventListener("click", () => showReplayFrame((state.replay?.index || 0) + 1));
   $("replay-play").addEventListener("click", () => { if (!state.replay) return; state.replay.playing = !state.replay.playing; $("replay-play").textContent = state.replay.playing ? bi("Pause", "一時停止") : bi("Play", "再生"); if (state.replay.playing) replayTick(); });
   $("replay-slider").addEventListener("input", (event) => showReplayFrame(Number(event.target.value)));
+  $("ray-toggle").addEventListener("change", (event) => worldView.setRaysVisible(event.target.checked));
+  $("obstacle-height").addEventListener("input", (event) => {
+    const height = clamp(Number(event.target.value), 0.5, 4.5);
+    $("obstacle-height-value").textContent = `${height.toFixed(1)} m`;
+    worldView.setEditHeight(height);
+    if ($("obstacle-edit-toggle").checked) $("obstacle-edit-status").textContent = bi("Drag on XY plane; height follows slider", "XY平面をドラッグ・高さはスライダーに追従");
+  });
+  $("obstacle-edit-toggle").addEventListener("change", (event) => {
+    const available = state.interactiveAvailable || (state.currentFrame?.protocolVersion === 2 && state.currentFrame.interactiveEnabled);
+    const enabled = event.target.checked && state.mode === "live" && available;
+    if (!enabled) {
+      event.target.checked = false;
+      worldView.setEditMode(false, Number($("obstacle-height").value));
+      $("obstacle-edit-status").textContent = bi("Edit off; actual obstacle follows telemetry", "編集オフ・実障害物はテレメトリに従います");
+      return;
+    }
+    worldView.setEditMode(true, Number($("obstacle-height").value), (target) => {
+      worldView.setDesiredTarget(target, "pending");
+      $("obstacle-edit-status").textContent = bi("Target pending; command is throttled to 10 Hz", "目標送信待ち・コマンドは10Hzに制限");
+      queueObstacleTarget(target);
+    });
+    $("obstacle-edit-status").textContent = bi("Drag/click the XY plane; capture is active", "XY平面をドラッグ／クリック・編集受付中");
+  });
+  $("fpv-fov").addEventListener("input", (event) => {
+    const fov = clamp(Number(event.target.value), 60, 120);
+    $("fpv-fov-value").textContent = `${fov.toFixed(0)}°`;
+    fpvView?.setFov(fov);
+  });
 }
 
 async function start() {
   worldView = new WorldView($("world-view"));
+  fpvView = new FpvView($("fpv-view"), worldView);
   anatomyView = new AnatomyView($("anatomy-view"));
-  wireControls(); setLiveControls(true); drawRaster();
+  wireControls(); setLiveControls(true); drawRaster(); updateInteractiveAvailability();
   loadMetadata().catch((error) => { $("anatomy-state").textContent = bi(`Metadata unavailable: ${error.message}`, `メタデータ利用不可: ${error.message}`); notify(error.message, true); });
   refreshRecordings(); connectLive(); pollBackendStatus(); window.setInterval(pollBackendStatus, 3000);
 }

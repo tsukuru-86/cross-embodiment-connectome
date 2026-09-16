@@ -52,6 +52,8 @@
             <a href="#results"><b>09</b> 分かったこと</a>
             <a href="#limits"><b>10</b> 限界とExperiment 02</a>
             <a href="#lesson"><b>11</b> 問いと用語集</a>
+            <a href="#sensing"><b>12</b> センサーと動く物体</a>
+            <a href="#hardware"><b>13</b> 実機センサー構成</a>
           </nav>
         </aside>
 
@@ -307,16 +309,36 @@
               </div>
 
               <h3>用語集 / Glossary</h3>
-              <dl class="glossary">
-                <div><dt>Connectome</dt><dd>ニューロン間接続のグラフ。この実験ではMaleCNS v1.0の選択部分グラフ。</dd></div>
-                <div><dt>Rate</dt><dd>0〜1の連続活動状態。spike countやHzではない。</dd></div>
-                <div><dt>DN</dt><dd>Descending neuron。脳から下行する群として選択され、行動readoutに使う。</dd></div>
-                <div><dt>CX</dt><dd>Central complex。heading/navigationに関連する領域群を含む分類。</dd></div>
-                <div><dt>ActionIntent</dt><dd>身体非依存を目指す5次元の行動意図。</dd></div>
-                <div><dt>Silence / Lesion</dt><dd>rateを0に固定する可逆的介入。接続データは削除しない。</dd></div>
-                <div><dt>Plasticity</dt><dd>この実験では5×33 readoutだけを変えるreward-modulated covariance/Hebbian更新。</dd></div>
-                <div><dt>Replay</dt><dd>保存済みtelemetryの再生。live simulationの状態は変更しない。</dd></div>
-              </dl>
+              <div class="glossary-tools">
+                <label for="glossary-search">用語を検索 <span lang="en">Search terms</span></label>
+                <input id="glossary-search" type="search" placeholder="例: 距離、Hz、connectome" autocomplete="off" aria-controls="glossary-list">
+                <p id="glossary-status" role="status" aria-live="polite">23語を表示</p>
+              </div>
+              <div id="glossary-list" class="glossary">
+                <details class="glossary-item" id="term-imu" data-terms="imu 慣性 姿勢 angular acceleration"><summary>IMU <span>慣性計測装置</span></summary><div class="glossary-body"><p><b>やさしく:</b> 機体がどの向きに、どう動き始めたかを測る部品のまとまり。例: 傾いた瞬間を検知してflight controllerが姿勢を戻す。</p><p><b>単位:</b> gyroはrad/s、accelerometerはm/s²。<b>誤解:</b> IMUだけでは壁までの距離や絶対位置は分からない。<b>本実験:</b> 姿勢・角速度・加速度をSensor Adapterへ渡す。</p></div></details>
+                <details class="glossary-item" id="term-gyro" data-terms="gyro ジャイロ 角速度 rad/s"><summary>Gyroscope <span>ジャイロ</span></summary><div class="glossary-body"><p><b>やさしく:</b> 回転の速さを測る。例: 左へyawしている速さを知る。</p><p><b>単位:</b> rad/sまたは°/s。<b>誤解:</b> 角度そのものではなく、積分するとずれる。<b>本実験:</b> yaw rateと姿勢安定化に使う。</p></div></details>
+                <details class="glossary-item" id="term-accelerometer" data-terms="accelerometer 加速度 重力 m/s2"><summary>Accelerometer <span>加速度計</span></summary><div class="glossary-body"><p><b>やさしく:</b> 押された・加速した変化を測る。静止中も重力相当を感じる。</p><p><b>単位:</b> m/s²またはg。<b>誤解:</b> 二回積分すれば長時間正確な位置になる、とは限らない。<b>本実験:</b> IMU相当入力と低レベル安定化に使う。</p></div></details>
+                <details class="glossary-item" id="term-tof" data-terms="tof time of flight 距離 光 飛行時間"><summary>ToF <span>光の飛行時間による測距</span></summary><div class="glossary-body"><p><b>やさしく:</b> 光を出し、戻るまでの時間から距離を測る。例: 床まで1.2m。</p><p><b>単位:</b> mまたはmm。<b>誤解:</b> 透明物・黒い物・強い外光でも必ず正確、ではない。<b>本実験:</b> 仮想rayを実機距離観測へ置き換える候補。</p></div></details>
+                <details class="glossary-item" id="term-fov" data-terms="fov field of view 視野 角度 degree"><summary>FOV <span>視野角</span></summary><div class="glossary-body"><p><b>やさしく:</b> センサーが一度に見られる扇形の広さ。懐中電灯の光の広がりに近い。</p><p><b>単位:</b> degree（°）。<b>誤解:</b> 中央1本の距離が視野全体を代表するとは限らない。<b>本実験:</b> 1本rayからcone/multizoneへ現実化する必要がある。</p></div></details>
+                <details class="glossary-item" id="term-flow" data-terms="optical flow オプティカルフロー 地面 移動 pixel"><summary>Optical flow <span>見かけの画像移動</span></summary><div class="glossary-body"><p><b>やさしく:</b> 地面模様が画面内を流れる速さから横移動を推定する。例: 真下の床が後方へ流れれば前進中。</p><p><b>単位:</b> pixel/frameや推定m/s。<b>誤解:</b> 模様のない床・暗所・高すぎる高度でも同じ品質ではない。<b>本実験:</b> 下向きToFと組み合わせ、実機の水平速度を補う。</p></div></details>
+                <details class="glossary-item" id="term-latency" data-terms="latency 遅延 lag ms"><summary>Latency <span>遅延</span></summary><div class="glossary-body"><p><b>やさしく:</b> 現象が起きてから値や命令が届くまでの待ち時間。</p><p><b>単位:</b> msまたはs。<b>誤解:</b> 更新Hzが高ければ遅延も必ず小さい、ではない。<b>本実験:</b> 観測timestampとageを持ち、停止距離へ反映する。</p></div></details>
+                <details class="glossary-item" id="term-hz" data-terms="hz hertz 更新周期 frequency"><summary>Hz <span>1秒あたりの更新回数</span></summary><div class="glossary-body"><p><b>やさしく:</b> 20Hzなら約0.05秒ごとに新しい値が来る。</p><p><b>単位:</b> s⁻¹。<b>誤解:</b> 高Hzだけで精度・低遅延・安全性が保証されるわけではない。<b>本実験:</b> action/sensingは20Hz、物理は200Hz。</p></div></details>
+                <details class="glossary-item" id="term-resolution" data-terms="resolution 解像度 zone pixel 8x8"><summary>Resolution <span>解像度</span></summary><div class="glossary-body"><p><b>やさしく:</b> 空間をいくつに分けて観測するか。8×8 ToFなら64 zone。</p><p><b>単位:</b> pixelまたはzone数。<b>誤解:</b> 数が多いほど測距範囲や精度も必ず上がる、ではない。<b>本実験:</b> ray間の死角を減らす設計変数。</p></div></details>
+                <details class="glossary-item" id="term-monocular" data-terms="monocular 単眼 camera カメラ"><summary>Monocular camera <span>単眼カメラ</span></summary><div class="glossary-body"><p><b>やさしく:</b> レンズが1つのカメラ。色・輪郭・広い視野を記録できる。</p><p><b>単位:</b> pixel、fps。<b>誤解:</b> 1枚だけで実距離が自動的に一意に分かるわけではない。<b>本実験:</b> 前方低解像度cameraを実機案へ含めるが、現Brain入力にはまだ接続しない。</p></div></details>
+                <details class="glossary-item" id="term-stereo" data-terms="stereo 両眼 camera depth baseline"><summary>Stereo vision <span>ステレオ視</span></summary><div class="glossary-body"><p><b>やさしく:</b> 少し離した2眼の見え方の差から奥行きを求める。</p><p><b>単位:</b> baselineはm、depthはm。<b>誤解:</b> 小型機の短いbaselineで全距離が高精度になるとは限らない。<b>本実験:</b> Experiment 01の最小構成には採用しない。</p></div></details>
+                <details class="glossary-item" id="term-occlusion" data-terms="occlusion 遮蔽 死角 hidden"><summary>Occlusion <span>遮蔽</span></summary><div class="glossary-body"><p><b>やさしく:</b> 手前の物体に隠れて奥が見えないこと。</p><p><b>単位:</b> なし。<b>誤解:</b> センサー値がないことを「空いている」と扱ってはいけない。<b>本実験:</b> quality/valid/ageをBrain入力前に保持する。</p></div></details>
+                <details class="glossary-item" id="term-groundtruth" data-terms="ground truth 正解値 mujoco"><summary>Ground truth <span>評価用の正解値</span></summary><div class="glossary-body"><p><b>やさしく:</b> センサー推定と比べる基準。MuJoCo内の真の位置が例。</p><p><b>単位:</b> 対象量と同じ。<b>誤解:</b> 評価用座標をBrain入力へ渡すと課題が変わる。<b>本実験:</b> metricsには使うがBrainには直接渡さない。</p></div></details>
+                <details class="glossary-item" id="term-fusion" data-terms="sensor fusion センサーフュージョン 統合 filter"><summary>Sensor fusion <span>複数センサーの統合</span></summary><div class="glossary-body"><p><b>やさしく:</b> IMUの速さとToF/flowの基準を組み合わせ、弱点を補う。</p><p><b>単位:</b> 出力状態による。<b>誤解:</b> 足せば必ず正しくなるわけではなく、時刻合わせと不確実性が必要。<b>本実験:</b> flight controller推定とSensor Adapterの境界を明示する。</p></div></details>
+                <details class="glossary-item" id="term-connectome" data-terms="connectome コネクトーム 神経 接続 graph"><summary>Connectome <span>神経接続グラフ</span></summary><div class="glossary-body"><p><b>やさしく:</b> どのニューロンがどこへつながるかの地図。</p><p><b>単位:</b> edgeやsynapse count。<b>誤解:</b> 接続図だけで全機能が自動的に再現されるわけではない。<b>本実験:</b> MaleCNS v1.0の選択部分グラフを保持する。</p></div></details>
+                <details class="glossary-item" id="term-rate" data-terms="rate 活動 ニューロン 0 1 spike"><summary>Rate <span>連続神経活動</span></summary><div class="glossary-body"><p><b>やさしく:</b> このモデル内で活動の強さを0〜1で表す値。</p><p><b>単位:</b> dimensionless。<b>誤解:</b> 実測Hzや1個のspikeではない。<b>本実験:</b> 6,033細胞を軽量に更新する状態量。</p></div></details>
+                <details class="glossary-item" id="term-dn" data-terms="dn descending neuron 下行 ニューロン"><summary>DN <span>Descending neuron</span></summary><div class="glossary-body"><p><b>やさしく:</b> 脳側から身体側へ信号を下ろすニューロン群。</p><p><b>単位:</b> 本モデルではrate。<b>誤解:</b> 1つのDNが1つのmotorを直接動かす設計ではない。<b>本実験:</b> 1,314 DNをpoolしActionIntentへ読む。</p></div></details>
+                <details class="glossary-item" id="term-readout" data-terms="readout decoder 読み出し action intent"><summary>Readout <span>活動の読み出し</span></summary><div class="glossary-body"><p><b>やさしく:</b> 多数の神経活動を少数の行動値へ翻訳する式。</p><p><b>単位:</b> 出力は−1〜1。<b>誤解:</b> 生物のmotor codeを解読済みという意味ではない。<b>本実験:</b> 33特徴から5 ActionIntentを作る人工decoder。</p></div></details>
+                <details class="glossary-item" id="term-plasticity" data-terms="plasticity 可塑性 hebbian 学習 reward"><summary>Plasticity <span>可塑性</span></summary><div class="glossary-body"><p><b>やさしく:</b> 経験に応じて結びつきの強さを少し変えること。</p><p><b>単位:</b> weight。<b>誤解:</b> 全connectomeをbackpropagationしているわけではない。<b>本実験:</b> 限定readoutのreward-modulated更新。</p></div></details>
+                <details class="glossary-item" id="term-ttc" data-terms="ttc ttl time to collision 衝突 猶予"><summary>TTC / TTL <span>衝突までの残り時間</span></summary><div class="glossary-body"><p><b>やさしく:</b> 今の接近速度が続くと何秒でぶつかるか。例: 距離2m、接近1m/sなら概算2s。</p><p><b>単位:</b> s。<b>誤解:</b> 相手や自機が加速・旋回すれば一定ではない。<b>本実験:</b> moving hazard評価で距離だけより早い危険指標になる。</p></div></details>
+                <details class="glossary-item" id="term-dropout" data-terms="dropout 欠測 invalid quality age"><summary>Dropout <span>欠測</span></summary><div class="glossary-body"><p><b>やさしく:</b> センサー値が一時的に取れないこと。</p><p><b>単位:</b> dropout率%、ageはms。<b>誤解:</b> 欠測を最大距離＝安全へ置換してはいけない。<b>本実験:</b> valid・quality・ageを保った入力契約を次段階で追加する。</p></div></details>
+                <details class="glossary-item" id="term-ego" data-terms="ego rotation 自己回転 yaw optic flow"><summary>Ego rotation <span>自機回転</span></summary><div class="glossary-body"><p><b>やさしく:</b> 物体ではなく自分が回ったために景色が流れること。</p><p><b>単位:</b> rad/s。<b>誤解:</b> 画像の動き全部が障害物の移動ではない。<b>本実験:</b> gyroで回転成分を補償してからloomingを評価する必要がある。</p></div></details>
+                <details class="glossary-item" id="term-actionintent" data-terms="actionintent intent 行動意図 body independent"><summary>ActionIntent <span>身体共通の行動意図</span></summary><div class="glossary-body"><p><b>やさしく:</b> 「前へ」「上へ」などをmotor番号ではなく共通語で表す。</p><p><b>単位:</b> dimensionless、各−1〜1。<b>誤解:</b> そのままローター推力ではない。<b>本実験:</b> Droneから四足へBrain interfaceを保つ境界。</p></div></details>
+              </div>
 
               <div class="references">
                 <h3>参照 / References</h3>
@@ -329,6 +351,88 @@
               </div>
             </div>
           </section>
+          <section id="sensing" class="chapter">
+            <div class="section-number">12</div>
+            <div>
+              <p class="eyebrow">DETECTION ≠ RESPONSE ≠ AVOIDANCE</p>
+              <h2>カメラなしで、何を測っているのか？</h2>
+              <p><strong>8方向の仮想距離センサー / Virtual range sensors</strong>を使います。機体中心から前・左斜め前・右斜め前・左・右・上・下・後ろへrayを伸ばし、最初に交差する物体までの距離を測ります。範囲は8m、更新は20Hzです。機体が傾くとrayも傾き、床・天井・壁も検知します。画像、色、物体名、物体の座標をBrainに与えているわけではありません。</p>
+              <div class="equation"><code>proximity / 近さ = exp(−distance / 1.5m)</code><code>looming / 接近指標 = clip((前回距離 − 今回距離) / dt / (距離 + 0.5m), 0, 1)</code></div>
+              <p>近いほど、また急速に距離が縮むほど入力が強くなります。物体が接近した場合も、自機が前進した場合も反応します。これは画像からのoptic flowではなく距離差の指標です。rayが別の物体へ切り替わることでも値が変わります。</p>
+              <div class="callout caution"><strong>回避できた、とはまだ言えない / Avoidance remains unproven</strong><p>「距離が変わる」は検知、「神経やActionIntentが変わる」は反応です。「接触コースから適切に離れて衝突を減らす」が回避です。現行MaleCNSは入力へ反応しますが、正しい方向へ必ず逃げる学習は未獲得です。8本のrayの間には死角があり、球が近くても線に当たらなければ検知できません。</p></div>
+              <h3>マウスで球を近づける / Interactive stimulus</h3>
+              <ol>
+                <li>Viewerで <strong>Show rays / センサー線</strong>を表示し、前後・上下の向きを確認します。</li>
+                <li><strong>Move object / 物体を動かす</strong>をONにし、ワールドをクリックまたはドラッグしてXY移動先を指定します。モード中は視点回転を止めます。</li>
+                <li>高さスライダーでZを指定します。半径0.45mの球が最大1.5m/sで目標へ移動します。薄い目標表示と実際の球位置を区別してください。</li>
+                <li>距離・接近指標・神経活動・ActionIntentを見比べます。操作モードをOFFにすると視点回転へ戻れます。</li>
+              </ol>
+              <p>球はThree.jsだけの飾りではなく、MuJoCoで測距・接触するkinematic/mocap物体です。接触させると機体を押すことがあります。押されて動いたことを能動的な回避と解釈しないでください。マウス位置をBrainへ直接送る処理や、球と逆方向へ自動で逃がす裏側のルールはありません。</p>
+              <p>実際の球位置とray距離は記録・再生されます。Replay中の操作はライブ物体を変更しません。古いCEC1記録には追加情報がないため、再生時に補って捏造することはありません。通常のheadless比較実験は球OFFのままです。</p>
+              <div class="question-list"><details><summary>どうすれば「反応」と「回避」を科学的に分けられる？</summary><p>同じseedで固定物体と接近物体を比較します。まず機体をhover指令で保持し、物体だけの移動で神経出力が変わるか確認します。その後、自由飛行で衝突率・最小距離・逃げる方向を評価し、visual/DN抑制対照も加えます。1回の映像や単に接触しなかった結果だけでは結論を出しません。</p></details></div>
+            </div>
+          </section>
+
+          <section id="hardware" class="chapter">
+            <div class="section-number">13</div>
+            <div>
+              <p class="eyebrow">FROM SIMULATION TO REAL SENSORS</p>
+              <h2>実機の最小案は、カメラ1個だけではない</h2>
+              <p>屋内飛行の第一案は、<a class="term-link" href="#term-imu">flight controller上のIMU</a>、下向き<a class="term-link" href="#term-tof">ToF</a>、下向き<a class="term-link" href="#term-flow">optical flow</a>、前方低解像度単眼camera、前方multizone ToFの組合せです。IMUは高速な姿勢安定化、下向き2種は高度・水平移動、前方cameraは記録と将来の広視野/外観入力、前方8×8 ToFは直接的な距離zoneを担当します。</p>
+              <div class="callout caution"><strong>現在のBrainはcamera画像をまだ使わない</strong><p>front cameraを推奨構成には含めますが、現行Sensor Adapterの入力は画像ではありません。予定されるcamera previewも最初は幾何renderであり、画像認識の実装・性能を意味しません。cameraを搭載しただけで回避能力が増える、とは主張しません。</p></div>
+
+              <h3>推奨する段階構成</h3>
+              <table class="hardware-table">
+                <thead><tr><th>段階</th><th>構成</th><th>分かること</th><th>残る穴</th></tr></thead>
+                <tbody>
+                  <tr><td>屋内flight minimum</td><td>FC IMU + down ToF + down flow</td><td>姿勢、高度、床に対する水平移動</td><td>前後左右上の障害物</td></tr>
+                  <tr><td>Experiment 01推奨</td><td>上記 + front low-res mono camera + front 8×8 ToF</td><td>前方の広い画像記録と64-zone距離</td><td>rear / side / upの死角</td></tr>
+                  <tr><td>全方向へ近づける</td><td>rear / left / right / upの測距を追加、または検証済みmotion constraint</td><td>許可した運動方向のcoverage</td><td>斜め、小物体、遮蔽、材質依存</td></tr>
+                </tbody>
+              </table>
+              <p>現Brainは後退・横移動・上昇も出せるため、front-onlyを「全方向安全」とは扱えません。rear/side/up sensingを足さない場合は、未観測方向への速度・姿勢を制限し、その制限込みで試験します。</p>
+
+              <h3>具体的な候補と、数字の読み方</h3>
+              <div class="hardware-cards">
+                <article><span>COMPONENT</span><h4>ST VL53L5CX</h4><p>6.4 × 3.0 × 1.5mm package。8×8 multizone、horizontal 45° / vertical 45° / diagonal 65°。公称最大4mですが、公式例では8×8・15Hz evaluation条件でdark white targetがtyp. 3.5m、5klx ambientではtyp. 1.1mです。連続動作例は約216mW。環境光と反射率を無視して「常に4m」と設計しません。</p></article>
+                <article><span>SENSOR COMPONENT</span><h4>Himax HM01B0</h4><p>320 × 320 rolling-shutter always-on vision sensor。QVGA 30fpsでsensor単体&lt;2mW。レンズ、基板、ISP/演算、配線の寸法・質量・電力は別です。rolling shutterは速いyawや長いexposureでskew/blurが出るため、照明・texture・露光とIMU補償を検証します。</p></article>
+                <article><span>REFERENCE BOARDS</span><h4>Bitcraze Flow deck v2 + Multi-ranger deck</h4><p>Flow deck v2は1.6g、Multi-ranger deckは2.3g・35 × 35 × 5mm。後者はup/front/back/left/rightの5方向、最大4mの測距です。組合せ公称基板質量は3.9gですが、mount・connector・wiring・機体側変更を含みません。</p></article>
+                <article><span>NOT A CURRENT BUY RECOMMENDATION</span><h4>Bitcraze AI-deck 1.1</h4><p>4.4g、30 × 52 × 8mm、GAP8 + camera + Wi-Fiの研究基板です。ただし公式storeは2026-09-16時点でtoolchain download unavailable、programmingにJTAG debuggerが必要と警告しています。現段階で購入推奨にはしません。</p></article>
+              </div>
+              <p class="table-note">component寸法、評価board質量、機体に載せた総payload質量は別物です。ここに存在しないレンズ・基板・mount・wire・電源・computerの値を足して、架空のBOM総質量や総電力を作りません。</p>
+              <p>simulation上のfront camera案は320×240または320×320、15–30Hz、FOV約90°から始めます。ただし90°は選ぶlens込みの仮定で、HM01B0 chip単体の仕様ではありません。単眼cameraだけでは絶対距離が一意に決まらないためToFを併用し、camera intrinsics、camera–ToF extrinsics、timestampを校正します。幾何学的FPV previewはFOV説明用であり、実camera perceptionの検証ではありません。</p>
+
+              <h3>Brainはまずoffboard、安定化はonboard</h3>
+              <p>現在の6,033-neuron Brain CoreはMacで動作しており、小型MCUへ載ることはまだ測定していません。最初の実機はflight controllerが姿勢・motor制御・緊急停止を高速に実行し、Mac側Brainが無線でActionIntent相当を送る構成が現実的です。通信にはtimestamp、timeout、packet loss監視を入れ、途絶時はhover/land/killなど事前検証したfailsafeへ移ります。全onboard化はCPU/RAM/電力/<a class="term-link" href="#term-latency">latency</a>をprofileしてからで、必要計算性能を未測定のまま断言しません。</p>
+              <div class="callout caution"><strong>このMuJoCo機体はmicrodroneの重量検証ではない</strong><p>現モデルはbody mass 1kg、arm 0.23mです。将来の20–50g級は検討クラスであって、選定済み機体ではありません。実機ごとにmass、inertia、thrust、payload、飛行時間、controller gainを再計算・同定する必要があります。現在のbench結果だけではhardware feasibilityを証明しません。</p></div>
+
+              <h3>実機の前にsimulationへ足すもの</h3>
+              <table>
+                <thead><tr><th>現実要因</th><th>simulationでの追加</th><th>安全上の要点</th></tr></thead>
+                <tbody>
+                  <tr><td><a class="term-link" href="#term-fov">FOV</a> / resolution</td><td>1本rayではなくcone、8×8 zone、beam overlap</td><td>ray間の小物体を見落とす条件を測る</td></tr>
+                  <tr><td>latency / Hz</td><td>timestamp付き遅延queue、jitter、異なる更新周期</td><td>古い値のageをBrain入力前まで保持</td></tr>
+                  <tr><td>noise / dropout</td><td>距離依存noise、invalid、quality、連続欠測</td><td><strong>missing = clearにしない</strong></td></tr>
+                  <tr><td>lighting / reflectance / glass</td><td>外光、暗色、斜面、鏡面、透明面ごとのreturn model</td><td>公称最大距離だけで停止距離を決めない</td></tr>
+                  <tr><td>ego rotation / occlusion</td><td>gyro同期、回転flow補償、遮蔽とzone切替</td><td>自機回転をmoving objectと誤認しない</td></tr>
+                  <tr><td>moving hazard</td><td>相対速度、TTC、横切り、sensor miss、制動限界</td><td><code>vL + v²/(2a)</code> は静止障害物への停止距離概算。接近する相手には軌道・回避方向も評価</td></tr>
+                </tbody>
+              </table>
+              <p><code>v</code> は接近速度[m/s]、<code>L</code> は総遅延[s]、<code>a</code> は利用可能な減速度[m/s²]です。これは理想的な下限なのでmarginを加えます。Sensor Adapterへ渡す前の観測に、値だけでなく <code>valid</code>、<code>quality</code>、<code>timestamp</code>、<code>age</code> を持たせるのが次の契約変更です。</p>
+              <a class="return-button" href="/viewer/sensor-lab.html">Sensor Lab / センサー比較を開く <span>FOV · noise · latency · dropout</span></a>
+
+              <div class="references">
+                <h3>実機候補の一次資料</h3>
+                <ol>
+                  <li><a href="https://www.st.com/resource/en/datasheet/vl53l5cx.pdf" rel="noreferrer">ST VL53L5CX datasheet, rev. 13</a></li>
+                  <li><a href="https://www.himax.com.tw/products/cmos-image-sensor/always-on-vision-sensors/hm01b0/" rel="noreferrer">Himax HM01B0 official product page</a></li>
+                  <li><a href="https://www.bitcraze.io/documentation/hardware/flow_deck_2/flow_deck_2-datasheet.pdf" rel="noreferrer">Bitcraze Flow deck v2 datasheet</a></li>
+                  <li><a href="https://www.bitcraze.io/documentation/hardware/multi_ranger_deck/multi_ranger_deck-datasheet.pdf" rel="noreferrer">Bitcraze Multi-ranger deck datasheet</a></li>
+                  <li><a href="https://www.bitcraze.io/products/ai-deck/" rel="noreferrer">Bitcraze AI-deck specification</a> / <a href="https://store.bitcraze.io/products/ai-deck-1-1" rel="noreferrer">official store warning</a></li>
+                </ol>
+              </div>
+            </div>
+          </section>
         </article>
       </div>
     </main>
@@ -337,5 +441,6 @@
       <p><b>Cross-Embodiment Connectome · Experiment 01</b><br>研究用software simulation / Research software prototype</p>
       <a href="/">Brain Viewerへ戻る <span lang="en">Back to dashboard</span></a>
     </footer>
+    <script src="/viewer/learn.js" defer></script>
   </body>
 </html>

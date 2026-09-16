@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Sensor Lab — Cross-Embodiment Connectome</title>
+    <link rel="stylesheet" href="/viewer/sensor-lab.css">
+  </head>
+  <body>
+    <header class="lab-topbar">
+      <div><p class="eyebrow">CROSS-EMBODIMENT CONNECTOME · OFFLINE ASSAY</p><h1>Sensor Lab / センサ実験室</h1></div>
+      <nav><a href="/">Dashboard / ダッシュボード</a><a href="/viewer/learn.html#hardware">Learn hardware / ハードウェア解説</a></nav>
+    </header>
+    <main>
+      <section class="intro panel">
+        <h2>What this experiment means / この実験の意味</h2>
+        <p>This is a seeded, offline MuJoCo fixed-pose raycast assay. It compares sensing coverage and timing assumptions; it is not live Brain data, camera imagery, or an object detector. / 固定姿勢MuJoCo raycastによる再現可能なオフライン検証です。センサのカバレッジと遅延を比較します。ライブBrainデータ、カメラ映像、物体検出ではありません。</p>
+        <p class="note">Target hits are evaluation ground truth, not a perception input. Compare target-hit coverage fraction, not obstacle-avoidance success. / target hitは評価用正解であり知覚入力ではありません。比較するのは障害物回避率ではなくtarget-hitカバレッジです。</p>
+      </section>
+      <section class="toolbar panel">
+        <label>scenario / シナリオ <select id="scenario-select"><option>Loading… / 読込中…</option></select></label>
+        <button id="play-button">Play / 再生</button>
+        <input id="frame-slider" class="grow" type="range" min="0" max="0" value="0" disabled>
+        <span id="frame-label" class="mono">—</span>
+      </section>
+      <section class="lab-grid">
+        <article class="panel map-panel"><div class="panel-title"><h2>Top-down target path / 上面target軌跡</h2><span id="frame-info">—</span></div><canvas id="topdown" width="760" height="400"></canvas><p class="muted">Fixed body origin [0,0,1.2] m, +X forward and +Y left. FOV sectors are geometry-only previews: front camera 90° and Front-ToF 45°. / 固定body原点[0,0,1.2]m、+X前方、+Y左。FOVセクタは形状のみのプレビューです。</p></article>
+        <article class="panel frame-panel"><h2>Frame / フレーム</h2><dl id="frame-values" class="key-values"></dl><div id="assumptions" class="assumptions"></div></article>
+      </section>
+      <section><div id="profile-grid" class="profile-grid"></div></section>
+    </main>
+    <div id="error" class="error" role="status"></div>
+    <script src="/viewer/sensor-lab.js"></script>
+  </body>
+</html>

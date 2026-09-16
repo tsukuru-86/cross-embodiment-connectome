@@ -66,7 +66,34 @@ Viewerの明るさは実rateであり、合成スパイクの演出はありま�
 
 ## 検証境界と次の実験
 
-自動テスト98件、JavaScript binary decoder検証を通過しました。
+### 動く物体の検知・反応試験
+
+[moving-obstacle/summary.json](../experiments/moving-obstacle/summary.json):
+実MuJoCo球を6m先から0.9m先へ動かし、機体をhover指令で保持した感覚試験では、
+前方ray距離が5.55m→0.45m、接近指標が最大1.0へ変化しました。
+同じseedで固定物体と比較すると、ActionIntent差の最大ノルムは約0.128〜0.133。
+visual群を抑制すると差は厳密に0でした。距離入力が実際の因果経路を通っています。
+
+一方、Brainに操縦させる8秒の接近物体試験（3seed）では、2本で1回ずつ接触しました。
+**動く物体へ反応する機構はあるが、確実にかわす能力は未達成**です。
+反応試験では出力を操縦へ適用せず、自由飛行試験とは区別しています。
+最小距離指標は機体中心から球表面までであり、機体外形の厳密なclearanceではありません。
+静止物体条件は遠方に置いた対照なので、その無衝突率を回避性能の比較とは解釈しません。
+
+### センサー構成比較プレビュー
+
+`assets/sensor_lab/scenarios.json`: MuJoCo固定姿勢、半径0.25mの対象球、5軌道×81時刻。
+現在相当8ray、前方8×8 ToF、6方向測距を比較し、seed42、距離ノイズ標準偏差0.02m、
+sample欠落確率0.02、構成別の仮定した遅延を含みます。実機校正値ではありません。
+前方ToFの後側横切り検知割合は0、上方から前方へ降りる球は約0.37、8rayでは約0.17でした。
+壁の背後の対象は全構成で0です。指標は配信フレームに評価対象へのray hitがある割合であり、
+空間被覆率や画像検出精度・回避成功率ではありません。range/FOV/Hzが異なる構成の複合比較です。
+
+ToFではno echo/out-of-rangeをnullとし、個別valid maskで未知と区別します。
+zone中心のrayで近似しているため、有限の受光範囲、反射率、光、透明物、複数反射は未再現です。
+前方カメラ画面は同じtelemetry姿勢のThree.js形状再構成で、画像認識の結果ではありません。
+
+自動テスト147件、CEC1/CEC2 binary decoderと用語集JavaScript検証を通過しました。
 [実API smoke](../experiments/viewer-api-smoke.json)ではHTTP/WebSocket、ACK付きspeed/silence、
 binary recording/replay、consumer切断後のworker継続を確認しました。ユーザーの希望により、最新UIのブラウザ操作・目視確認は
 ユーザーが担当します。自動APIテストはUIの視認性やクリック動作の検証を代替しません。

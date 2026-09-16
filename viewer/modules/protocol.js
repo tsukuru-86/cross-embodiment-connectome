@@ -1,4 +1,4 @@
-/** Binary protocol helpers for TelemetryFrame v1.
+/** Binary protocol helpers for TelemetryFrame v1/v2.
  *
  * All fields are decoded with DataView so the unaligned sensor block and the
  * little endian wire format are explicit.  The decoder returns Uint8Array
@@ -6,6 +6,7 @@
  */
 
 export const TELEMETRY_MAGIC = "CEC1";
+export const TELEMETRY_MAGIC_V2 = "CEC2";
 export const TELEMETRY_HEADER_BYTES = 96;
 export const SENSOR_FEATURE_COUNT = 25;
 
@@ -21,18 +22,26 @@ export function expectedFrameBytes(neuronCount) {
   return TELEMETRY_HEADER_BYTES + 2 * neuronCount + 4 * SENSOR_FEATURE_COUNT;
 }
 
+export function expectedExtendedFrameBytes(neuronCount) {
+  return expectedFrameBytes(neuronCount) + 48;
+}
+
 export function decodeTelemetryFrame(buffer, neuronCount) {
   const expected = expectedFrameBytes(neuronCount);
   if (!(buffer instanceof ArrayBuffer)) {
     throw new TypeError("TelemetryFrame must be an ArrayBuffer");
   }
-  if (buffer.byteLength !== expected) {
-    throw new Error(`TelemetryFrame size ${buffer.byteLength} != ${expected}`);
+  if (buffer.byteLength !== expected && buffer.byteLength !== expectedExtendedFrameBytes(neuronCount)) {
+    throw new Error(`TelemetryFrame size ${buffer.byteLength} != ${expected} or ${expectedExtendedFrameBytes(neuronCount)}`);
   }
   const view = new DataView(buffer);
   let magic = "";
   for (let index = 0; index < 4; index += 1) magic += String.fromCharCode(view.getUint8(index));
-  if (magic !== TELEMETRY_MAGIC) throw new Error(`bad telemetry magic ${magic}`);
+  const version = magic === TELEMETRY_MAGIC_V2 ? 2 : magic === TELEMETRY_MAGIC ? 1 : 0;
+  if (!version) throw new Error(`bad telemetry magic ${magic}`);
+  if ((version === 1 && buffer.byteLength !== expected) || (version === 2 && buffer.byteLength !== expectedExtendedFrameBytes(neuronCount))) {
+    throw new Error(`Telemetry ${magic} size ${buffer.byteLength} does not match neuron count ${neuronCount}`);
+  }
 
   const sequence = view.getUint32(4, true);
   const timestamp = finite(view.getFloat64(8, true), "timestamp");
@@ -58,7 +67,7 @@ export function decodeTelemetryFrame(buffer, neuronCount) {
     sensors[index] = finite(view.getFloat32(sensorOffset + 4 * index, true), `sensor ${index}`);
   }
 
-  return {
+  const frame = {
     sequence,
     timestamp,
     position,
@@ -74,5 +83,21 @@ export function decodeTelemetryFrame(buffer, neuronCount) {
     disabled,
     sensors,
   };
+  if (version === 2) {
+    const extraOffset = expected;
+    const obstaclePosition = new Float32Array(3);
+    const rayDistances = new Float32Array(8);
+    for (let index = 0; index < 3; index += 1) obstaclePosition[index] = finite(view.getFloat32(extraOffset + 4 * index, true), `obstacle position ${index}`);
+    for (let index = 0; index < 8; index += 1) rayDistances[index] = finite(view.getFloat32(extraOffset + 12 + 4 * index, true), `ray distance ${index}`);
+    frame.obstaclePosition = obstaclePosition;
+    frame.rayDistances = rayDistances;
+    frame.interactiveEnabled = view.getUint32(extraOffset + 44, true) !== 0;
+    frame.protocolVersion = 2;
+  } else {
+    frame.obstaclePosition = null;
+    frame.rayDistances = null;
+    frame.interactiveEnabled = false;
+    frame.protocolVersion = 1;
+  }
+  return frame;
 }
-
