@@ -1,0 +1,114 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "controls_restored": {
+    "descending": true,
+    "speed": true
+  },
+  "descending_enable_ack": {
+    "command": {
+      "disabled": false,
+      "population": "descending",
+      "type": "silence"
+    },
+    "id": "smoke-00437ca3cc53460c82069b4022d8c4f2",
+    "timestamp": 0.8000000000000002,
+    "type": "ack"
+  },
+  "descending_neurons": 1314,
+  "descending_silence": {
+    "ack": {
+      "command": {
+        "disabled": true,
+        "population": "descending",
+        "type": "silence"
+      },
+      "id": "smoke-0326642fdfb44f82aac6b9594e8068d7",
+      "timestamp": 0.7500000000000001,
+      "type": "ack"
+    },
+    "actions_zero": true,
+    "rates_zero": true,
+    "zero_frame_sequence": 7
+  },
+  "disconnect_independence": {
+    "advanced": true,
+    "after_simulation_time": 1.900000000000001,
+    "alive": true,
+    "before_simulation_time": 0.8000000000000002
+  },
+  "finished_utc": "2026-09-16T03:36:25.685582+00:00",
+  "hello": {
+    "episode_index": 1,
+    "graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+    "n": 6033,
+    "recording": "20260916T033322Z_seed12_218000",
+    "seed": 12
+  },
+  "live_frames": {
+    "action_changed": true,
+    "activity_changed": true,
+    "sequences": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "timestamps": [
+      0.1,
+      0.2,
+      0.3,
+      0.39999999999999997,
+      0.49999999999999994,
+      0.6
+    ]
+  },
+  "passed": true,
+  "recording_replay": {
+    "binary_equal_on_repeat_fetch": true,
+    "frame_bytes": 12262,
+    "frame_index": 1799,
+    "frames_in_index": 1800,
+    "recording": "20260916T033322Z_seed12_218000",
+    "sequence": 1799,
+    "timestamp_equal_to_index": true
+  },
+  "schema": "cec-viewer-api-smoke-v1",
+  "speed_1_25": {
+    "ack": {
+      "command": {
+        "type": "speed",
+        "value": 1.25
+      },
+      "id": "smoke-33a8db27ca1e4c8db702db920e198c18",
+      "timestamp": 0.6,
+      "type": "ack"
+    },
+    "observed_in_frame": true
+  },
+  "speed_restore_ack": {
+    "command": {
+      "type": "speed",
+      "value": 1.0
+    },
+    "id": "smoke-a6d7f1f3409947eda22fd2b2ecefaf1d",
+    "timestamp": 0.7000000000000001,
+    "type": "ack"
+  },
+  "started_utc": "2026-09-16T03:36:22.998905+00:00",
+  "status_before_connect": {
+    "alive": true,
+    "battery": 0.8208871883310109,
+    "clients": 1,
+    "collisions": 0,
+    "dropped": 0,
+    "episode_index": 1,
+    "recording": "20260916T033322Z_seed12_218000",
+    "sequence": 1799,
+    "server_pid": 88491,
+    "simulation_time": 180.0,
+    "websocket_dropped": 0,
+    "worker_pid": 88500
+  }
+}

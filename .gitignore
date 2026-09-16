@@ -9,3 +9,9 @@ logs/*
 !logs/.gitkeep
 .DS_Store
 ._*
+.playwright-mcp/
+recordings/
+experiments/**/*.npz
+experiments/comparison/
+experiments/smoke-*/
+experiments/viewer-initial.png

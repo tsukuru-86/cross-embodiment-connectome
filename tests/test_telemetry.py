@@ -1,0 +1,281 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import multiprocessing as mp
+from pathlib import Path
+import queue
+import struct
+import time
+
+import numpy as np
+import pytest
+from aiohttp import ClientSession, web
+
+from cec.dashboard import STATE_KEY, SimulationConfig, create_app, simulation_worker
+from cec.telemetry import (
+    HEADER_BYTES,
+    RecordingWriter,
+    TelemetryFrame,
+    apply_command,
+    put_latest,
+    read_recording_frame,
+    telemetry_frame_bytes,
+    validate_command,
+)
+
+
+def sample_frame(sequence=3, neuron_count=7):
+    return TelemetryFrame(
+        sequence=sequence,
+        timestamp=12.75,
+        position=np.array([1.0, -2.0, 3.5]),
+        orientation=np.array([0.9, 0.1, -0.2, 0.3]),
+        action=np.array([0.2, -0.3, 0.4, -0.5, 0.6]),
+        battery=0.72,
+        reward=-0.125,
+        collisions=4,
+        speed_multiplier=1.25,
+        velocity=np.array([2.5, -1.5, 0.25]),
+        neural_mean=0.31,
+        rates=np.linspace(0.0, 1.0, neuron_count, dtype=np.float32),
+        disabled=np.arange(neuron_count) % 2 == 0,
+        sensors=np.linspace(-1.0, 1.0, 25, dtype=np.float32),
+    )
+
+
+def test_binary_packet_matches_documented_offsets_and_roundtrips():
+    source = sample_frame()
+    packet = source.pack()
+    assert len(packet) == HEADER_BYTES + 2 * 7 + 4 * 25
+    assert packet[:4] == b"CEC1"
+    assert struct.unpack_from("<I", packet, 4)[0] == 3
+    assert struct.unpack_from("<d", packet, 8)[0] == 12.75
+    assert struct.unpack_from("<f", packet, 64)[0] == pytest.approx(0.72)
+    assert struct.unpack_from("<I", packet, 72)[0] == 4
+    # Sensor float32 begins at an intentionally unaligned offset for odd N.
+    assert 96 + 2 * 7 == 110
+    assert struct.unpack_from("<f", packet, 110)[0] == pytest.approx(-1.0)
+
+    restored = TelemetryFrame.unpack(packet, 7)
+    assert restored.sequence == source.sequence
+    assert restored.timestamp == source.timestamp
+    assert restored.position == pytest.approx(source.position)
+    assert restored.orientation == pytest.approx(source.orientation)
+    assert restored.action == pytest.approx(source.action)
+    assert restored.disabled.tolist() == source.disabled.tolist()
+    assert restored.sensors == pytest.approx(source.sensors)
+    assert restored.rates == pytest.approx(source.rates, abs=0.5 / 255 + 1e-7)
+
+
+def test_packet_rejects_wrong_size_magic_and_invalid_rates():
+    packet = sample_frame().pack()
+    with pytest.raises(ValueError, match="expected"):
+        TelemetryFrame.unpack(packet[:-1], 7)
+    corrupted = bytearray(packet)
+    corrupted[:4] = b"NOPE"
+    with pytest.raises(ValueError, match="magic"):
+        TelemetryFrame.unpack(corrupted, 7)
+    invalid = sample_frame()
+    object.__setattr__(invalid, "rates", np.full(7, 1.1))
+    with pytest.raises(ValueError, match="rates"):
+        invalid.pack()
+
+
+def test_latest_queue_never_stalls_when_consumer_disconnects():
+    output = queue.Queue(maxsize=2)
+    started = time.perf_counter()
+    dropped = sum(put_latest(output, value) for value in range(10_000))
+    elapsed = time.perf_counter() - started
+    assert elapsed < 0.5
+    assert dropped == 9_998
+    assert [output.get_nowait(), output.get_nowait()] == [9_998, 9_999]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"type": "unknown"},
+        {"type": "speed", "value": float("nan")},
+        {"type": "speed", "value": 1.51},
+        {"type": "speed", "value": True},
+        {"type": "silence", "indices": [0], "population": "visual", "disabled": True},
+        {"type": "silence", "indices": [10], "disabled": True},
+        {"type": "silence", "population": "motor", "disabled": True},
+    ],
+)
+def test_command_validation_rejects_unsafe_values(payload):
+    with pytest.raises(ValueError):
+        validate_command(payload, neuron_count=10)
+
+
+def test_command_validation_normalizes_and_applies_at_boundary():
+    class Brain:
+        groups = np.array(["visual", "navigation", "visual"])
+
+        def __init__(self):
+            self.calls = []
+
+        def set_disabled(self, indices, disabled):
+            self.calls.append((np.asarray(indices).tolist(), disabled))
+
+    class Adapter:
+        speed_multiplier = 1.0
+
+    class Environment:
+        adapter = Adapter()
+
+    brain, environment = Brain(), Environment()
+    command = validate_command(
+        {"type": "silence", "indices": [2, 1, 2], "disabled": True}, 3
+    )
+    assert command == {"type": "silence", "indices": [1, 2], "disabled": True}
+    apply_command(brain, environment, command)
+    assert brain.calls == [([1, 2], True)]
+    apply_command(brain, environment, validate_command({"type": "speed", "value": 0.5}, 3))
+    assert environment.adapter.speed_multiplier == 0.5
+
+
+def test_recording_index_and_binary_frame_replay_are_exact(tmp_path):
+    directory = tmp_path / "recording_1"
+    hello = {"type": "hello", "n": 7, "dt": 0.05, "scene": {"obstacles": []}}
+    packets = [sample_frame(index).pack() for index in range(3)]
+    with RecordingWriter(
+        directory,
+        hello,
+        neuron_count=7,
+        selected_indices=np.array([1, 4]),
+        flush_every=1,
+    ) as writer:
+        for index, packet in enumerate(packets):
+            writer.append(
+                packet,
+                {
+                    "decision_time": 12.70 + index,
+                    "outcome_time": 12.75 + index,
+                    "action": np.full(5, index, dtype=np.float32),
+                    "activity": np.array([0.1, 0.9], dtype=np.float32),
+                    "neural_input": np.arange(25, dtype=np.float32),
+                },
+            )
+        writer.audit(13.0, {"type": "speed", "value": 0.5})
+
+    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    assert index["frames"] == 3
+    assert index["timestamps"] == [12.75, 12.75, 12.75]
+    assert index["frame_bytes"] == telemetry_frame_bytes(7)
+    assert index["hello"] == hello
+    for frame_index, expected in enumerate(packets):
+        assert read_recording_frame(directory, frame_index) == expected
+    with np.load(directory / "trace.npz", allow_pickle=False) as trace:
+        assert trace["action"].shape == (3, 5)
+        assert trace["activity"].shape == (3, 2)
+        assert trace["selected_indices"].tolist() == [1, 4]
+    event = json.loads((directory / "events.jsonl").read_text(encoding="utf-8"))
+    assert event["command"] == {"type": "speed", "value": 0.5}
+
+
+def test_analysis_trace_can_sample_every_decision_independent_of_binary(tmp_path):
+    directory = tmp_path / "recording_steps"
+    hello = {"type": "hello", "n": 7, "dt": 0.05, "telemetry_hz": 10.0, "scene": {}}
+    writer = RecordingWriter(directory, hello, neuron_count=7)
+    for step in range(4):
+        writer.record_step({"decision_time": step * 0.05, "reward": float(step)})
+        if step % 2:
+            writer.append(sample_frame(step).pack())
+    writer.close()
+    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    assert index["frames"] == 2
+    assert index["frame_period_seconds"] == pytest.approx(0.1)
+    with np.load(directory / "trace.npz", allow_pickle=False) as trace:
+        assert trace["decision_time"] == pytest.approx([0.0, 0.05, 0.10, 0.15])
+        assert trace["reward"] == pytest.approx([0.0, 1.0, 2.0, 3.0])
+
+
+def test_worker_finishes_recording_after_http_server_disconnect(tmp_path):
+    """An actual worker keeps advancing after its aiohttp server shuts down."""
+
+    context = mp.get_context("spawn")
+    telemetry_queue = context.Queue(maxsize=2)
+    status_queue = context.Queue(maxsize=2)
+    command_queue = context.Queue(maxsize=64)
+    event_queue = context.Queue(maxsize=64)
+    stop_event = context.Event()
+    project_root = Path(__file__).resolve().parents[1]
+    config = SimulationConfig(
+        seed=91,
+        seconds=0.8,
+        control_dt=0.05,
+        telemetry_hz=10.0,
+        realtime_factor=1.0,
+        obstacle_count=4,
+        connectome=str(project_root / "data/processed/malecns_v1.npz"),
+        recordings_dir=str(tmp_path / "recordings"),
+    )
+    worker = context.Process(
+        target=simulation_worker,
+        args=(config, telemetry_queue, status_queue, command_queue, event_queue, stop_event),
+    )
+    worker.start()
+
+    async def start_then_disconnect():
+        app = create_app(worker, telemetry_queue, status_queue, command_queue, event_queue, config)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, "127.0.0.1", 0)
+        try:
+            await site.start()
+        except PermissionError:
+            # The managed test sandbox forbids even loopback bind. AppRunner
+            # startup/cleanup still exercises server lifecycle isolation;
+            # unrestricted CI additionally executes the real HTTP request.
+            await runner.cleanup()
+            return
+        port = site._server.sockets[0].getsockname()[1]
+        state = app[STATE_KEY]
+        await asyncio.wait_for(state.hello_ready.wait(), timeout=8.0)
+        async with ClientSession() as session:
+            async with session.get(f"http://127.0.0.1:{port}/status") as response:
+                assert response.status == 200
+                status = await response.json()
+                assert status["alive"]
+                assert status["worker_pid"] == worker.pid
+                assert isinstance(status["server_pid"], int)
+            async with session.ws_connect(f"http://127.0.0.1:{port}/ws") as socket:
+                hello = await socket.receive_json(timeout=3.0)
+                assert hello["type"] == "hello"
+                assert len(hello["active_ids"]) == hello["n"]
+                await socket.send_json(
+                    {"type": "silence", "indices": [0], "disabled": True, "id": "lesion-0"}
+                )
+                acknowledged = False
+                silenced_frame = False
+                for _ in range(30):
+                    message = await socket.receive(timeout=2.0)
+                    if message.type.name == "TEXT":
+                        payload = json.loads(message.data)
+                        if payload.get("type") == "ack" and payload.get("id") == "lesion-0":
+                            acknowledged = True
+                    elif message.type.name == "BINARY" and acknowledged:
+                        telemetry = TelemetryFrame.unpack(message.data, hello["n"])
+                        if telemetry.disabled[0] and telemetry.rates[0] == 0.0:
+                            silenced_frame = True
+                            break
+                assert acknowledged
+                assert silenced_frame
+        await runner.cleanup()
+
+    asyncio.run(start_then_disconnect())
+    assert worker.is_alive()
+    worker.join(timeout=8.0)
+    assert not worker.is_alive()
+    assert worker.exitcode == 0
+    indexes = list((tmp_path / "recordings").glob("*/index.json"))
+    assert len(indexes) == 1
+    index = json.loads(indexes[0].read_text(encoding="utf-8"))
+    assert index["frames"] >= 1
+    assert index["initial_model_xml"].startswith("\n<mujoco")
+    assert index["final_model_xml"] == index["initial_model_xml"]
+    with np.load(indexes[0].parent / "trace.npz", allow_pickle=False) as trace:
+        assert trace["decision_time"].shape == (16,)

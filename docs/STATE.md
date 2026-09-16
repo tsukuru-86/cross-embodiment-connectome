@@ -1,0 +1,51 @@
+# Current state — 2026-09-16
+
+DONE
+- MuJoCo4-rotor body, stable60s hover/velocity/yaw, isolated ActionIntent.
+- 8rays/IMU/velocity/battery/scalar beacon, contact-only charging mechanism.
+- Official MaleCNSv1.0:6033cells,704549edges; graph/source checksums.
+- Sparse rate dynamics,neural-noise exploration,165-weight bounded Hebbian readout.
+- Mixed/warehouse/slalom scenes,24geoms including actual gates/overhead beams.
+- Standard/agile body,manual speed envelope .25..1.5,physics acceptance tests.
+- Adaptive vertical readout removes DC drift (8s tonic filter,.75gain).
+  Three paired60s agile seeds show bidirectional travel; no action oscillator.
+  Legacy mode retained; checkpoint modes cannot be mixed.
+- Anatomy:139662valid soma positions,6012plotted active cells,21additional
+  simulated cells without coordinates (inspectable by ID).
+- Separate nonblocking simulation worker/aiohttp/browser consumers.
+- 10Hz binary actual-rate telemetry; synchronized body/action/raster/populations.
+- Selection/graph,ID search,reversible silencing,bounded control commands.
+- 20Hz decision recording+10Hz binary replay,exact MJCF,hashes/config/seeds.
+- Bilingual dashboard,solid floor,height ruler/projection,side/top/ISO views.
+- /learn educational Japanese-first whitepaper,printable,glossary/limitations.
+- Real API smoke passed:speed ACK,DNsilence exactzero,restore,byte-identical replay,
+  simulation progresses after client disconnect. See experiments/viewer-api-smoke.json.
+
+CURRENT
+- Automated suite98passed;JS protocol decoder passed;API smoke passed.
+- User requested NO assistant browser操作. User performs visible UI checks;
+  automated protocol/API/static/physics tests remain permitted.
+- Viewer server127.0.0.1:8765; /learn educational page.
+  Display run180s×20independently reset/labelled episodes,not one continuous success.
+
+RESULTS / AUTHORITATIVE ARTIFACTS
+- experiments/experiment01-adaptive:current default,3replicate seeds×3heldout
+  episodes/control. Fixed collisions .667;plastic .778;heuristic0;random.889.
+  No learned avoidance improvement. See docs/results.md;negative results retained.
+- experiments/vertical-validation:paired legacy/adaptive agile60s×3seeds.
+  Mean cumulative up/down2.896/2.329m adaptive vs2.096/.395m legacy.
+- experiments/benchmark-adaptive:60s in7.94s (~7.56x),worker peak106MiB.
+- experiments/experiment01 and experiments/lesion are LEGACY readout history.
+- experiments/comparison is older sparse-scene development;do not cite as current.
+
+KNOWN LIMITS / NEXT
+- Dimensionless rate model,not spikes/membrane potential/actual firing Hz.
+- Artificial sensory/DN mappings,transmitter sign assumptions;not full CNS.
+- Learned dock acquisition/charging cycle and cross-body transfer not achieved.
+- Eight rays have blind spots;collisions remain in heldout environments.
+- Up/down filter and gain changed together;separate ablation is future work.
+- Latest UI visual correctness/clicks require user's manual check by request.
+- Next:calibration+more independent seeds+shuffled graph/RNN controls,
+  adaptive/gain ablation,then same Brain/ActionIntent on quadruped.
+
+Project memory order: STATE.md → INTERFACES.md → relevant component only.

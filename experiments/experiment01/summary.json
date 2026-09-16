@@ -1,0 +1,1152 @@
+{
+  "checkpoints": [
+    "experiments/experiment01/plastic_seed11_episode1.npz",
+    "experiments/experiment01/plastic_seed11_episode2.npz",
+    "experiments/experiment01/plastic_seed11_episode3.npz",
+    "experiments/experiment01/plastic_seed22_episode1.npz",
+    "experiments/experiment01/plastic_seed22_episode2.npz",
+    "experiments/experiment01/plastic_seed22_episode3.npz",
+    "experiments/experiment01/plastic_seed33_episode1.npz",
+    "experiments/experiment01/plastic_seed33_episode2.npz",
+    "experiments/experiment01/plastic_seed33_episode3.npz"
+  ],
+  "controllers": {
+    "heuristic": {
+      "actual_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "battery_consumption": {
+        "mean": 0.05968801455517352,
+        "std": 1.479873431578188e-05
+      },
+      "charging_success": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "collision_count": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "configured_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "cpu_seconds": {
+        "mean": 1.790652333333334,
+        "std": 0.029816547426631593
+      },
+      "cpu_usage_percent": {
+        "mean": 99.76402756794076,
+        "std": 0.2850634041785318
+      },
+      "cumulative_reward": {
+        "mean": 2.4566361528114324,
+        "std": 0.4336354814771173
+      },
+      "distance_travelled_m": {
+        "mean": 11.639901043983684,
+        "std": 3.3909322713357155
+      },
+      "episode_duration_s": {
+        "mean": 59.99999999999872,
+        "std": 7.105427357601002e-15
+      },
+      "episodes": 9,
+      "explored_area_m2": {
+        "mean": 13.666666666666666,
+        "std": 4.320493798938574
+      },
+      "final_battery": {
+        "mean": 0.9403119854448259,
+        "std": 1.47987343172567e-05
+      },
+      "mean_action_magnitude": {
+        "mean": 0.34422035107997456,
+        "std": 0.047664008613808664
+      },
+      "mean_reward": {
+        "mean": 0.0020471967940095923,
+        "std": 0.00036136290123094507
+      },
+      "mean_rss_mb": {
+        "mean": 119.99635706018518,
+        "std": 23.866367198099887
+      },
+      "minimum_all_ray_distance_m": {
+        "mean": 0.7366572992938512,
+        "std": 0.3656274253309082
+      },
+      "minimum_horizontal_obstacle_distance_m": {
+        "mean": 1.472500794425319,
+        "std": 0.6177933252116089
+      },
+      "minimum_obstacle_distance_m": {
+        "mean": 0.7366572992938512,
+        "std": 0.3656274253309082
+      },
+      "peak_rss_mb": {
+        "mean": 120.12326388888889,
+        "std": 23.805332843060697
+      },
+      "requested_duration_s": {
+        "mean": 60.0,
+        "std": 0.0
+      },
+      "simulation_speed_rtf": {
+        "mean": 33.43870165280604,
+        "std": 0.627851616452556
+      },
+      "wall_seconds": {
+        "mean": 1.7949787362207037,
+        "std": 0.03466234290132783
+      }
+    },
+    "malecns-fixed": {
+      "actual_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "battery_consumption": {
+        "mean": 0.05967645150525575,
+        "std": 1.4656536419351848e-06
+      },
+      "charging_success": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "collision_count": {
+        "mean": 0.3333333333333333,
+        "std": 0.9428090415820634
+      },
+      "configured_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "cpu_seconds": {
+        "mean": 7.431247444444444,
+        "std": 0.09314043988767212
+      },
+      "cpu_usage_percent": {
+        "mean": 99.70719208733523,
+        "std": 0.4196020256204739
+      },
+      "cumulative_reward": {
+        "mean": 1.5784731681420823,
+        "std": 2.1668343536099672
+      },
+      "distance_travelled_m": {
+        "mean": 10.326837680582395,
+        "std": 0.4583909069811083
+      },
+      "episode_duration_s": {
+        "mean": 59.99999999999872,
+        "std": 7.105427357601002e-15
+      },
+      "episodes": 9,
+      "explored_area_m2": {
+        "mean": 12.666666666666666,
+        "std": 0.6666666666666666
+      },
+      "final_battery": {
+        "mean": 0.9403235484947454,
+        "std": 1.4656536420206136e-06
+      },
+      "mean_action_magnitude": {
+        "mean": 0.21099066576963224,
+        "std": 0.004439074079807744
+      },
+      "mean_reward": {
+        "mean": 0.0013153943067851293,
+        "std": 0.0018056952946749753
+      },
+      "mean_rss_mb": {
+        "mean": 118.34291811342592,
+        "std": 24.04645746280397
+      },
+      "minimum_all_ray_distance_m": {
+        "mean": 0.6024079917201232,
+        "std": 0.32300437517961267
+      },
+      "minimum_horizontal_obstacle_distance_m": {
+        "mean": 0.9298224428999313,
+        "std": 0.7776297833829249
+      },
+      "minimum_obstacle_distance_m": {
+        "mean": 0.6024079917201232,
+        "std": 0.32300437517961267
+      },
+      "peak_rss_mb": {
+        "mean": 120.61979166666667,
+        "std": 24.12122163849363
+      },
+      "requested_duration_s": {
+        "mean": 60.0,
+        "std": 0.0
+      },
+      "simulation_speed_rtf": {
+        "mean": 8.051763850815867,
+        "std": 0.11567858819866535
+      },
+      "wall_seconds": {
+        "mean": 7.453326287103765,
+        "std": 0.10739893972388566
+      }
+    },
+    "malecns-plastic": {
+      "actual_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "battery_consumption": {
+        "mean": 0.05967675313929615,
+        "std": 1.801082388769445e-06
+      },
+      "charging_success": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "collision_count": {
+        "mean": 0.3333333333333333,
+        "std": 0.9428090415820634
+      },
+      "configured_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "cpu_seconds": {
+        "mean": 7.41093422222222,
+        "std": 0.07604431107625245
+      },
+      "cpu_usage_percent": {
+        "mean": 99.7447235649783,
+        "std": 0.30699409109342557
+      },
+      "cumulative_reward": {
+        "mean": 1.5859812902711423,
+        "std": 2.184809713000301
+      },
+      "distance_travelled_m": {
+        "mean": 10.339321605379256,
+        "std": 0.4546380851082915
+      },
+      "episode_duration_s": {
+        "mean": 59.99999999999872,
+        "std": 7.105427357601002e-15
+      },
+      "episodes": 9,
+      "explored_area_m2": {
+        "mean": 12.777777777777779,
+        "std": 0.7856742013183861
+      },
+      "final_battery": {
+        "mean": 0.940323246860705,
+        "std": 1.8010823879751735e-06
+      },
+      "mean_action_magnitude": {
+        "mean": 0.2111068474291777,
+        "std": 0.004375189566364796
+      },
+      "mean_reward": {
+        "mean": 0.0013216510752260128,
+        "std": 0.001820674760833587
+      },
+      "mean_rss_mb": {
+        "mean": 97.88341579861111,
+        "std": 29.21668478269004
+      },
+      "minimum_all_ray_distance_m": {
+        "mean": 0.6049849641128335,
+        "std": 0.32309120526367047
+      },
+      "minimum_horizontal_obstacle_distance_m": {
+        "mean": 0.9324646760293468,
+        "std": 0.7759051446035496
+      },
+      "minimum_obstacle_distance_m": {
+        "mean": 0.6049849641128335,
+        "std": 0.32309120526367047
+      },
+      "peak_rss_mb": {
+        "mean": 98.05034722222223,
+        "std": 29.359964733907834
+      },
+      "requested_duration_s": {
+        "mean": 60.0,
+        "std": 0.0
+      },
+      "simulation_speed_rtf": {
+        "mean": 8.076512347214244,
+        "std": 0.10218537695865279
+      },
+      "wall_seconds": {
+        "mean": 7.430141162107854,
+        "std": 0.09421502005833937
+      }
+    },
+    "malecns-plastic-pre": {
+      "actual_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "battery_consumption": {
+        "mean": 0.05967645150525575,
+        "std": 1.4656536419351848e-06
+      },
+      "charging_success": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "collision_count": {
+        "mean": 0.3333333333333333,
+        "std": 0.9428090415820634
+      },
+      "configured_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "cpu_seconds": {
+        "mean": 7.4468677777777765,
+        "std": 0.10067425761532144
+      },
+      "cpu_usage_percent": {
+        "mean": 99.78593654886608,
+        "std": 0.2966690897075841
+      },
+      "cumulative_reward": {
+        "mean": 1.5784731681420823,
+        "std": 2.1668343536099672
+      },
+      "distance_travelled_m": {
+        "mean": 10.326837680582395,
+        "std": 0.4583909069811083
+      },
+      "episode_duration_s": {
+        "mean": 59.99999999999872,
+        "std": 7.105427357601002e-15
+      },
+      "episodes": 9,
+      "explored_area_m2": {
+        "mean": 12.666666666666666,
+        "std": 0.6666666666666666
+      },
+      "final_battery": {
+        "mean": 0.9403235484947454,
+        "std": 1.4656536420206136e-06
+      },
+      "mean_action_magnitude": {
+        "mean": 0.21099066576963224,
+        "std": 0.004439074079807744
+      },
+      "mean_reward": {
+        "mean": 0.0013153943067851293,
+        "std": 0.0018056952946749753
+      },
+      "mean_rss_mb": {
+        "mean": 111.25992621527777,
+        "std": 27.129948494547545
+      },
+      "minimum_all_ray_distance_m": {
+        "mean": 0.6024079917201232,
+        "std": 0.32300437517961267
+      },
+      "minimum_horizontal_obstacle_distance_m": {
+        "mean": 0.9298224428999313,
+        "std": 0.7776297833829249
+      },
+      "minimum_obstacle_distance_m": {
+        "mean": 0.6024079917201232,
+        "std": 0.32300437517961267
+      },
+      "peak_rss_mb": {
+        "mean": 113.24652777777777,
+        "std": 26.80275311883517
+      },
+      "requested_duration_s": {
+        "mean": 60.0,
+        "std": 0.0
+      },
+      "simulation_speed_rtf": {
+        "mean": 8.041421066958307,
+        "std": 0.11964055847612687
+      },
+      "wall_seconds": {
+        "mean": 7.463036504561185,
+        "std": 0.11217259602481067
+      }
+    },
+    "random": {
+      "actual_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "battery_consumption": {
+        "mean": 0.05305694487434682,
+        "std": 0.009389366471265877
+      },
+      "charging_success": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "collision_count": {
+        "mean": 0.8888888888888888,
+        "std": 1.286204100310025
+      },
+      "configured_obstacle_count": {
+        "mean": 24.0,
+        "std": 0.0
+      },
+      "cpu_seconds": {
+        "mean": 1.4808426666666672,
+        "std": 0.2518330534359789
+      },
+      "cpu_usage_percent": {
+        "mean": 99.70629258850516,
+        "std": 0.5255545451136556
+      },
+      "cumulative_reward": {
+        "mean": 0.6322237544056521,
+        "std": 3.237848816491127
+      },
+      "distance_travelled_m": {
+        "mean": 20.525589619670978,
+        "std": 3.4044132356880668
+      },
+      "episode_duration_s": {
+        "mean": 53.316666666665775,
+        "std": 9.451660641859648
+      },
+      "episodes": 9,
+      "explored_area_m2": {
+        "mean": 17.0,
+        "std": 5.055250296034367
+      },
+      "final_battery": {
+        "mean": 0.9469430551256567,
+        "std": 0.009389366471265747
+      },
+      "mean_action_magnitude": {
+        "mean": 0.41408616443195206,
+        "std": 0.0251458985587209
+      },
+      "mean_reward": {
+        "mean": 9.334329552665171e-05,
+        "std": 0.003612341622767746
+      },
+      "mean_rss_mb": {
+        "mean": 119.72481250253502,
+        "std": 23.697829758453505
+      },
+      "minimum_all_ray_distance_m": {
+        "mean": 0.3810482483102064,
+        "std": 0.2736093641720189
+      },
+      "minimum_horizontal_obstacle_distance_m": {
+        "mean": 0.8534345202019323,
+        "std": 0.621232536930291
+      },
+      "minimum_obstacle_distance_m": {
+        "mean": 0.3810482483102064,
+        "std": 0.2736093641720189
+      },
+      "peak_rss_mb": {
+        "mean": 119.98263888888889,
+        "std": 23.754719519705482
+      },
+      "requested_duration_s": {
+        "mean": 60.0,
+        "std": 0.0
+      },
+      "simulation_speed_rtf": {
+        "mean": 35.8513090866137,
+        "std": 0.66123648823645
+      },
+      "wall_seconds": {
+        "mean": 1.4844648376585812,
+        "std": 0.24851534388163204
+      }
+    }
+  },
+  "settings": {
+    "connectome_path": "data/processed/malecns_v1.npz",
+    "control_dt": 0.05,
+    "environment_layout": "mixed",
+    "eval_episodes": 3,
+    "flight_profile": "standard",
+    "heldout_environment_seeds": [
+      1001114,
+      1001115,
+      1001116,
+      1002225,
+      1002226,
+      1002227,
+      1003336,
+      1003337,
+      1003338
+    ],
+    "heldout_model_sha256s": [
+      "14c826be77c9b1ca18cf8cb423cf039d3ca70050492b51f7929eac72649f5771",
+      "1696c33b739b61067278e75516addcde79f1afe3709af9ac134a2e604bd01640",
+      "170b577a5a17576c013ebd9fe574fdefee6aadeff53ff5ca1a2e024ec55fc715",
+      "28632209e8064518a22dbccb8ddce5cd5232237e51def4e8a187035bbc303b8d",
+      "58acea4a4a4df00775b0461b226a00e7226bf3a95e26f0e2720a4edd2a5fae11",
+      "66ddf0fc3e2791296a0f994205fcea053347b718317d8bb1a7f7153cc5b69f1b",
+      "a23d8d402215925da4caf5282dddf2962c6becc06d59685439e223e131a89e12",
+      "be6deebeab7da2dcf74631990eefe2f50b17f5c4d9b3f85993e9a391c8a0fcd0",
+      "d636d2780e47e6763546cde5b1bca66cdde60a1943fe72cdb5d06bd43cb935e5"
+    ],
+    "obstacle_count": 24,
+    "physics_dt": 0.005,
+    "reward_terms": {
+      "close_distance": 0.75,
+      "close_rate": 0.3,
+      "collision": 2.0,
+      "new_cell": 0.1,
+      "stable_rate": 0.02
+    },
+    "runtime": {
+      "configured_obstacle_count": 24,
+      "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+      "connectome_path": "data/processed/malecns_v1.npz",
+      "control_dt": 0.05,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "a23d8d402215925da4caf5282dddf2962c6becc06d59685439e223e131a89e12",
+      "flight_profile": "standard",
+      "machine": "arm64",
+      "mujoco": "3.13.0",
+      "numpy": "2.5.3",
+      "physics_dt": 0.005,
+      "platform": "macOS-15.7.2-arm64-arm-64bit",
+      "python": "3.12.13",
+      "python_implementation": "CPython",
+      "reward_terms": {
+        "close_distance": 0.75,
+        "close_rate": 0.3,
+        "collision": 2.0,
+        "new_cell": 0.1,
+        "stable_rate": 0.02
+      }
+    },
+    "seconds": 60.0,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "train_episodes": 3
+  },
+  "training_curve": [
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.0597112532357523,
+      "brain_seed": 11,
+      "charging_success": 0,
+      "collision_count": 6,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.548611000000001,
+      "cpu_usage_percent": 99.15932232690508,
+      "cumulative_reward": -11.934680883314018,
+      "distance_travelled_m": 9.544714312561176,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "b51f2f885953895b8e0bd71708f4b5cbb141cc0edd2b29ae1542b760d2ae779b",
+      "environment_seed": 201114,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 0,
+      "explored_area_m2": 12,
+      "final_battery": 0.9402887467642442,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.2216415792592433,
+      "mean_reward": -0.009945567402761597,
+      "mean_rss_mb": 76.5909375,
+      "minimum_all_ray_distance_m": 0.16257264714836245,
+      "minimum_horizontal_obstacle_distance_m": 0.16257264714836245,
+      "minimum_obstacle_distance_m": 0.16257264714836245,
+      "neural_statistics": {
+        "active_fraction": 0.9005469915464943,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.2064151167869568,
+        "neural_max": 0.906145453453064,
+        "neural_mean": 0.27040335536003113,
+        "neural_std": 0.25017982721328735,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0007666614255867898,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 76.703125,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "b51f2f885953895b8e0bd71708f4b5cbb141cc0edd2b29ae1542b760d2ae779b",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 7.881661062696406,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.612608499999624
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.060076928919425336,
+      "brain_seed": 12,
+      "charging_success": 0,
+      "collision_count": 1,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.591631,
+      "cpu_usage_percent": 99.80149379171229,
+      "cumulative_reward": -2.645804219489274,
+      "distance_travelled_m": 7.925708307461928,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "2368e02a671f40b7003e4c021603b1959f03d2aa058b582c068787b96a7d1711",
+      "environment_seed": 201115,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 1,
+      "explored_area_m2": 10,
+      "final_battery": 0.9399230710805745,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.216496199043301,
+      "mean_reward": -0.0022048368495743713,
+      "mean_rss_mb": 65.17369791666667,
+      "minimum_all_ray_distance_m": 0.22491776100722768,
+      "minimum_horizontal_obstacle_distance_m": 0.22491776100722768,
+      "minimum_obstacle_distance_m": 0.22491776100722768,
+      "neural_statistics": {
+        "active_fraction": 0.9184485330681254,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.20904290676116943,
+        "neural_max": 0.9635366797447205,
+        "neural_mean": 0.2803496718406677,
+        "neural_std": 0.25190648436546326,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0008432245813310146,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 77.59375,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "2368e02a671f40b7003e4c021603b1959f03d2aa058b582c068787b96a7d1711",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 7.887751166386526,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.606730832951143
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.059675217692394616,
+      "brain_seed": 13,
+      "charging_success": 0,
+      "collision_count": 0,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.49221,
+      "cpu_usage_percent": 99.8268557051644,
+      "cumulative_reward": 2.2999999999999243,
+      "distance_travelled_m": 9.866638583909996,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "73962d8a466b5d72e8b973f566bf91a15592c06dc4ab379ac7677f35ea1b398c",
+      "environment_seed": 201116,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 2,
+      "explored_area_m2": 12,
+      "final_battery": 0.9403247823076085,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.2189913022697086,
+      "mean_reward": 0.001916666666666667,
+      "mean_rss_mb": 64.61203125,
+      "minimum_all_ray_distance_m": 0.9459512500410642,
+      "minimum_horizontal_obstacle_distance_m": 0.9459512500410642,
+      "minimum_obstacle_distance_m": 0.9459512500410642,
+      "neural_statistics": {
+        "active_fraction": 0.9060169070114371,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.20588576793670654,
+        "neural_max": 0.9062032103538513,
+        "neural_mean": 0.2668278217315674,
+        "neural_std": 0.2454637885093689,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0008173237438313663,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 64.65625,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "73962d8a466b5d72e8b973f566bf91a15592c06dc4ab379ac7677f35ea1b398c",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 7.994452027251955,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.505204833985772
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.05967728554759647,
+      "brain_seed": 22,
+      "charging_success": 0,
+      "collision_count": 0,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.396056000000016,
+      "cpu_usage_percent": 99.74241608186438,
+      "cumulative_reward": 2.399999999999924,
+      "distance_travelled_m": 10.060253745721209,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "554c4f874cd2b033c9d36d9172bd1c1e3e819dcfa9d6029e0738a7d07af4c024",
+      "environment_seed": 202225,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 0,
+      "explored_area_m2": 13,
+      "final_battery": 0.9403227144523977,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.20474782746121942,
+      "mean_reward": 0.0020000000000000005,
+      "mean_rss_mb": 81.69345052083334,
+      "minimum_all_ray_distance_m": 0.9026786574655067,
+      "minimum_horizontal_obstacle_distance_m": 0.9026786574655067,
+      "minimum_obstacle_distance_m": 0.9026786574655067,
+      "neural_statistics": {
+        "active_fraction": 0.8937510359688381,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.21109487116336823,
+        "neural_max": 0.9045782685279846,
+        "neural_mean": 0.2713049352169037,
+        "neural_std": 0.24766339361667633,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0003341980918776244,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 88.78125,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "554c4f874cd2b033c9d36d9172bd1c1e3e819dcfa9d6029e0738a7d07af4c024",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 8.091535495285221,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.415156250004657
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.05967550611413813,
+      "brain_seed": 23,
+      "charging_success": 0,
+      "collision_count": 0,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.414180999999985,
+      "cpu_usage_percent": 99.96044901334999,
+      "cumulative_reward": 2.255552031939974,
+      "distance_travelled_m": 8.942877591899146,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "658dd3a78eabf96d4a5b6d3700e92d2abf3904d60c383965c522a501a2f2ba96",
+      "environment_seed": 202226,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 1,
+      "explored_area_m2": 12,
+      "final_battery": 0.9403244938858546,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.18460563873554214,
+      "mean_reward": 0.00187962669328337,
+      "mean_rss_mb": 88.24,
+      "minimum_all_ray_distance_m": 0.6337043018187205,
+      "minimum_horizontal_obstacle_distance_m": 0.6404136795041965,
+      "minimum_obstacle_distance_m": 0.6337043018187205,
+      "neural_statistics": {
+        "active_fraction": 0.8712083540527101,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.2034590244293213,
+        "neural_max": 0.9072839617729187,
+        "neural_mean": 0.2561711370944977,
+        "neural_std": 0.2521441876888275,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0005411384045146406,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 88.28125,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "658dd3a78eabf96d4a5b6d3700e92d2abf3904d60c383965c522a501a2f2ba96",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 8.089399140378262,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.417114541982301
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.05967735296996138,
+      "brain_seed": 24,
+      "charging_success": 0,
+      "collision_count": 0,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.388553999999999,
+      "cpu_usage_percent": 99.9361666374594,
+      "cumulative_reward": 2.4999999999999174,
+      "distance_travelled_m": 10.244952431700145,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "64152e764d98e54d708233f1d9a5b3ba1cf5032ae688867847191fd35189e0e6",
+      "environment_seed": 202227,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 2,
+      "explored_area_m2": 14,
+      "final_battery": 0.9403226470300377,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.21434862996337434,
+      "mean_reward": 0.0020833333333333333,
+      "mean_rss_mb": 89.04145833333334,
+      "minimum_all_ray_distance_m": 0.554775094878902,
+      "minimum_horizontal_obstacle_distance_m": 1.2719217721005394,
+      "minimum_obstacle_distance_m": 0.554775094878902,
+      "neural_statistics": {
+        "active_fraction": 0.9182827780540361,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.2024930715560913,
+        "neural_max": 0.9048951268196106,
+        "neural_mean": 0.26861196756362915,
+        "neural_std": 0.2417101263999939,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0011523435823619366,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 89.09375,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "64152e764d98e54d708233f1d9a5b3ba1cf5032ae688867847191fd35189e0e6",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 8.115485111494667,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.393273374997079
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.05968095920852177,
+      "brain_seed": 33,
+      "charging_success": 0,
+      "collision_count": 1,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.455169000000012,
+      "cpu_usage_percent": 99.6968320025591,
+      "cumulative_reward": 0.3463671378866354,
+      "distance_travelled_m": 10.762353601013132,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "8d20d0d154212bebb0482fbb5c9421e3b320219dc7ca070b706c971b62720019",
+      "environment_seed": 203336,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 0,
+      "explored_area_m2": 14,
+      "final_battery": 0.9403190407914775,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.2162183100526205,
+      "mean_reward": 0.0002886392815722158,
+      "mean_rss_mb": 138.625,
+      "minimum_all_ray_distance_m": 0.08790934079782693,
+      "minimum_horizontal_obstacle_distance_m": 0.39780548185037834,
+      "minimum_obstacle_distance_m": 0.08790934079782693,
+      "neural_statistics": {
+        "active_fraction": 0.896568871208354,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.19940871000289917,
+        "neural_max": 0.9056457281112671,
+        "neural_mean": 0.2672102451324463,
+        "neural_std": 0.25021010637283325,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0004605837457347661,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 138.625,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "8d20d0d154212bebb0482fbb5c9421e3b320219dc7ca070b706c971b62720019",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 8.023708007361616,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.477839416009374
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.059675488528078476,
+      "brain_seed": 34,
+      "charging_success": 0,
+      "collision_count": 0,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.425704999999994,
+      "cpu_usage_percent": 99.97407091149171,
+      "cumulative_reward": 2.399999999999924,
+      "distance_travelled_m": 10.295018792040029,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "230160aafdfea7196e142634ea69593b51fb4386ed49324bc5010c85df9a8d38",
+      "environment_seed": 203337,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 1,
+      "explored_area_m2": 13,
+      "final_battery": 0.9403245114719178,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.19750606290572292,
+      "mean_reward": 0.0020000000000000005,
+      "mean_rss_mb": 138.65625,
+      "minimum_all_ray_distance_m": 1.2,
+      "minimum_horizontal_obstacle_distance_m": 1.2749964706643862,
+      "minimum_obstacle_distance_m": 1.2,
+      "neural_statistics": {
+        "active_fraction": 0.8969003812365324,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.2041788101196289,
+        "neural_max": 0.911510169506073,
+        "neural_mean": 0.27210262417793274,
+        "neural_std": 0.2456527054309845,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0009378970717079937,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 138.65625,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "230160aafdfea7196e142634ea69593b51fb4386ed49324bc5010c85df9a8d38",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 8.077945804054133,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.427630916994531
+    },
+    {
+      "actual_obstacle_count": 24,
+      "battery_consumption": 0.05970009436916477,
+      "brain_seed": 35,
+      "charging_success": 0,
+      "collision_count": 1,
+      "configured_obstacle_count": 24,
+      "controller": "malecns-plastic-train",
+      "cpu_seconds": 7.382097999999985,
+      "cpu_usage_percent": 99.97876562896506,
+      "cumulative_reward": -0.4525900851774111,
+      "distance_travelled_m": 9.716064441429436,
+      "environment_layout": "mixed",
+      "environment_model_sha256": "7e65f8a78f529e175411dbb1895ed25f8a5694eb3de92d78c9101e1e6e86a6c4",
+      "environment_seed": 203338,
+      "episode_duration_s": 59.99999999999873,
+      "episode_index": 2,
+      "explored_area_m2": 11,
+      "final_battery": 0.9402999056308328,
+      "flight_profile": "standard",
+      "mean_action_magnitude": 0.21774038679129584,
+      "mean_reward": -0.0003771584043144601,
+      "mean_rss_mb": 138.65625,
+      "minimum_all_ray_distance_m": 0.19092975246134222,
+      "minimum_horizontal_obstacle_distance_m": 0.19092975246134222,
+      "minimum_obstacle_distance_m": 0.19092975246134222,
+      "neural_statistics": {
+        "active_fraction": 0.886126305320736,
+        "connections": 704549.0,
+        "disabled_neurons": 0.0,
+        "dn_mean": 0.21007220447063446,
+        "neural_max": 0.9713103175163269,
+        "neural_mean": 0.2874112129211426,
+        "neural_std": 0.2712197005748749,
+        "neurons": 6033.0,
+        "readout_delta_norm": 0.0005868742591701448,
+        "weight_updates": 1200.0
+      },
+      "peak_rss_mb": 138.65625,
+      "reproducibility": {
+        "configured_obstacle_count": 24,
+        "connectome_graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+        "connectome_path": "data/processed/malecns_v1.npz",
+        "control_dt": 0.05,
+        "environment_layout": "mixed",
+        "environment_model_sha256": "7e65f8a78f529e175411dbb1895ed25f8a5694eb3de92d78c9101e1e6e86a6c4",
+        "flight_profile": "standard",
+        "machine": "arm64",
+        "mujoco": "3.13.0",
+        "numpy": "2.5.3",
+        "physics_dt": 0.005,
+        "platform": "macOS-15.7.2-arm64-arm-64bit",
+        "python": "3.12.13",
+        "python_implementation": "CPython",
+        "reward_terms": {
+          "close_distance": 0.75,
+          "close_rate": 0.3,
+          "collision": 2.0,
+          "new_cell": 0.1,
+          "stable_rate": 0.02
+        }
+      },
+      "requested_duration_s": 60.0,
+      "simulation_speed_rtf": 8.126044842181436,
+      "steps": 1200,
+      "termination": "time_limit",
+      "wall_seconds": 7.383665875007864
+    }
+  ]
+}

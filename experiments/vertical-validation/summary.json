@@ -1,0 +1,410 @@
+{
+  "aggregate": {
+    "adaptive": {
+      "episodes": 3,
+      "max": {
+        "altitude_max_m": 2.0900056107573364,
+        "altitude_min_m": 1.2000343214117843,
+        "collision_count": 0.0,
+        "episode_duration_s": 59.99999999999873,
+        "total_down_m": 2.4093156661506425,
+        "total_up_m": 3.1319016096282155,
+        "vertical_action_max": 0.33651280403137207,
+        "vertical_action_min": -0.19246095418930054,
+        "vertical_action_range": 0.5289737582206726,
+        "vertical_direction_reversals": 32.0
+      },
+      "mean": {
+        "altitude_max_m": 2.054629832534784,
+        "altitude_min_m": 1.200026598108048,
+        "collision_count": 0.0,
+        "episode_duration_s": 59.99999999999873,
+        "total_down_m": 2.3286664411020506,
+        "total_up_m": 2.8961013608407793,
+        "vertical_action_max": 0.2755813201268514,
+        "vertical_action_min": -0.21520982682704926,
+        "vertical_action_range": 0.49079114695390064,
+        "vertical_direction_reversals": 31.0
+      },
+      "min": {
+        "altitude_max_m": 2.0100743466091355,
+        "altitude_min_m": 1.2000204108448103,
+        "collision_count": 0.0,
+        "episode_duration_s": 59.99999999999873,
+        "total_down_m": 2.254822072724645,
+        "total_up_m": 2.6507435379087783,
+        "vertical_action_max": 0.21711105108261108,
+        "vertical_action_min": -0.23098698258399963,
+        "vertical_action_range": 0.4480980336666107,
+        "vertical_direction_reversals": 30.0
+      }
+    },
+    "legacy": {
+      "episodes": 3,
+      "max": {
+        "altitude_max_m": 2.977149830080081,
+        "altitude_min_m": 1.2000157568313032,
+        "collision_count": 0.0,
+        "episode_duration_s": 59.99999999999873,
+        "total_down_m": 0.4152518094164337,
+        "total_up_m": 2.1923858826652114,
+        "vertical_action_max": 0.15979205071926117,
+        "vertical_action_min": -0.06023496389389038,
+        "vertical_action_range": 0.22002701461315155,
+        "vertical_direction_reversals": 17.0
+      },
+      "mean": {
+        "altitude_max_m": 2.922591616184702,
+        "altitude_min_m": 1.200012652287415,
+        "collision_count": 0.0,
+        "episode_duration_s": 59.99999999999873,
+        "total_down_m": 0.3950200705720874,
+        "total_up_m": 2.095949606960881,
+        "vertical_action_max": 0.12827048947413763,
+        "vertical_action_min": -0.06941270331541698,
+        "vertical_action_range": 0.1976831927895546,
+        "vertical_direction_reversals": 15.666666666666666
+      },
+      "min": {
+        "altitude_max_m": 2.89458916886803,
+        "altitude_min_m": 1.2000101264901997,
+        "collision_count": 0.0,
+        "episode_duration_s": 59.99999999999873,
+        "total_down_m": 0.36748215282449004,
+        "total_up_m": 2.02490062040342,
+        "vertical_action_max": 0.1040327325463295,
+        "vertical_action_min": -0.07484355568885803,
+        "vertical_action_range": 0.17887628823518753,
+        "vertical_direction_reversals": 14.0
+      }
+    }
+  },
+  "config": {
+    "connectome": "/Volumes/SSD-PMSU3A/maleCNS\u5b9f\u9a13_byTsukuru/data/processed/malecns_v1.npz",
+    "control_dt": 0.05,
+    "direction_method": "world-frame finite difference of recorded altitude; sub-threshold samples omitted",
+    "flight_profile": "agile",
+    "layout": "mixed",
+    "obstacle_count": 24,
+    "physics_dt": 0.005,
+    "seconds": 60.0,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "total_motion_method": "positive and negative world-frame altitude increments over recorded samples",
+    "vertical_speed_threshold_m_s": 0.03
+  },
+  "created_utc": "2026-09-16T03:31:34.904816+00:00",
+  "episodes": [
+    {
+      "action_max": [
+        0.2990861237049103,
+        0.1395183652639389,
+        0.1209866851568222,
+        0.44475075602531433,
+        0.13398100435733795
+      ],
+      "action_min": [
+        -0.11226125806570053,
+        -0.10775831341743469,
+        -0.0731595903635025,
+        -0.282679945230484,
+        -0.10445551574230194
+      ],
+      "altitude_max_m": 2.977149830080081,
+      "altitude_min_m": 1.2000157568313032,
+      "brain_seed": 11,
+      "collision_count": 0,
+      "environment_seed": 11,
+      "episode_duration_s": 59.99999999999873,
+      "episode_metrics_path": "experiments/vertical-validation/malecns-legacy_b11_e11_ep0.json",
+      "position_max_m": [
+        2.823137363479324,
+        5.197573578369803,
+        2.977149830080081
+      ],
+      "position_min_m": [
+        -2.08645090749805,
+        -0.030769654045729452,
+        1.2000157568313032
+      ],
+      "seed": 11,
+      "termination": "time_limit",
+      "total_down_m": 0.4152518094164337,
+      "total_up_m": 2.1923858826652114,
+      "trace_path": "experiments/vertical-validation/malecns-legacy_b11_e11_ep0.npz",
+      "vertical_action_max": 0.1209866851568222,
+      "vertical_action_min": -0.0731595903635025,
+      "vertical_action_range": 0.1941462755203247,
+      "vertical_direction_reversals": 14,
+      "vertical_mode": "legacy",
+      "vertical_speed_threshold_m_s": 0.03
+    },
+    {
+      "action_max": [
+        0.29277509450912476,
+        0.14030377566814423,
+        0.27312010526657104,
+        0.4420609474182129,
+        0.13107828795909882
+      ],
+      "action_min": [
+        -0.1134118065237999,
+        -0.09813688695430756,
+        -0.2221815437078476,
+        -0.2984495460987091,
+        -0.10192187875509262
+      ],
+      "altitude_max_m": 2.0100743466091355,
+      "altitude_min_m": 1.2000343214117843,
+      "brain_seed": 11,
+      "collision_count": 0,
+      "environment_seed": 11,
+      "episode_duration_s": 59.99999999999873,
+      "episode_metrics_path": "experiments/vertical-validation/malecns-adaptive_b11_e11_ep0.json",
+      "position_max_m": [
+        2.8923349686577846,
+        5.205713855521056,
+        2.0100743466091355
+      ],
+      "position_min_m": [
+        -1.6733425097989125,
+        -0.03073781106575809,
+        1.2000343214117843
+      ],
+      "seed": 11,
+      "termination": "time_limit",
+      "total_down_m": 2.321861584430864,
+      "total_up_m": 3.1319016096282155,
+      "trace_path": "experiments/vertical-validation/malecns-adaptive_b11_e11_ep0.npz",
+      "vertical_action_max": 0.27312010526657104,
+      "vertical_action_min": -0.2221815437078476,
+      "vertical_action_range": 0.49530164897441864,
+      "vertical_direction_reversals": 30,
+      "vertical_mode": "adaptive",
+      "vertical_speed_threshold_m_s": 0.03
+    },
+    {
+      "action_max": [
+        0.2733985185623169,
+        0.1010841578245163,
+        0.1040327325463295,
+        0.38810354471206665,
+        0.10779286175966263
+      ],
+      "action_min": [
+        -0.06350585073232651,
+        -0.12048804759979248,
+        -0.07484355568885803,
+        -0.2767973840236664,
+        -0.08954659849405289
+      ],
+      "altitude_max_m": 2.89458916886803,
+      "altitude_min_m": 1.2000120735407418,
+      "brain_seed": 22,
+      "collision_count": 0,
+      "environment_seed": 22,
+      "episode_duration_s": 59.99999999999873,
+      "episode_metrics_path": "experiments/vertical-validation/malecns-legacy_b22_e22_ep0.json",
+      "position_max_m": [
+        3.865137315766327,
+        5.154369108238848,
+        2.89458916886803
+      ],
+      "position_min_m": [
+        -1.74257897668576,
+        -0.6613803773477086,
+        1.2000120735407418
+      ],
+      "seed": 22,
+      "termination": "time_limit",
+      "total_down_m": 0.36748215282449004,
+      "total_up_m": 2.02490062040342,
+      "trace_path": "experiments/vertical-validation/malecns-legacy_b22_e22_ep0.npz",
+      "vertical_action_max": 0.1040327325463295,
+      "vertical_action_min": -0.07484355568885803,
+      "vertical_action_range": 0.17887628823518753,
+      "vertical_direction_reversals": 16,
+      "vertical_mode": "legacy",
+      "vertical_speed_threshold_m_s": 0.03
+    },
+    {
+      "action_max": [
+        0.28006288409233093,
+        0.09836902469396591,
+        0.21711105108261108,
+        0.38862887024879456,
+        0.1052413061261177
+      ],
+      "action_min": [
+        -0.061922941356897354,
+        -0.12076805531978607,
+        -0.23098698258399963,
+        -0.2561764717102051,
+        -0.09380897879600525
+      ],
+      "altitude_max_m": 2.0900056107573364,
+      "altitude_min_m": 1.2000250620675494,
+      "brain_seed": 22,
+      "collision_count": 0,
+      "environment_seed": 22,
+      "episode_duration_s": 59.99999999999873,
+      "episode_metrics_path": "experiments/vertical-validation/malecns-adaptive_b22_e22_ep0.json",
+      "position_max_m": [
+        3.9416995606880523,
+        5.173289515139174,
+        2.0900056107573364
+      ],
+      "position_min_m": [
+        -1.7108883186250246,
+        -0.16813949774454734,
+        1.2000250620675494
+      ],
+      "seed": 22,
+      "termination": "time_limit",
+      "total_down_m": 2.254822072724645,
+      "total_up_m": 2.6507435379087783,
+      "trace_path": "experiments/vertical-validation/malecns-adaptive_b22_e22_ep0.npz",
+      "vertical_action_max": 0.21711105108261108,
+      "vertical_action_min": -0.23098698258399963,
+      "vertical_action_range": 0.4480980336666107,
+      "vertical_direction_reversals": 32,
+      "vertical_mode": "adaptive",
+      "vertical_speed_threshold_m_s": 0.03
+    },
+    {
+      "action_max": [
+        0.34138256311416626,
+        0.12835709750652313,
+        0.15979205071926117,
+        0.5492852926254272,
+        0.112483449280262
+      ],
+      "action_min": [
+        -0.09270891547203064,
+        -0.12858670949935913,
+        -0.06023496389389038,
+        -0.30318936705589294,
+        -0.12638743221759796
+      ],
+      "altitude_max_m": 2.8960358496059957,
+      "altitude_min_m": 1.2000101264901997,
+      "brain_seed": 33,
+      "collision_count": 0,
+      "environment_seed": 33,
+      "episode_duration_s": 59.99999999999873,
+      "episode_metrics_path": "experiments/vertical-validation/malecns-legacy_b33_e33_ep0.json",
+      "position_max_m": [
+        3.8479967221856337,
+        3.1338718870735924,
+        2.8960358496059957
+      ],
+      "position_min_m": [
+        -3.2651284611999425,
+        -3.9743999957833225,
+        1.2000101264901997
+      ],
+      "seed": 33,
+      "termination": "time_limit",
+      "total_down_m": 0.40232624947533835,
+      "total_up_m": 2.0705623178140113,
+      "trace_path": "experiments/vertical-validation/malecns-legacy_b33_e33_ep0.npz",
+      "vertical_action_max": 0.15979205071926117,
+      "vertical_action_min": -0.06023496389389038,
+      "vertical_action_range": 0.22002701461315155,
+      "vertical_direction_reversals": 17,
+      "vertical_mode": "legacy",
+      "vertical_speed_threshold_m_s": 0.03
+    },
+    {
+      "action_max": [
+        0.34190455079078674,
+        0.12888309359550476,
+        0.33651280403137207,
+        0.5571231245994568,
+        0.1105959489941597
+      ],
+      "action_min": [
+        -0.092631034553051,
+        -0.1287812888622284,
+        -0.19246095418930054,
+        -0.2969738245010376,
+        -0.12547922134399414
+      ],
+      "altitude_max_m": 2.0638095402378798,
+      "altitude_min_m": 1.2000204108448103,
+      "brain_seed": 33,
+      "collision_count": 0,
+      "environment_seed": 33,
+      "episode_duration_s": 59.99999999999873,
+      "episode_metrics_path": "experiments/vertical-validation/malecns-adaptive_b33_e33_ep0.json",
+      "position_max_m": [
+        3.7122122851546613,
+        3.1857902084627816,
+        2.0638095402378798
+      ],
+      "position_min_m": [
+        -3.180158782424758,
+        -2.887906050243041,
+        1.2000204108448103
+      ],
+      "seed": 33,
+      "termination": "time_limit",
+      "total_down_m": 2.4093156661506425,
+      "total_up_m": 2.905658934985344,
+      "trace_path": "experiments/vertical-validation/malecns-adaptive_b33_e33_ep0.npz",
+      "vertical_action_max": 0.33651280403137207,
+      "vertical_action_min": -0.19246095418930054,
+      "vertical_action_range": 0.5289737582206726,
+      "vertical_direction_reversals": 31,
+      "vertical_mode": "adaptive",
+      "vertical_speed_threshold_m_s": 0.03
+    }
+  ],
+  "no_cherry_picking": "All requested seeds and both modes are included.",
+  "paired_design": true,
+  "paired_differences": [
+    {
+      "adaptive_minus_legacy": {
+        "altitude_max_m": -0.9670754834709454,
+        "altitude_min_m": 1.856458048110632e-05,
+        "collision_count": 0.0,
+        "episode_duration_s": 0.0,
+        "total_down_m": 1.9066097750144302,
+        "total_up_m": 0.9395157269630041,
+        "vertical_action_range": 0.30115537345409393,
+        "vertical_direction_reversals": 16.0
+      },
+      "seed": 11
+    },
+    {
+      "adaptive_minus_legacy": {
+        "altitude_max_m": -0.8045835581106937,
+        "altitude_min_m": 1.2988526807644618e-05,
+        "collision_count": 0.0,
+        "episode_duration_s": 0.0,
+        "total_down_m": 1.8873399199001548,
+        "total_up_m": 0.6258429175053584,
+        "vertical_action_range": 0.2692217454314232,
+        "vertical_direction_reversals": 16.0
+      },
+      "seed": 22
+    },
+    {
+      "adaptive_minus_legacy": {
+        "altitude_max_m": -0.8322263093681159,
+        "altitude_min_m": 1.0284354610590185e-05,
+        "collision_count": 0.0,
+        "episode_duration_s": 0.0,
+        "total_down_m": 2.006989416675304,
+        "total_up_m": 0.8350966171713328,
+        "vertical_action_range": 0.30894674360752106,
+        "vertical_direction_reversals": 14.0
+      },
+      "seed": 33
+    }
+  ],
+  "schema": "cec-vertical-validation-v1"
+}

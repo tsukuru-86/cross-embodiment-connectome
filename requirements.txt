@@ -5,3 +5,4 @@ matplotlib>=3.9,<4
 pyarrow>=19,<24
 psutil>=6,<8
 pytest>=8,<10
+aiohttp>=3.10,<4

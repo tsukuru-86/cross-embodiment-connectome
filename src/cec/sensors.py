@@ -16,7 +16,7 @@ class DistanceSensorAdapter:
         self.beacon = None
 
     def encode(self, sensors: SensorFrame, dt: float) -> NeuralInput:
-        if dt <= 0:
+        if not np.isfinite(dt) or dt <= 0:
             raise ValueError("dt must be positive")
         distances = np.clip(np.asarray(sensors.distances), 0, 12)
         proximity = np.exp(-distances / 1.5)

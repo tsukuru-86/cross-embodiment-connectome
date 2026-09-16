@@ -1,0 +1,44 @@
+<!--
+  Reference geometry for the Experiment 01 quadrotor.
+
+  DroneEnvironment builds an equivalent complete room model in Python so that
+  obstacle geometry can be seeded per episode.  Rotor order, transmission
+  signs and palette in this file are therefore part of the documented physics contract.
+-->
+<mujoco model="cec_quadrotor_reference">
+  <compiler angle="radian" inertiafromgeom="false"/>
+  <option timestep="0.005" gravity="0 0 -9.81" integrator="RK4"/>
+  <asset>
+    <material name="pillar_thin" rgba="0.18 0.78 0.88 1"/>
+    <material name="pillar_thick" rgba="0.24 0.50 0.92 1"/>
+    <material name="low_box" rgba="1.00 0.70 0.18 1"/>
+    <material name="tall_box" rgba="0.94 0.34 0.24 1"/>
+    <material name="partition_wall" rgba="0.68 0.40 0.88 1"/>
+    <material name="overhead_beam" rgba="0.24 0.82 0.46 1"/>
+    <material name="gate" rgba="0.12 0.84 0.76 1"/>
+  </asset>
+  <worldbody>
+    <geom name="floor" type="plane" size="10 10 0.1"/>
+    <body name="drone" pos="0 0 1.2">
+      <freejoint/>
+      <inertial pos="0 0 0" mass="1" diaginertia="0.018 0.018 0.032"/>
+      <geom name="drone_collision" type="box" size="0.16 0.16 0.055"/>
+      <site name="imu" size="0.01"/>
+      <site name="rotor_fl" pos="0.23 0.23 0" size="0.055 0.006" type="cylinder"/>
+      <site name="rotor_fr" pos="0.23 -0.23 0" size="0.055 0.006" type="cylinder"/>
+      <site name="rotor_rr" pos="-0.23 -0.23 0" size="0.055 0.006" type="cylinder"/>
+      <site name="rotor_rl" pos="-0.23 0.23 0" size="0.055 0.006" type="cylinder"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <general site="rotor_fl" gear="0 0 1 0 0 0.018" ctrlrange="0 8"/>
+    <general site="rotor_fr" gear="0 0 1 0 0 -0.018" ctrlrange="0 8"/>
+    <general site="rotor_rr" gear="0 0 1 0 0 0.018" ctrlrange="0 8"/>
+    <general site="rotor_rl" gear="0 0 1 0 0 -0.018" ctrlrange="0 8"/>
+  </actuator>
+  <sensor>
+    <framequat name="orientation" objtype="body" objname="drone"/>
+    <gyro name="gyro" site="imu"/>
+    <accelerometer name="accelerometer" site="imu"/>
+  </sensor>
+</mujoco>

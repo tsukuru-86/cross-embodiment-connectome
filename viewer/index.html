@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Cross-Embodiment Connectome — Brain Viewer</title>
+    <link rel="stylesheet" href="/viewer/styles.css">
+    <script type="importmap">
+      {"imports":{"three":"/viewer/vendor/three.module.js"}}
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CROSS-EMBODIMENT CONNECTOME · EXPERIMENT 01</p>
+        <h1>Brain Viewer / ブレインビューア</h1>
+      </div>
+      <div class="connection"><span id="connection-dot" class="dot offline"></span><span id="connection-label">Connecting / 接続中</span><span id="dataset-label">dataset pending / データセット待機中</span><a class="learn-link" href="/viewer/learn.html">Learn / 実験を学ぶ</a></div>
+    </header>
+
+    <main>
+      <section class="viewport-grid" aria-label="Simulation and anatomical views">
+        <article class="view-card">
+          <div class="view-heading"><h2>Artificial body / 人工身体</h2><div class="view-heading-right"><span id="world-state">Awaiting telemetry / テレメトリ待機中</span><div class="camera-buttons"><button id="camera-iso" class="camera-button" title="Isometric / 等角">ISO</button><button id="camera-top" class="camera-button" title="Top / 上面">TOP</button><button id="camera-side" class="camera-button" title="Side / 側面">SIDE</button></div></div></div>
+          <div id="world-view" class="canvas-host">
+            <div class="world-overlay" aria-label="Z-up altitude ruler">
+              <div class="axis-up">UP / 上</div>
+              <div class="height-ruler"><span>5 m</span><i></i><span>4 m</span><i></i><span>3 m</span><i></i><span>2 m</span><i></i><span>1 m</span><i></i><span>FLOOR / 床</span></div>
+            </div>
+          </div>
+        </article>
+        <article class="view-card">
+          <div class="view-heading"><h2>MaleCNS anatomy / 解剖構造</h2><span id="anatomy-state">Loading metadata / メタデータ読込中</span></div>
+          <div id="anatomy-view" class="canvas-host"></div>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel inspector-panel">
+          <div class="panel-title"><h2>Neuron inspector / ニューロン検査</h2><button id="clear-selection" class="quiet-button">Clear / 解除</button></div>
+          <dl id="inspector" class="key-values"><div><dt>selection / 選択</dt><dd>Click a neuron / ニューロンをクリック</dd></div></dl>
+          <div class="graph-controls">
+            <label>hops / 跳数 <select id="graph-hops"><option value="1">1</option><option value="2">2</option></select></label>
+            <label>threshold / 閾値 <input id="graph-threshold" type="number" min="0" step="0.01" value="0"></label>
+            <button id="load-graph" class="small-button">Load graph / グラフ</button>
+          </div>
+          <p id="graph-status" class="muted">No graph selected / グラフ未選択</p>
+        </article>
+
+        <article class="panel telemetry-panel">
+          <div class="panel-title"><h2>Telemetry / テレメトリ</h2><span id="telemetry-sequence" class="mono">—</span></div>
+          <dl class="metric-grid">
+            <div><dt>simulation time / 時刻</dt><dd id="metric-time">—</dd></div>
+            <div><dt>body speed multiplier / 速度倍率</dt><dd id="metric-speed">—</dd></div>
+            <div><dt>battery / バッテリー</dt><dd id="metric-battery">—</dd></div>
+            <div><dt>reward / 報酬</dt><dd id="metric-reward">—</dd></div>
+            <div><dt>collisions / 衝突</dt><dd id="metric-collisions">—</dd></div>
+            <div><dt>neural mean / 神経平均</dt><dd id="metric-neural">—</dd></div>
+          </dl>
+          <div class="world-metric-strip"><span>altitude / 高度 <strong id="world-altitude">—</strong></span><span>vertical speed / 垂直速度 <strong id="world-vertical-speed">—</strong></span></div>
+          <div class="action-strip" id="action-values"><span>ActionIntent / 行動意図</span><em>awaiting frame / フレーム待機中</em></div>
+          <div id="population-panel" class="population-grid"><span class="muted">Population activity awaits telemetry / 集団活動待機中</span></div>
+        </article>
+
+        <article class="panel raster-panel">
+          <div class="panel-title"><h2>Rate raster / レートラスター</h2><span class="badge">rate model; no spikes / レートモデル・スパイクなし</span></div>
+          <div class="raster-controls"><label>rows / 行 <select id="raster-target"><option value="group:descending">population · descending / 集団・下降</option><option value="selected">selected neuron + population / 選択＋集団</option><option value="all">all active (first 80) / 全active（先頭80）</option></select></label></div>
+          <canvas id="raster" width="760" height="190" aria-label="Rate heatmap"></canvas>
+          <p class="muted">Actual quantized rates, capped history. Threshold events are not inferred. / 実レートの量子化値、履歴上限あり。閾値イベントは推定しません。</p>
+        </article>
+
+        <article class="panel control-panel">
+          <div class="panel-title"><h2>Controls / 操作</h2><span id="mode-label" class="mode-live">LIVE / ライブ</span></div>
+          <div class="control-row">
+            <label class="grow">find neuron / ID検索 <input id="neuron-search" type="search" placeholder="exact ID / 完全一致"></label>
+            <button id="neuron-search-button" class="small-button">Inspect / 検査</button>
+          </div>
+          <div class="control-row replay-row">
+            <label class="grow">recording / 記録 <select id="recording-select"><option value="">No recordings loaded / 記録なし</option></select></label>
+            <button id="load-replay" class="small-button">Replay / 再生</button>
+            <button id="exit-replay" class="small-button" disabled>Exit replay / ライブへ戻る</button>
+          </div>
+          <div class="control-row">
+            <button id="replay-play" class="small-button" disabled>Play / 再生</button>
+            <button id="replay-step" class="small-button" disabled>Step / 1ステップ</button>
+            <input id="replay-slider" class="grow" type="range" min="0" max="0" value="0" disabled>
+            <span id="replay-position" class="mono">—</span>
+          </div>
+          <div class="control-row live-only">
+            <label class="grow">body speed multiplier / 機体速度倍率 <input id="speed-slider" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="speed-value">1.00×</output></label>
+          </div>
+          <div class="control-row live-only">
+            <label>silence target / 抑制対象 <select id="silence-target"><option value="selected">selected neuron / 選択</option><option value="population:navigation">navigation / ナビ</option><option value="population:visual">visual / 視覚</option><option value="population:intermediate">intermediate / 中間</option><option value="population:descending">descending / 下降</option></select></label>
+            <button id="silence-on" class="small-button warning">Silence / 抑制</button>
+            <button id="silence-off" class="small-button">Enable / 有効化</button>
+          </div>
+          <p id="command-status" class="muted" aria-live="polite">Live command channel ready when connected / 接続後にライブ操作可能</p>
+        </article>
+      </section>
+    </main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/viewer/app.js"></script>
+  </body>
+</html>

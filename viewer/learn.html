@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Cross-Embodiment Connectome Experiment 01のデータ、神経ダイナミクス、身体制御、実験結果を解説する学習ガイド。">
+    <title>Experiment 01 学習ガイド — Cross-Embodiment Connectome</title>
+    <link rel="stylesheet" href="/viewer/learn.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#article">本文へ移動 / Skip to article</a>
+
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Brain Viewer dashboardへ戻る">
+        <span class="brand-mark">CEC</span>
+        <span>Cross-Embodiment Connectome</span>
+      </a>
+      <a class="dashboard-link" href="/">
+        <span aria-hidden="true">←</span> Brain Viewerへ戻る <small>Back to dashboard</small>
+      </a>
+    </header>
+
+    <main id="article">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="kicker">EXPERIMENT 01 · RESEARCH &amp; LEARNING GUIDE</p>
+          <h1 id="page-title">進化した神経回路は、<br>未知の身体に住めるか？</h1>
+          <p class="hero-en" lang="en">Can an evolved biological connectome learn to inhabit and control an artificial body it never evolved to possess?</p>
+          <p class="lead">MaleCNS由来の接続構造を簡略な神経活動モデルとして動かし、身体非依存の意図を介してMuJoCoドローンへ接続する研究用プロトタイプです。このページは、画面で見えるものと、まだ証明されていないものを区別するための案内書です。</p>
+        </div>
+        <dl class="hero-facts" aria-label="Experiment 01 key facts">
+          <div><dt>シミュレートする細胞</dt><dd>6,033</dd><span>modeled neurons</span></div>
+          <div><dt>有向接続</dt><dd>704,549</dd><span>directed connections</span></div>
+          <div><dt>解剖学的表示文脈</dt><dd>139,662</dd><span>plotted soma context</span></div>
+          <div><dt>共有行動次元</dt><dd>5</dd><span>ActionIntent dimensions</span></div>
+        </dl>
+      </section>
+
+      <div class="page-grid">
+        <aside class="toc" aria-label="目次">
+          <p class="toc-label">目次 <span>Contents</span></p>
+          <nav>
+            <a href="#question"><b>01</b> 研究の問い</a>
+            <a href="#architecture"><b>02</b> 層と境界</a>
+            <a href="#now"><b>03</b> 今、何が起きているか</a>
+            <a href="#data"><b>04</b> データと表示</a>
+            <a href="#dynamics"><b>05</b> 神経ダイナミクス</a>
+            <a href="#body"><b>06</b> 意図から身体へ</a>
+            <a href="#viewer"><b>07</b> Viewerの読み方</a>
+            <a href="#interventions"><b>08</b> SilenceとReplay</a>
+            <a href="#results"><b>09</b> 分かったこと</a>
+            <a href="#limits"><b>10</b> 限界とExperiment 02</a>
+            <a href="#lesson"><b>11</b> 問いと用語集</a>
+          </nav>
+        </aside>
+
+        <article class="paper">
+          <section id="question" class="chapter">
+            <div class="section-number">01</div>
+            <div>
+              <p class="eyebrow">THE RESEARCH QUESTION</p>
+              <h2>「上手に飛ぶ」より先に、BrainとBodyを分ける</h2>
+              <p>ハエの神経回路はクアッドコプターを操縦するために進化したものではありません。そこでExperiment 01は、接続構造を保ったBrain Coreと身体固有の制御を切り分け、両者の間を<strong>ActionIntent</strong>という共通語で結びます。問いはドローンの性能だけではなく、同じBrain interfaceを四足・六足・未知形態へ移せるか、というものです。</p>
+              <p class="english" lang="en"><strong>English note.</strong> The experiment asks whether a connectome-derived dynamical system can couple to an unfamiliar body through a stable interface. It is an embodiment study, not a reconstruction of fly flight.</p>
+              <div class="callout caution">
+                <strong>主張しないこと / What this does not claim</strong>
+                <p>生物学的なハエ飛行の再現、完全なMaleCNS、真の発火スパイク、学習済み障害物回避、自律充電、別身体への転移は、現段階では証明していません。</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="architecture" class="chapter">
+            <div class="section-number">02</div>
+            <div>
+              <p class="eyebrow">LAYERED ARCHITECTURE</p>
+              <h2>交換できる層、越えてはいけない境界</h2>
+              <p>世界座標、ローター推力、ドック位置はBrainへ入りません。Sensorsが物理状態を測り、Sensor Adapterが25個の正規化特徴へ変換し、Brain Coreは5次元の意図だけを出します。その下でDrone Adapterと低レベル制御が、意図を実際の機体運動へ翻訳します。</p>
+
+              <figure class="diagram-card">
+                <svg class="architecture-diagram" viewBox="0 0 920 390" role="img" aria-labelledby="architecture-title architecture-desc">
+                  <title id="architecture-title">Experiment 01の層構造</title>
+                  <desc id="architecture-desc">環境からセンサー、Brain Core、ActionIntent、身体制御を経てMuJoCoドローンへ至る一方向の流れ。</desc>
+                  <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker>
+                  </defs>
+                  <g class="diagram-edge">
+                    <path d="M170 96H270" marker-end="url(#arrow)"/><path d="M410 96H510" marker-end="url(#arrow)"/><path d="M650 96H750" marker-end="url(#arrow)"/>
+                    <path d="M820 145V235" marker-end="url(#arrow)"/><path d="M750 285H650" marker-end="url(#arrow)"/><path d="M510 285H410" marker-end="url(#arrow)"/><path d="M270 285H170" marker-end="url(#arrow)"/>
+                  </g>
+                  <g class="box physical"><rect x="30" y="48" width="140" height="96" rx="14"/><text x="100" y="84">Environment</text><text x="100" y="108">MuJoCo room</text><text x="100" y="129">障害物・dock</text></g>
+                  <g class="box sensor"><rect x="270" y="48" width="140" height="96" rx="14"/><text x="340" y="84">Sensors</text><text x="340" y="108">IMU + 8 rays</text><text x="340" y="129">battery / beacon</text></g>
+                  <g class="box adapter"><rect x="510" y="48" width="140" height="96" rx="14"/><text x="580" y="82">Sensor Adapter</text><text x="580" y="108">25 features</text><text x="580" y="129">身体中心表現</text></g>
+                  <g class="box brain"><rect x="750" y="48" width="140" height="96" rx="14"/><text x="820" y="82">Brain Core</text><text x="820" y="108">6,033 rates</text><text x="820" y="129">sparse recurrence</text></g>
+                  <g class="box intent"><rect x="750" y="237" width="140" height="96" rx="14"/><text x="820" y="270">ActionIntent</text><text x="820" y="295">5 values</text><text x="820" y="316">[-1, 1]</text></g>
+                  <g class="box adapter"><rect x="510" y="237" width="140" height="96" rx="14"/><text x="580" y="270">Body Adapter</text><text x="580" y="295">velocity / yaw</text><text x="580" y="316">altitude reference</text></g>
+                  <g class="box control"><rect x="270" y="237" width="140" height="96" rx="14"/><text x="340" y="270">Low-level</text><text x="340" y="295">attitude control</text><text x="340" y="316">4-motor allocation</text></g>
+                  <g class="box physical"><rect x="30" y="237" width="140" height="96" rx="14"/><text x="100" y="270">MuJoCo Body</text><text x="100" y="295">quadrotor</text><text x="100" y="316">physics 200 Hz</text></g>
+                </svg>
+                <figcaption>BrainはDrone固有コードを知らず、Body Adapterより下だけが形態固有です。<span lang="en">The morphology boundary sits below ActionIntent.</span></figcaption>
+              </figure>
+
+              <table>
+                <caption>各層が知ってよいもの / Allowed knowledge by layer</caption>
+                <thead><tr><th>層 / Layer</th><th>入力</th><th>出力</th><th>知らないもの</th></tr></thead>
+                <tbody>
+                  <tr><td>Sensor Adapter</td><td>IMU、距離、電池</td><td>25 neural features</td><td>最終行動ルール</td></tr>
+                  <tr><td>Brain Core</td><td>正規化特徴</td><td>ActionIntent</td><td>座標、motor、MuJoCo</td></tr>
+                  <tr><td>Drone Adapter</td><td>ActionIntent</td><td>速度・高度・yaw指令</td><td>障害物回避判断</td></tr>
+                  <tr><td>Low-level Controller</td><td>metric command</td><td>4 rotor thrusts</td><td>研究目的・報酬</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="now" class="chapter">
+            <div class="section-number">03</div>
+            <div>
+              <p class="eyebrow">WHAT IS HAPPENING NOW?</p>
+              <h2>Viewerの1フレームを、時間順に読む</h2>
+              <ol class="timeline">
+                <li><span>01</span><div><strong>身体が世界を測る</strong><p>IMU相当、身体中心速度、8方向ray、電池残量、scalar beaconを取得します。</p></div></li>
+                <li><span>02</span><div><strong>25特徴へ符号化する</strong><p>距離はproximity、時間差はlooming-like信号になります。絶対座標とdock方位は渡しません。</p></div></li>
+                <li><span>03</span><div><strong>rate dynamicsを積分する</strong><p>入力、接続行列、baseline、適応、neural noiseから6,033個の連続値rateを更新します。</p></div></li>
+                <li><span>04</span><div><strong>DN活動を意図へ読む</strong><p>1,314 descending neurons（DN）を32 poolと平均値へまとめ、5次元ActionIntentへ人工的にdecodeします。</p></div></li>
+                <li><span>05</span><div><strong>身体が実現する</strong><p>速度・高度・yaw指令へ変換し、姿勢制御とmotor allocationを物理stepごとに実行します。</p></div></li>
+                <li><span>06</span><div><strong>結果を記録する</strong><p>位置、衝突、reward、電池、rateを次の観測とreplay用recordingへ残します。</p></div></li>
+              </ol>
+              <p class="clock-note"><strong>Clock domains:</strong> physics 200 Hz / action &amp; sensing 20 Hz / neural integration ≥100 Hz. Viewer描画速度は、物理計算の刻みとは独立です。</p>
+            </div>
+          </section>
+
+          <section id="data" class="chapter">
+            <div class="section-number">04</div>
+            <div>
+              <p class="eyebrow">DATA ≠ MODEL ≠ DISPLAY</p>
+              <h2>139,662個を描き、6,033個を動かす</h2>
+              <p>3D解剖ビューは、位置情報を持つ<strong>139,662 soma</strong>を文脈として描画します。Brain Coreで活動を更新するのは、公式MaleCNS v1.0から選んだ<strong>6,033 neurons</strong>です。このうち21個は座標欠損のため、3D表示できる活動点は6,012個です。それ以外の表示点は解剖学的位置関係を読む灰色のcontextであり、活動を捏造しません。</p>
+              <div class="scale-comparison" aria-label="Anatomical context and simulated subset comparison">
+                <div class="scale-track context"><span style="width:100%"></span><b>139,662</b><small>位置付きsoma context</small></div>
+                <div class="scale-track active"><span style="width:4.30%"></span><b>6,012</b><small>modeled with coordinates · 4.30%</small></div>
+              </div>
+              <div class="metric-cards">
+                <div><b>1,314</b><span>descending</span></div>
+                <div><b>2,950</b><span>navigation / CX</span></div>
+                <div><b>1,257</b><span>selected visual</span></div>
+                <div><b>512</b><span>intermediate bridges</span></div>
+              </div>
+              <p>選択部分グラフには704,549本の正のsynapse-count edgeがあります。全MaleCNSをシミュレートしているわけではなく、選択外ニューロンとその接続はモデルに含まれません。位置のないactive cellは3D点を作らず、metadata上の欠損として扱います。</p>
+              <div class="callout source">
+                <strong>データの出典 / Provenance</strong>
+                <p>公式MaleCNS v1.0のannotation、connection count、predicted neurotransmitter tableを使用し、body IDとchecksumを保持しています。データはCC BY 4.0です。</p>
+                <p class="source-links"><a href="https://male-cns.janelia.org/" rel="noreferrer">Official project</a><a href="https://male-cns.janelia.org/download/" rel="noreferrer">Official downloads</a><a href="https://github.com/flyconnectome/2025malecns" rel="noreferrer">Authors’ supplement</a></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="dynamics" class="chapter">
+            <div class="section-number">05</div>
+            <div>
+              <p class="eyebrow">RATE DYNAMICS, NOT SPIKES</p>
+              <h2>点滅は「発火スパイク」ではない</h2>
+              <p>各ニューロンは0〜1の連続的な<strong>dimensionless rate</strong>を持ちます。これは実測発火率Hzでも、再構成した膜電位でもありません。Viewerのrate rasterは、このrateを量子化して時系列表示したものです。「明るい1 pixel = 1 spike」と解釈してはいけません。</p>
+              <div class="equation" role="math" aria-label="Rate dynamics equations">
+                <code>τᵣ dr/dt = −r + clip(tanh(0.16 + gWr + Bu − 0.35a + noise), 0, 1)</code>
+                <code>τₐ da/dt = (r − resting_reference) − a</code>
+              </div>
+              <figure class="flow-figure">
+                <div class="flow-node sensory"><small>Artificial electrodes</small><strong>25 inputs</strong><span>rays · motion · energy · beacon</span></div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node recurrent"><small>MaleCNS topology</small><strong>W · 704,549 edges</strong><span>rate + adaptation + noise</span></div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node dn"><small>Descending layer</small><strong>1,314 DNs</strong><span>32 pools + mean</span></div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node output"><small>Artificial decoder</small><strong>5 intents</strong><span>tanh bounded output</span></div>
+                <figcaption>接続トポロジーは公式データ由来ですが、入力電極、rate式、transmitter sign、DN pooling、readoutは工学的仮定を含みます。</figcaption>
+              </figure>
+
+              <h3>人工的な対応 / Artificial mappings</h3>
+              <ul class="check-list">
+                <li><b>Ray → visual cells:</b> 左右の解剖学的sideは保持しますが、ray内のretinotopyは検証されていません。</li>
+                <li><b>State → CX:</b> 速度、energy need、scalar beaconをnavigation群へ入力します。dock座標・方位は入りません。</li>
+                <li><b>DN → ActionIntent:</b> 32 pool + DN平均から5出力を作る人工decoderです。生物のmotor codeとは呼べません。</li>
+                <li><b>Adaptive vertical:</b> 現行modeはDN由来vertical driveから8秒EWMAのtonic driveを引き、0.75 scaleで出力します。高度ruleや時間oscillatorではなく、持続biasを抑えるengineered decoderです。</li>
+                <li><b>Noise:</b> CX/intermediateのtype別相関noiseです。Python側のrandom walkやランダム行動ではありません。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="body" class="chapter">
+            <div class="section-number">06</div>
+            <div>
+              <p class="eyebrow">UNIVERSAL INTENT → PHYSICAL BODY</p>
+              <h2>5つの意図を、4つのローターへ</h2>
+              <div class="intent-grid">
+                <div><span>forward</span><b>前後</b><small>body x</small></div>
+                <div><span>lateral</span><b>左右</b><small>body y</small></div>
+                <div><span>vertical</span><b>昇降</b><small>altitude reference</small></div>
+                <div><span>yaw</span><b>旋回</b><small>yaw rate</small></div>
+                <div><span>urgency</span><b>緊急度</b><small>nonnegative speed scale</small></div>
+              </div>
+              <p>全値は−1〜1です。Drone Adapterは水平意図を現在headingに合わせてworld velocityへ、verticalを積分された高度参照へ、yawをyaw rateへ変換します。低レベル制御は速度誤差から目標姿勢を作り、4ローターへ配分します。</p>
+              <div class="two-column">
+                <div>
+                  <h3>速度スライダー / Body speed</h3>
+                  <p>Dashboardの0.25×〜1.5×は<strong>身体側の速度envelope</strong>です。同じActionIntentの水平速度とyawを倍率変更します。1倍より上でもverticalは増速しません。Brainの判断を書き換えず、介入値はtelemetryへ記録されます。</p>
+                </div>
+                <div>
+                  <h3>高度保持 / Vertical intent</h3>
+                  <p>vertical = 0は推力ゼロではなく、現在のintegrated altitude referenceを保持する意味です。飛行安定化は低レベル制御の責務で、障害物回避を肩代わりしません。</p>
+                </div>
+              </div>
+              <table>
+                <caption>Vertical readout検証（2026-09-16、3 paired seeds × 2 modes、各60秒、全6 runで衝突0）</caption>
+                <thead><tr><th>Readout mode</th><th>累積上昇 / 下降</th><th>mean max z</th><th>方向反転</th></tr></thead>
+                <tbody>
+                  <tr><td>adaptive（current）</td><td>2.896 m / 2.329 m</td><td>2.055 m</td><td>31.0</td></tr>
+                  <tr><td>legacy（historical）</td><td>2.096 m / 0.395 m</td><td>2.923 m</td><td>15.67</td></tr>
+                </tbody>
+              </table>
+              <p class="table-note">方向反転はvertical velocityが±0.03 m/sを越えて符号反転した回数です。これは上下レパートリーと高度driftの工学的検証であり、生物学的vertical controlの証明ではありません。</p>
+            </div>
+          </section>
+
+          <section id="viewer" class="chapter">
+            <div class="section-number">07</div>
+            <div>
+              <p class="eyebrow">READING THE DASHBOARD</p>
+              <h2>何を見れば、何が言えるか</h2>
+              <div class="viewer-map">
+                <article><span>A</span><h3>Artificial body</h3><p>機体と障害物の現在状態。見た目だけで回避性能を判断せず、collisionと複数episodeを見る。</p></article>
+                <article><span>B</span><h3>MaleCNS anatomy</h3><p>灰色はcontext、色付きはsimulated subset。明るさはrateで、spikeではない。</p></article>
+                <article><span>C</span><h3>Neuron inspector</h3><p>body ID、type、side、groupと局所接続を確認。1–2 hop表示は全脳ではなくbounded query。</p></article>
+                <article><span>D</span><h3>Telemetry</h3><p>時刻、速度倍率、battery、reward、collision、rate平均、ActionIntentを見る。</p></article>
+                <article><span>E</span><h3>Rate raster</h3><p>実rateの量子化heatmap。同期や変化を見る道具で、発火イベントを生成しない。</p></article>
+                <article><span>F</span><h3>Controls &amp; replay</h3><p>live時だけspeed/silenceを適用。replayは過去記録を読むだけでlive simulationを変えない。</p></article>
+              </div>
+              <a class="return-button" href="/">Brain Viewerで観察する <span>Open dashboard →</span></a>
+            </div>
+          </section>
+
+          <section id="interventions" class="chapter">
+            <div class="section-number">08</div>
+            <div>
+              <p class="eyebrow">CAUSAL INTERVENTION &amp; REPLAY</p>
+              <h2>Silenceは「削除」ではなく、問いを立てる操作</h2>
+              <p>選択ニューロンまたはpopulationをsilenceすると、そのrateは各neural substepで0に固定され、DN readoutからも除外されます。接続CSRそのものは変更しません。再度Enableすれば同じグラフで活動を戻せます。</p>
+              <div class="experiment-steps">
+                <div><b>1</b><span>同じseed・layoutを用意</span></div><i>→</i>
+                <div><b>2</b><span>normalを記録</span></div><i>→</i>
+                <div><b>3</b><span>対象群をsilence</span></div><i>→</i>
+                <div><b>4</b><span>paired差を比較</span></div>
+              </div>
+              <p>Visual群silenceで挙動が変われば、その群が現在の経路に因果的に関与した証拠になります。ただし、それだけで生物学的機能や適応的な障害物回避が証明されるわけではありません。全DNをsilenceした検証では、入力とnoiseがあってもActionIntentが厳密に0になります。</p>
+              <h3>Replayの読み方</h3>
+              <p>Replayは保存済みbinary frameをclient側で再生します。scrubやstepは過去を観察する操作で、live workerの時刻、Brain状態、maskを変更しません。Replay中にlive controlが無効になるのは、この因果関係を混ぜないためです。</p>
+            </div>
+          </section>
+
+          <section id="results" class="chapter">
+            <div class="section-number">09</div>
+            <div>
+              <p class="eyebrow">WHAT THE EVIDENCE CURRENTLY SAYS</p>
+              <h2>感覚には反応する。学習利益はまだ見えない。</h2>
+              <div class="result-grid">
+                <div class="result positive"><span>確認済み</span><strong>接続経路の感度</strong><p>visual入力は実connectome経路を通ってDNとActionIntentを変えます。recurrent gain = 0ではこの差が0になり、sensor→actionの直接bypassがないことを確認しました。</p></div>
+                <div class="result positive"><span>確認済み</span><strong>自発的な変動</strong><p>baseline activity、recurrent dynamics、neural noiseから、明示的random walkなしにActionIntentが変化します。</p></div>
+                <div class="result neutral"><span>未確認 · HISTORICAL LEGACY READOUT</span><strong>plasticityの衝突利益</strong><p>2026-09-16のlegacy-readout評価（9 episode）ではfixedとplasticの平均collision eventはいずれも0.33でした。現行adaptive-readoutの再評価とは分けて読み、最新集計はdocs/results.mdを参照してください。</p></div>
+                <div class="result neutral"><span>未獲得 · HISTORICAL EVALUATION</span><strong>自律dock行動</strong><p>接触充電とbeacon入力は実装済みですが、探索→接近→着陸→充電→再出発を学習したとは言えません。historical評価のcharging successは0でした。</p></div>
+              </div>
+              <p class="english" lang="en"><strong>Interpretation.</strong> Experiment 01 establishes an executable, auditable sensor–connectome–intent–body loop. It shows sensitivity and causal dependence, but current evidence does not show a collision-avoidance benefit from plasticity or learned docking.</p>
+            </div>
+          </section>
+
+          <section id="limits" class="chapter">
+            <div class="section-number">10</div>
+            <div>
+              <p class="eyebrow">LIMITATIONS &amp; EXPERIMENT 02</p>
+              <h2>次に強くするのは、モデルの大きさより比較の質</h2>
+              <div class="limits-grid">
+                <div><b>視覚</b><p>8本のrayは軽量ですが死角があります。camera、optic flow、完全視覚系ではありません。</p></div>
+                <div><b>神経</b><p>rate、sign、time constant、noise、input/readout mappingは簡略化を含みます。</p></div>
+                <div><b>身体</b><p>理想化推力と中央collision hullです。空力、motor遅延、故障、実機差は未実装です。</p></div>
+                <div><b>統計</b><p>少数seedの成功映像では結論を出せません。held-out paired episodeと不確実性が必要です。</p></div>
+              </div>
+              <h3>Experiment 02の順序</h3>
+              <ol class="next-list">
+                <li><b>入出力mappingを校正</b><span>左右looming、latency、sign、gain sweepを測る。</span></li>
+                <li><b>対照を増やす</b><span>degree-preserving shuffled graph、zero recurrence、no noise、matched RNN/SNNと比較。</span></li>
+                <li><b>学習を長く、評価を別seedで</b><span>effect sizeとuncertaintyを報告し、静止によるreward hackingを検査。</span></li>
+                <li><b>dock課題を分解</b><span>approach、landing、charge completion、departureを別々に測定。</span></li>
+                <li><b>同じActionIntentでQuadrupedへ</b><span>frozen transfer、fresh readout、limited adaptationを分けて比較。</span></li>
+              </ol>
+            </div>
+          </section>
+
+          <section id="lesson" class="chapter">
+            <div class="section-number">11</div>
+            <div>
+              <p class="eyebrow">DISCUSSION &amp; GLOSSARY</p>
+              <h2>観察するときの問い</h2>
+              <div class="question-list">
+                <details open><summary>Q1. 機体が動いたとき、Brainが原因だと言える？</summary><p>ActionIntent、rate、入力特徴の時間関係を確認し、baseline controllerではないことを確かめます。さらにsilenceやzero-recurrenceとのpaired比較が必要です。</p></details>
+                <details><summary>Q2. 衝突が0なら回避を学習した？</summary><p>いいえ。動かなければ衝突は減ります。distance、explored area、minimum distance、複数seedも同時に見ます。</p></details>
+                <details><summary>Q3. 3D表示の全点が計算されている？</summary><p>いいえ。139,662点は解剖学的contextで、活動を計算するsubsetは6,033です。contextは灰色表示です。</p></details>
+                <details><summary>Q4. Speed sliderはBrainを高速化する？</summary><p>いいえ。同じActionIntentを身体側で異なる速度envelopeへ変換します。介入は記録され、Brainのrate equationは変えません。</p></details>
+              </div>
+
+              <h3>用語集 / Glossary</h3>
+              <dl class="glossary">
+                <div><dt>Connectome</dt><dd>ニューロン間接続のグラフ。この実験ではMaleCNS v1.0の選択部分グラフ。</dd></div>
+                <div><dt>Rate</dt><dd>0〜1の連続活動状態。spike countやHzではない。</dd></div>
+                <div><dt>DN</dt><dd>Descending neuron。脳から下行する群として選択され、行動readoutに使う。</dd></div>
+                <div><dt>CX</dt><dd>Central complex。heading/navigationに関連する領域群を含む分類。</dd></div>
+                <div><dt>ActionIntent</dt><dd>身体非依存を目指す5次元の行動意図。</dd></div>
+                <div><dt>Silence / Lesion</dt><dd>rateを0に固定する可逆的介入。接続データは削除しない。</dd></div>
+                <div><dt>Plasticity</dt><dd>この実験では5×33 readoutだけを変えるreward-modulated covariance/Hebbian更新。</dd></div>
+                <div><dt>Replay</dt><dd>保存済みtelemetryの再生。live simulationの状態は変更しない。</dd></div>
+              </dl>
+
+              <div class="references">
+                <h3>参照 / References</h3>
+                <ol>
+                  <li><a href="https://male-cns.janelia.org/" rel="noreferrer">MaleCNS official project and documentation</a></li>
+                  <li><a href="https://male-cns.janelia.org/download/" rel="noreferrer">MaleCNS v1.0 official downloads</a></li>
+                  <li><a href="https://www.nature.com/articles/s41586-024-07039-2" rel="noreferrer">Westeinde et al., Nature 2024</a> — heading-to-steering context</li>
+                  <li><a href="https://www.nature.com/articles/s41586-023-07006-3" rel="noreferrer">Mussells Pires et al., Nature 2024</a> — central-complex context</li>
+                </ol>
+              </div>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer>
+      <p><b>Cross-Embodiment Connectome · Experiment 01</b><br>研究用software simulation / Research software prototype</p>
+      <a href="/">Brain Viewerへ戻る <span lang="en">Back to dashboard</span></a>
+    </footer>
+  </body>
+</html>

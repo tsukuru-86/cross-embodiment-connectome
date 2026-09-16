@@ -1,0 +1,107 @@
+# Component contracts — v1
+
+## Core
+
+`SensorFrame` (environment → adapter): time seconds; orientation float[4] wxyz;
+angular_velocity float[3] rad/s; acceleration float[3] m/s² specific force;
+velocity float[3] egocentric m/s; distances float[8] meters (front, front_left,
+front_right,left,right,up,down,back); battery [0,1]; beacon_strength [0,1]; collision bool.
+
+`NeuralInput` (adapter → brain): values float32[25], names tuple; FEATURE_NAMES
+in sensors.py. No world position/dock coordinates. `ActionIntent` (brain → body):
+forward,lateral,vertical,yaw,urgency, all [-1,1].
+
+`MaleCNSBrain`: reset(seed) keeps learned weights; step(input,dt) returns intent;
+learn(reward,dt); rates float32[N] [0,1]; ids int64[N]; groups/types/sides str[N];
+disabled_neuron_mask bool[N]; set_disabled(indices,disabled); statistics/save/load.
+Silenced neurons are clamped each neural substep and excluded from DN readout.
+`vertical_mode` adaptive (default) or legacy; adaptive subtracts8s tonic projected
+DN drive from vertical readout and uses .75gain. Reset clears this state. DN
+intervention clears retained vertical drive. Checkpoints bind vertical mode.
+
+`DroneEnvironment`: step(intent,dt), observe(), model_xml, position/velocity;
+layout mixed|warehouse|slalom, obstacle_count24, flight_profile standard|agile.
+`env.adapter.speed_multiplier` [0.25,1.5], manual physical speed envelope;
+urgency still comes from brain. Viewer never fabricates an ActionIntent.
+
+## Viewer static metadata (root produces assets/brain/)
+
+`metadata.json`: schema_version1, dataset, coordinate_units="micrometers",
+coordinate_source="somaLocation (8nm voxel coordinates)", ids[number M],
+types[string M], regions[string M] (class/superclass annotation, not inferred ROI),
+sides[string M], groups[string M], active_indices[number N] (context indices
+in exact Brain order), active_ids[number N], active_groups[string N],
+graph_sha256. M is full annotated neuron context with valid soma coordinates;
+N=6033 simulated neurons. Unsimulated context has no activity and must show gray.
+active_indices uses -1 for21active cells without somaLocation; skip their3D points,
+never invent positions. active_metadata has parallel ids/types/regions/sides/groups
+for allN cells (use it for inspection,raster,population controls).
+`positions.f32`: little-endian float32[M,3], absolute anatomical µm coordinates.
+Frontend centers/scales only for display, uploads once. Missing coordinates
+are reported in metadata and must not be replaced with synthetic anatomy.
+`connections.npz`: active-index pre/post int32[E], counts float32[E]; server-only.
+
+## Binary TelemetryFrame v1 (simulation → server → browser)
+
+Little endian, exactly `96 + 2*N + 4*25` bytes:
+
+| offset | type | value |
+|---|---|---|
+| 0 | 4 ASCII bytes | CEC1 |
+| 4 | uint32 | sequence |
+| 8 | float64 | simulation timestamp seconds |
+| 16 | float32[3] | drone world position meters |
+| 28 | float32[4] | orientation quaternion wxyz |
+| 44 | float32[5] | ActionIntent |
+| 64 | float32 | battery |
+| 68 | float32 | transition reward |
+| 72 | uint32 | cumulative collision events |
+| 76 | float32 | body speed multiplier |
+| 80 | float32[3] | world velocity m/s |
+| 92 | float32 | neural mean |
+| 96 | uint8[N] | round(255*rate), actual rates only |
+| 96+N | uint8[N] | disabled mask (0/1) |
+| 96+2N | float32[25] | normalized sensor features (unaligned: DataView) |
+
+Frame timestamp is post-transition physical time; action, neural rates and
+input came from decision at timestamp-control_dt. Record both decision time and
+outcome time. Rate model has NO biological spikes: raster uses actual rate
+heatmap or explicitly labelled threshold crossings, never invented spike trains.
+
+## Local HTTP / WebSocket API (server agent owns)
+
+Bind 127.0.0.1:8765. GET / serves viewer/index.html; /viewer/* assets;
+/brain/* static anatomy. WS /ws sends initial JSON {type:"hello",n,dt,telemetry_hz,
+scene:{obstacles:[...],dock_position:[...]},recording,seed,config,commit}; then binary frames.
+GET /status => {simulation_time,sequence,alive,clients,dropped,...} independent of viewer.
+GET /connections?index=I&hops=1|2&threshold=K returns bounded active graph
+{nodes:[active indices],edges:[{pre,post,weight}],truncated}; max2000 edges.
+GET /recordings => [{id,frames,duration,...}]. GET /recording/{id}/index =>
+{frames,timestamps,frame_bytes,hello}; GET /recording/{id}/frame/{i} => binary frame.
+Replay is client-side consumer, never seeks/mutates live simulation.
+
+WS commands JSON {type:"silence",indices:[active indices],disabled:true|false}
+or {type:"silence",population:"navigation|visual|intermediate|descending",disabled:bool}
+or {type:"speed",value:.25..1.5}. Simulation applies bounded commands at
+decision boundaries and logs {timestamp,command}. Replies JSON
+{type:"ack",command,...} after applied; unknown/nonfinite/out-of-range rejected.
+No Python evaluation/file path from clients. Replays disable all live controls.
+
+## Isolation / recording
+
+Simulation subprocess owns brain/environment. Nonblocking bounded telemetry
+queue max2; latest frames may be dropped if consumer stalls. HTTP/WS server
+never holds simulation lock. Commands use separate bounded queue. Browser close,
+socket backlog or server death must not terminate worker. Worker records binary
+frames to local append-only frames.bin + index.json at exit/periodically; raw
+sensor values/orientation/activity/reward/action aligned in trace.npz. Full
+activity option; default selected DN/population sample plus binary quantized
+full rates already retained for replay. Log seed/config/commit/UTC timestamp.
+
+## Files / ownership
+
+Root: brain.py, anatomy.py, metadata, protocol architecture/integration.
+Backend agent: telemetry.py, dashboard.py, tests/test_telemetry.py,
+scripts/run_viewer.sh (server+worker), local recordings.
+Frontend agent: viewer/* only (vanilla JS, vendored Three.js, no CDN runtime).
+Physics agent: speed_multiplier changes/tests only; documents speed envelope.

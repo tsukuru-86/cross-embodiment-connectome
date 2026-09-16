@@ -1,0 +1,66 @@
+{
+  "dataset": "male-cns:v1.0",
+  "license": "CC-BY-4.0",
+  "attribution": "MaleCNS collaboration: FlyEM/HHMI Janelia, University of Cambridge, MRC LMB, Google Research; Berg et al.",
+  "official_docs": "https://male-cns.janelia.org/download/",
+  "retrieved_date": "2026-09-16",
+  "source_files": {
+    "annotations": {
+      "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-annotations-male-cns-v1.0-minconf-0.5.feather",
+      "sha256": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2",
+      "bytes": 14483314
+    },
+    "edges": {
+      "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/connectome-weights-male-cns-v1.0-minconf-0.5.feather",
+      "sha256": "e35da783d1c686b2b58b3b87cd6a403ae43bfcfba8bff28e08ef752c1a56afc1",
+      "bytes": 1051241946
+    },
+    "nt": {
+      "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-neurotransmitters-male-cns-v1.0.feather",
+      "sha256": "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621",
+      "bytes": 43282834
+    }
+  },
+  "selection": {
+    "all_descending_neurons": true,
+    "all_class_CX": true,
+    "visual_types": [
+      "LC4",
+      "LPLC2",
+      "LC6",
+      "LPLC1",
+      "LC22",
+      "MeTu1",
+      "MeTu2a",
+      "MeTu3a",
+      "MeTu3b",
+      "MeTu3c"
+    ],
+    "strongest_cb_bridges": 512
+  },
+  "neurons": 6033,
+  "edges": 704549,
+  "source_edges": 151856684,
+  "groups": {
+    "descending": 1314,
+    "intermediate": 512,
+    "navigation": 2950,
+    "visual": 1257
+  },
+  "neurotransmitters": {
+    "acetylcholine": 4308,
+    "gaba": 745,
+    "octopamine": 23,
+    "glutamate": 820,
+    "serotonin": 8,
+    "unclear": 105,
+    "dopamine": 24
+  },
+  "graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+  "build_seconds": 27.51573670801008,
+  "transformations": [
+    "induced subgraph; retain all positive synapse-count edges between selected neurons",
+    "no rewiring; no fitted biological parameters; no neuromuscular edges",
+    "runtime incoming L1 normalization; GABA/glutamate/histamine negative (model assumption), others positive"
+  ]
+}

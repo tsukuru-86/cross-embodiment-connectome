@@ -1,0 +1,92 @@
+{
+  "seed": 101,
+  "physics_dt_seconds": 0.005,
+  "control_dt_seconds": 0.05,
+  "profiles": {
+    "standard": {
+      "limits": {
+        "horizontal_speed_mps": 2.0,
+        "climb_speed_mps": 1.1,
+        "yaw_rate_rps": 1.5,
+        "horizontal_acceleration_mps2": 5.0
+      },
+      "hover_60s": {
+        "position_m": [-9.506086291858261e-15, -2.0491275505417496e-14, 1.2],
+        "speed_mps": 3.7639530805818123e-16,
+        "collision_count": 0,
+        "crashed": false,
+        "wall_seconds": 1.625261583016254
+      },
+      "forward_3s": {
+        "intent": 0.7,
+        "distance_m": 2.317489770340728,
+        "peak_speed_mps": 0.9094961794991602,
+        "crashed": false
+      },
+      "yaw_2s": {
+        "intent": 0.7,
+        "yaw_rad": 1.3649490275982754,
+        "yaw_rate_rps": 0.6822069006056752,
+        "altitude_m": 1.2,
+        "crashed": false
+      },
+      "braking": {
+        "acceleration_intent": 0.8,
+        "acceleration_seconds": 1.5,
+        "neutral_seconds": 3.0,
+        "release_speed_mps": 1.0136617960788517,
+        "post_release_peak_speed_mps": 1.0051311903557008,
+        "speed_overshoot_mps": 0.0,
+        "coast_distance_m": 0.4615053206590296,
+        "settle_below_0_1_mps_seconds": 1.0,
+        "final_speed_mps": 0.0005652817076656206,
+        "peak_motor_thrust_n": 2.969894715479282,
+        "crashed": false,
+        "collision_count": 0
+      }
+    },
+    "agile": {
+      "limits": {
+        "horizontal_speed_mps": 4.0,
+        "climb_speed_mps": 1.6,
+        "yaw_rate_rps": 2.5,
+        "horizontal_acceleration_mps2": 7.0
+      },
+      "hover_60s": {
+        "position_m": [-6.551247887326007e-15, -1.4093320169665444e-14, 1.2],
+        "speed_mps": 2.6279967202600367e-16,
+        "collision_count": 0,
+        "crashed": false,
+        "wall_seconds": 1.5050336249987595
+      },
+      "forward_3s": {
+        "intent": 0.7,
+        "distance_m": 4.874385777102894,
+        "peak_speed_mps": 1.8199843812052663,
+        "crashed": false
+      },
+      "yaw_2s": {
+        "intent": 0.7,
+        "yaw_rad": 2.274914539428624,
+        "yaw_rate_rps": 1.1367551309830313,
+        "altitude_m": 1.2037618464797677,
+        "crashed": false
+      },
+      "braking": {
+        "acceleration_intent": 0.8,
+        "acceleration_seconds": 1.5,
+        "neutral_seconds": 3.0,
+        "release_speed_mps": 2.0729797831190893,
+        "post_release_peak_speed_mps": 2.0466775304514324,
+        "speed_overshoot_mps": 0.0,
+        "coast_distance_m": 0.6745090205883537,
+        "settle_below_0_1_mps_seconds": 0.8500000000000001,
+        "final_speed_mps": 0.00026366495956868806,
+        "peak_motor_thrust_n": 4.00991040870269,
+        "crashed": false,
+        "collision_count": 0
+      }
+    }
+  },
+  "interpretation": "The agile profile doubles measured 3-second forward displacement and increases yaw response while retaining stable hover, finite motor saturation, monotonic braking speed, and zero collisions in these open-room probes. Closed-loop obstacle performance is evaluated separately."
+}

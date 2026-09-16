@@ -1,0 +1,40 @@
+{
+  "seed": 101,
+  "physics_dt_seconds": 0.005,
+  "control_dt_seconds": 0.05,
+  "host": "Apple Silicon macOS",
+  "hover_60s": {
+    "wall_seconds": 1.4574532500118949,
+    "realtime_factor": 41.16770126212216,
+    "position_m": [-9.506086291858261e-15, -2.0491275505417496e-14, 1.2],
+    "velocity_mps": [-1.6012278904849032e-16, -3.4063781404234298e-16, 0.0],
+    "collision_count": 0,
+    "crashed": false,
+    "battery_consumption": 0.05967093749999458
+  },
+  "forward_3s": {
+    "position_m": [2.317489770340728, -1.203731196638221e-16, 1.2001070621809107],
+    "velocity_mps": [0.9094961794987361, -5.201316473114267e-17, 8.78372751550256e-7],
+    "collision_count": 0,
+    "crashed": false
+  },
+  "lateral_3s": {
+    "position_m": [-6.182630365502166e-17, 2.3174897703407287, 1.2001070621809142],
+    "velocity_mps": [-7.2582490224293e-18, 0.9094961794987361, 8.78372748847267e-7],
+    "collision_count": 0,
+    "crashed": false
+  },
+  "climb_2s": {
+    "position_m": [-8.260403594243675e-17, -3.610308744220977e-16, 1.923731241746279],
+    "velocity_mps": [-1.8418665977817627e-19, -2.7589350372590044e-16, 0.3770724374006381],
+    "collision_count": 0,
+    "crashed": false
+  },
+  "yaw_2s": {
+    "position_m": [-3.2796431791461328e-18, -2.3043772028977877e-17, 1.2],
+    "yaw_rate_rps": 0.4872907905660659,
+    "collision_count": 0,
+    "crashed": false
+  },
+  "peak_rss_mb": 49.640625
+}

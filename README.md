@@ -1,0 +1,141 @@
+# Cross-Embodiment Connectome — Experiment 01
+
+MaleCNS由来の神経回路を、身体に依存しない `ActionIntent` を介してMuJoCoの
+クアッドコプターへ接続する実験環境です。Apple Silicon CPUで動作し、CUDAや
+大規模MLフレームワークは使いません。
+
+**実データを使う研究用プロトタイプです。** 生物の飛行制御の再現、学習による
+回避性能の向上、自律充電の獲得、別身体への転移を証明したものではありません。
+測定した結果と制限は [実験結果](docs/results.md) を参照してください。
+
+## 起動
+
+```bash
+./scripts/setup.sh
+./scripts/test.sh -q
+./scripts/run_viewer.sh --seconds 180 --repeat 20
+```
+
+ブラウザで **http://127.0.0.1:8765/** を開きます。ドローンの実測姿勢と神経活動を
+同じ時刻で表示します。日本語の学習用ページは **http://127.0.0.1:8765/learn**、
+ファイル版は [実験ガイド](docs/guide.md) です。インターネット/CDN接続は不要です。
+上記は最大3分×20 episodeを明示的にリセットして実行する表示用設定です。
+各episodeは別の記録になり、seedも1ずつ変化します。連続した一回の成功ではありません。
+
+`./scripts/view_demo.sh` は別途MuJoCoの3Dウィンドウを開き、実時間で飛行します。
+macOSでは自動的に同梱の `mjpython` を使用します。マウスで視点を回転、
+スクロールでズームし、ウィンドウを閉じると終了します。
+
+### Brain Viewer / 神経活動画面
+
+- 上段：MuJoCoの実測ドローン状態、実座標のMaleCNS点群。灰色の点は未シミュレーションです。
+- 下段：DN等の集団活動、ActionIntent、rate raster、電池、報酬、衝突。
+- 速度スライダー：身体側の速度上限を0.25〜1.5倍に変更。神経出力の代わりに行動を作りません。
+- `Silence / 抑制`：選択神経群の活動をゼロにします。DN全体を抑制すると意図出力もゼロになります。
+- `Replay / 再生`：保存した記録を再生・停止・1フレーム送り・seek。ライブシミュレーションとは独立です。
+- Viewerを閉じてもシミュレーションは継続します。10Hzのバイナリ通信を使い、遅いconsumerのフレームを捨てます。
+
+神経モデルは**rate modelでありスパイクモデルではありません**。Rasterは実際のrateのヒートマップです。
+実座標を持つ139,662ニューロンを背景表示し、計算しているのは6,033ニューロンだけです。
+計算対象のうち21個は座標が欠損し、位置を捏造せずID検索で参照します。
+記録は `recordings/`（Git対象外）に保存。実際のセンサー・行動・姿勢・reward・神経活動・
+介入イベント、seed/config/commit/source hash、正確なMuJoCo XMLを含みます。
+
+```bash
+# 描画なしで60秒の飛行、ログと軌跡PNGを保存
+./scripts/run_demo.sh --controller malecns-fixed --seconds 60 --seed 11
+
+# 比較用のヒューリスティックを画面表示
+./scripts/view_demo.sh --controller heuristic
+
+# より俊敏な身体、24個の障害物geom、別の配置
+./scripts/run_viewer.sh --flight-profile agile --layout warehouse --obstacles 24
+
+# 固定回路と可塑性の比較：3 seed × 3訓練episode、別環境で各3評価episode
+./scripts/run_experiment.sh
+
+# CPU/RAMと実時間倍率、必要ならプロファイル
+./scripts/benchmark.sh --seconds 60
+./scripts/benchmark.sh --seconds 20 --profile --output experiments/profile
+```
+
+Python 3.12を推奨。setupは `.venv`・キャッシュ・データをこのフォルダ内へ作成し、
+sudo・global install・OS設定変更は行いません。初回に依存パッケージを取得します。
+抽出済みの公式グラフを同梱しているため、通常は大きな原データの再取得は不要です。
+原データから再構築する場合は約1.1 GBをダウンロードします。macOSの外付け
+ファイルシステムで生成される `.venv/lib` 内のAppleDoubleメタデータだけをsetupが
+整理し、MuJoCoによる誤認を防ぎます。
+
+## 構成
+
+`Environment → Sensors → Sensor Adapter → Brain Core → ActionIntent → Body Adapter
+→ Low-Level Controller → MuJoCo Body` を分離しています。
+
+- `src/cec/interfaces.py`: 身体間で共有する契約
+- `physics.py`: 部屋、ランダム障害物、レイ、IMU、4ローター、安定化制御、電池と充電接触
+- `sensors.py`: 距離・looming・固有感覚・電池・スカラービーコンの符号化
+- `connectome.py`: 公式MaleCNSデータの取得・抽出・出典記録
+- `brain.py`: 6,033ニューロン／704,549接続の疎なrate dynamicsと限定可塑性
+- `baselines.py`: Random／Heuristic／固定出力Stub（比較専用）
+- `runner.py`: 報酬、学習、独立seedによる評価、時系列・CPU/RAM測定
+- `visualization.py`: 描画なしの図作成と独立した3D表示
+
+Brainは座標・ドック位置・ローター・MuJoCoを知りません。ニューラルノイズと
+再帰回路から自発活動を生み、下行ニューロンの活動を行動へ読み出します。
+距離入力から行動へのif文回避ルールはHeuristic baselineにだけあります。
+学習対象は下行ニューロンからActionIntentへの165個のreadout weightです。
+
+上下出力には8秒時定数の人工的なreadout適応を追加し、持続的な上昇バイアスを抑えます。
+高度目標や周期運動をBrainへ注入する処理ではありません。旧モデルの比較ログと区別して、
+新モデルを `adaptive`、旧モデルを `legacy` と記録します。旧checkpointの混用も拒否します。
+
+[アーキテクチャ](docs/ARCHITECTURE.md) ／ [物理モデル](docs/physics.md) ／
+[MaleCNSの出典・対応・仮定](docs/malecns_integration.md)
+
+## 再現性と評価
+
+`requirements-lock.txt` は検証済みバージョンです。`configs/default.json` は標準値の
+参照用スナップショットで、実行時の変更はCLI引数で行います。各ログには実際の
+timestep、seed、報酬、Python/MuJoCo/NumPyのバージョンとグラフchecksumを記録します。
+
+比較はRandom、Heuristic、MaleCNS fixed、MaleCNS plastic（学習前・学習後）を含み、
+固定／学習済み条件で同じ環境と神経ノイズseedを使います。評価中は学習を停止し、
+訓練用と評価用の環境seedを分離します。初期状態は毎episodeでリセットしますが、
+同一訓練replicate内のreadout学習だけは引き継ぎます。
+
+`experiments/` にJSON/CSV、NPZ時系列、学習曲線、比較図、checkpointを保存します。
+指標は飛行時間、距離、衝突イベント数、最小レイ距離（全方向／水平を別記）、
+1mグリッドの探索面積、電池消費、充電成功、行動量、神経活動、報酬、実時間倍率、
+CPU時間・使用率、サンプリングしたプロセスRSSです。CPU 100%は概ね1コア分です。
+衝突イベントは接触が0.25秒以上途切れた後に再計数します。
+
+```bash
+# 感覚→接続グラフ→DN→行動の因果経路を検証
+PYTHONPATH=src .venv/bin/python scripts/validate_connectome.py
+
+# 原データから再構築（公開データ、認証不要）
+PYTHONPATH=src .venv/bin/python -m cec.connectome --download --rebuild
+
+# 保存された飛行の軌跡を再描画
+PYTHONPATH=src .venv/bin/python -m cec.cli replay experiments/demo/malecns-fixed_b11_e11_ep0.npz
+
+# macOSの3Dリプレイ
+PYTHONPATH=src .venv/bin/mjpython -m cec.cli replay experiments/demo/malecns-fixed_b11_e11_ep0.npz --viewer
+```
+
+## 制限と次の実験
+
+入出力対応、rate dynamics、伝達物質の符号は簡略化した工学モデルです。全MaleCNS
+や完全な視覚系を再現していません。8本のレイには死角があり、理想化した速度推定を
+使います。機体は中心衝突箱と理想的な推力モデルで、実機の空力・故障・遅延は未実装です。
+高度・加速度の制限は低レベル制御にありますが、障害物回避を肩代わりしません。
+
+充電パッド、物理接触時の充電、電池枯渇、電池状態によるビーコン入力の強調を実装済みです。
+ビーコン探索→着陸→満充電→再出発の自律行動は、現在の学習で獲得できたとは言えません。
+3 seedの初期比較から生物connectomeの優位性を主張することもできません。
+
+[Experiment 02](docs/experiment02.md) では入出力校正と対照実験を増やし、その後に
+同一Brain／ActionIntentをQuadruped Adapterへ移植して転移を測定します。
+
+データのライセンスと原著者への帰属は
+[データmanifest](data/processed/malecns_v1.json) を参照してください。

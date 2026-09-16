@@ -1,0 +1,398 @@
+{
+  "graph_audit": {
+    "dataset": "male-cns:v1.0",
+    "graph_sha256": "e5f3d32de61cb92e3de32f2c2238c5223131a8b700aa87dfd049645dc383dc67",
+    "checksum_matches_manifest": true,
+    "neurons": 6033,
+    "edges": 704549,
+    "synapse_count": 5324689,
+    "groups": {
+      "descending": 1314,
+      "intermediate": 512,
+      "navigation": 2950,
+      "visual": 1257
+    },
+    "directed_group_connections": {
+      "visual": {
+        "visual": {
+          "edge_count": 46038,
+          "synapse_count": 150319
+        },
+        "navigation": {
+          "edge_count": 2,
+          "synapse_count": 2
+        },
+        "intermediate": {
+          "edge_count": 13734,
+          "synapse_count": 161023
+        },
+        "descending": {
+          "edge_count": 5761,
+          "synapse_count": 76743
+        }
+      },
+      "navigation": {
+        "visual": {
+          "edge_count": 0,
+          "synapse_count": 0
+        },
+        "navigation": {
+          "edge_count": 439500,
+          "synapse_count": 2791696
+        },
+        "intermediate": {
+          "edge_count": 3548,
+          "synapse_count": 38308
+        },
+        "descending": {
+          "edge_count": 914,
+          "synapse_count": 7187
+        }
+      },
+      "intermediate": {
+        "visual": {
+          "edge_count": 5046,
+          "synapse_count": 39304
+        },
+        "navigation": {
+          "edge_count": 5795,
+          "synapse_count": 42670
+        },
+        "intermediate": {
+          "edge_count": 29205,
+          "synapse_count": 392956
+        },
+        "descending": {
+          "edge_count": 42508,
+          "synapse_count": 709244
+        }
+      },
+      "descending": {
+        "visual": {
+          "edge_count": 560,
+          "synapse_count": 758
+        },
+        "navigation": {
+          "edge_count": 846,
+          "synapse_count": 3130
+        },
+        "intermediate": {
+          "edge_count": 35819,
+          "synapse_count": 312628
+        },
+        "descending": {
+          "edge_count": 75273,
+          "synapse_count": 598721
+        }
+      }
+    },
+    "visual_to_descending_reachability": {
+      "visual_source_neurons": 1257,
+      "descending_neurons": 1314,
+      "reachable_descending_neurons": 1314,
+      "reachable_fraction": 1.0,
+      "direct_visual_to_descending": 128,
+      "shortest_hops_min": 1,
+      "shortest_hops_mean": 1.991628614916286,
+      "shortest_hops_max": 3
+    },
+    "examples": {
+      "DNp01": [
+        {
+          "body_id": 10001,
+          "type": "DNp01",
+          "group": "descending",
+          "side": "R"
+        },
+        {
+          "body_id": 10010,
+          "type": "DNp01",
+          "group": "descending",
+          "side": "L"
+        }
+      ],
+      "DNa02": [
+        {
+          "body_id": 10360,
+          "type": "DNa02",
+          "group": "descending",
+          "side": "R"
+        },
+        {
+          "body_id": 523769,
+          "type": "DNa02",
+          "group": "descending",
+          "side": "L"
+        }
+      ],
+      "PFL": [
+        {
+          "body_id": 11557,
+          "type": "PFL2",
+          "group": "navigation",
+          "side": "L"
+        },
+        {
+          "body_id": 11673,
+          "type": "PFL2",
+          "group": "navigation",
+          "side": "R"
+        },
+        {
+          "body_id": 11745,
+          "type": "PFL1",
+          "group": "navigation",
+          "side": "R"
+        },
+        {
+          "body_id": 11786,
+          "type": "PFL1",
+          "group": "navigation",
+          "side": "L"
+        },
+        {
+          "body_id": 13031,
+          "type": "PFL2",
+          "group": "navigation",
+          "side": "R"
+        },
+        {
+          "body_id": 13490,
+          "type": "PFL2",
+          "group": "navigation",
+          "side": "L"
+        },
+        {
+          "body_id": 14663,
+          "type": "PFL1",
+          "group": "navigation",
+          "side": "R"
+        },
+        {
+          "body_id": 14729,
+          "type": "PFL2",
+          "group": "navigation",
+          "side": "R"
+        }
+      ],
+      "EPG": [
+        {
+          "body_id": 10539,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "R"
+        },
+        {
+          "body_id": 11307,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "L"
+        },
+        {
+          "body_id": 11503,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "R"
+        },
+        {
+          "body_id": 11874,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "L"
+        },
+        {
+          "body_id": 11987,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "R"
+        },
+        {
+          "body_id": 11989,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "L"
+        },
+        {
+          "body_id": 12449,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "L"
+        },
+        {
+          "body_id": 13217,
+          "type": "EPG",
+          "group": "navigation",
+          "side": "L"
+        }
+      ],
+      "LC4": [
+        {
+          "body_id": 12032,
+          "type": "LC4",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 12349,
+          "type": "LC4",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 12824,
+          "type": "LC4",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 14888,
+          "type": "LC4",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 15018,
+          "type": "LC4",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 16128,
+          "type": "LC4",
+          "group": "visual",
+          "side": "R"
+        },
+        {
+          "body_id": 16138,
+          "type": "LC4",
+          "group": "visual",
+          "side": "R"
+        },
+        {
+          "body_id": 16628,
+          "type": "LC4",
+          "group": "visual",
+          "side": "R"
+        }
+      ],
+      "LPLC2": [
+        {
+          "body_id": 11498,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 12384,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 13132,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 13726,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 13764,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 14030,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 14102,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "L"
+        },
+        {
+          "body_id": 14465,
+          "type": "LPLC2",
+          "group": "visual",
+          "side": "R"
+        }
+      ]
+    },
+    "integrity": {
+      "all_body_ids_unique_positive": true,
+      "all_edge_indices_in_bounds": true,
+      "all_synapse_counts_positive_integral": true,
+      "all_directed_edges_unique": true
+    }
+  },
+  "neural_probes": {
+    "seed": 1701,
+    "steps": 100,
+    "dt_seconds": 0.02,
+    "blank_input": {
+      "no_noise_action_temporal_std": [
+        2.3385285551988705e-05,
+        2.4141452526016054e-05,
+        4.855706373788255e-06,
+        4.456369926458392e-05,
+        2.062327407475993e-05
+      ],
+      "noise_action_temporal_std": [
+        0.044488583996542375,
+        0.013208151241262242,
+        0.020545525838296923,
+        0.12211618170873237,
+        0.025095084263072002
+      ],
+      "no_noise_temporal_std_l2": 5.970344982083806e-05,
+      "noise_temporal_std_l2": 0.13460287176168426,
+      "temporal_std_l2_increase": 0.13454316831186341
+    },
+    "left_vs_right_proximity": {
+      "left_final_action": [
+        0.12209378182888031,
+        0.0186279509216547,
+        0.006072611548006535,
+        0.0515279546380043,
+        0.03781550005078316
+      ],
+      "right_final_action": [
+        0.0923398807644844,
+        -0.018511435016989708,
+        0.02746434696018696,
+        0.02878660336136818,
+        0.007679735776036978
+      ],
+      "final_action_l2_difference": 0.06440161726777208,
+      "trajectory_l2_difference": 0.732294913907689
+    },
+    "recurrent_transmission_ablation": {
+      "recurrent_gain_0": {
+        "gain": 0.0,
+        "action_trajectory_l2_delta": 0.0,
+        "action_final_l2_delta": 0.0,
+        "descending_rate_l2_delta": 0.0,
+        "navigation_action_trajectory_l2_delta": 0.0,
+        "navigation_descending_rate_l2_delta": 0.0
+      },
+      "recurrent_gain_normal": {
+        "gain": 1.35,
+        "action_trajectory_l2_delta": 0.6670851582850358,
+        "action_final_l2_delta": 0.0612450630955718,
+        "descending_rate_l2_delta": 0.2424900233745575,
+        "navigation_action_trajectory_l2_delta": 0.21037624002504304,
+        "navigation_descending_rate_l2_delta": 0.0634697899222374
+      }
+    },
+    "interpretation": "These controlled probes measure action sensitivity to neural noise and artificial sensory electrodes. The zero-gain result tests that visual input has no direct sensor-to-action bypass; it does not demonstrate obstacle avoidance or biological retinotopy."
+  },
+  "claim_scope": "Graph provenance, directed reachability, and causal sensitivity are validated. Closed-loop obstacle-avoidance performance requires separate multi-episode experiments."
+}
