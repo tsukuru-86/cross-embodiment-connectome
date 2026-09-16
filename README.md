@@ -1,5 +1,9 @@
 # Cross-Embodiment Connectome — Experiment 01
 
+引き継ぎ・再開時は **[docs/HANDOFF.md](docs/HANDOFF.md)** →
+[STATE](docs/STATE.md) → [ARCHITECTURE](docs/ARCHITECTURE.md) →
+[INTERFACES](docs/INTERFACES.md) の順に確認してください。
+
 MaleCNS由来の神経回路を、身体に依存しない `ActionIntent` を介してMuJoCoの
 クアッドコプターへ接続する実験環境です。Apple Silicon CPUで動作し、CUDAや
 大規模MLフレームワークは使いません。
